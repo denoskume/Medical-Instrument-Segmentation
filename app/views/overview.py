@@ -7,6 +7,7 @@ import streamlit as st
 from app.chart_style import BLUE, ORANGE, readable_chart
 
 from app.components import ROOT, kpi_cards
+from app.observations import observation, approach_observation
 
 
 def render(arrays, tables):
@@ -68,6 +69,7 @@ def render(arrays, tables):
                    x_title="Frame", y_title="Dice")
     st.plotly_chart(chart, width="stretch", theme=None,
                     config={"displayModeBar": False, "responsive": True})
+    observation(approach_observation(paired))
 
     with st.expander("Methodology"):
         st.markdown("Acquisition → preprocessing → pixel features → Extra Trees → beam search → evaluation")

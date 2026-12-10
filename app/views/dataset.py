@@ -3,6 +3,7 @@
 import streamlit as st
 
 from app.components import display_table, pick_frame
+from app.observations import observation, dataset_observation
 
 
 def render(arrays, tables):
@@ -15,6 +16,7 @@ def render(arrays, tables):
     image_column, annotation_column = st.columns(2)
     image_column.image(arrays["frames"][frame_index], caption=f"Frame {frame_number}", clamp=True, width=320)
     annotation_column.image((1 - arrays["manual"][frame_index]).astype(float), caption="Annotation (white foreground)", clamp=True, width=320)
+    observation(dataset_observation(arrays["manual"][frame_index]))
     if "dataset_manifest" in tables:
         display_table(tables["dataset_manifest"], "dataset_manifest")
 

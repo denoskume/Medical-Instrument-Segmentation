@@ -9,6 +9,7 @@ from app.chart_style import readable_chart
 
 from fluoroscopy.evaluation.benchmark import operator_benchmark
 from app.components import display_table, pick_frame
+from app.observations import observation, benchmark_observation
 
 
 def benchmark_chart(results):
@@ -52,5 +53,6 @@ def render(arrays, tables):
                                      mask=arrays["manual"][frame_index] == 0)
         st.plotly_chart(benchmark_chart(results), width="stretch", theme=None,
                         config={"displayModeBar": False, "responsive": True})
+        observation(benchmark_observation(results))
         display_table(results, "operator_benchmark")
         st.caption("Median of five measurements after warm-up; timings are host-specific. Fixed threshold uses NumPy in both backends.")

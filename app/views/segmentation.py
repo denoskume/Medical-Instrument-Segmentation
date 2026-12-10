@@ -9,6 +9,7 @@ from PIL import Image
 import streamlit as st
 
 from app.components import display_table
+from app.observations import observation, segmentation_observation
 from fluoroscopy.evaluation.analysis import error_overlay, geometry
 
 
@@ -79,6 +80,7 @@ def render(arrays, tables):
                        f'<div class="mis-metric-value">{value}</div></div>')
     st.html('<div class="mis-grid">' + "".join(figures) + '</div>'
             '<div class="mis-metrics" aria-label="Frame performance">' + "".join(metrics) + '</div>')
+    observation(segmentation_observation(tables, number, i == 0))
     return image, target, prediction, number
 
 
@@ -86,6 +88,9 @@ def render_details(details, tables):
     image, target, prediction, number = details
     st.image(error_overlay(image, target, prediction), width=400,
              caption="Green: correct · Orange: false positives · Blue: missed foreground")
+    false_positive = np.count_nonzero((prediction == 0) & (target != 0))
+    missed = np.count_nonzero((prediction != 0) & (target == 0))
+    observation(f"The overlay identifies {false_positive:,} false-positive pixels and {missed:,} missed foreground pixels.")
     if "frame_metrics" in tables:
         rows = tables["frame_metrics"]
         display_table(rows.loc[rows["frame"] == number], "segmentation_frame_metrics")
