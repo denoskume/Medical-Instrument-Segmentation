@@ -92,21 +92,9 @@ The source acquisition is included in this public repository at [`data/raw/cathe
 
 The pipeline combines classical segmentation and supervised pixel classification with continuous path tracing.
 
-```mermaid
-flowchart TD
-    A[Fluoroscopic images and annotations] --> B[Data loading and validation]
-    B --> C[Image preprocessing]
-    C --> D[Classical background subtraction]
-    C --> E[44 pixel-level features]
-    E --> F[Extra Trees classifier]
-    F --> G[Held-out probability maps]
-    G --> H[Fixed threshold]
-    G --> I[Beam search path tracing]
-    D --> J[Quantitative evaluation]
-    H --> J
-    I --> J
-    J --> K[Visualisation and reporting]
-```
+<div align="center">
+  <img src="docs/images/pipeline-architecture.svg" alt="Main processing pipeline and supporting studies" width="900">
+</div>
 
 The processing pipeline is organised into the following stages:
 
