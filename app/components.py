@@ -28,7 +28,13 @@ def display_table(table, name):
     )
 
 
-def pick_frame(arrays, key):
+def pick_frame(arrays, key, default=None):
     frame_numbers = arrays["numbers"].tolist()
+    if key not in st.session_state:
+        preferred = st.session_state.get("mis_frame", default)
+        st.session_state[key] = preferred if preferred in frame_numbers else frame_numbers[0]
+    if st.session_state[key] not in frame_numbers:
+        st.session_state[key] = frame_numbers[0]
     selected_frame = st.selectbox("Frame", frame_numbers, key=key)
+    st.session_state["mis_frame"] = selected_frame
     return frame_numbers.index(selected_frame), selected_frame

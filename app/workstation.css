@@ -1,0 +1,36 @@
+/* Compact imaging workstation — presentation only. */
+[data-testid="stSidebar"] { display: none; }
+[data-testid="stHeader"] { height: 2rem; background: transparent; }
+[data-testid="stMainBlockContainer"] { max-width: 1160px; padding: 2rem 1.5rem 1.5rem; }
+.mis-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    background:#142639; color:#fff; padding:14px 18px; border-radius:5px 5px 0 0;
+    font-size:15px; font-weight:600; }
+.mis-topbar span { color:#b5c6d5; font-size:12px; font-weight:400; white-space:nowrap; }
+.st-key-mis_navigation { background:#f1f4f7; border-bottom:1px solid #dfe5ec; padding:0 12px; }
+.st-key-mis_navigation [data-testid="stRadio"] { margin:0; }
+.st-key-mis_navigation [role="radiogroup"] { gap:8px; flex-wrap:wrap; }
+.st-key-mis_navigation [role="radiogroup"] label { padding:9px 10px 8px; margin:0;
+    border-bottom:2px solid transparent; gap:0; }
+.st-key-mis_navigation [role="radiogroup"] label > div:first-child {
+    position:absolute; width:1px; height:1px; overflow:hidden; opacity:0;
+}
+.st-key-mis_navigation [role="radiogroup"] label:has(input:checked) {
+    border-color:#167c80; background:#e4efef;
+}
+.st-key-mis_navigation [role="radiogroup"] label:has(input:checked) p { color:#167c80; font-weight:600; }
+.st-key-mis_navigation [role="radiogroup"] label:focus-within { outline:2px solid #167c80; outline-offset:1px; }
+.st-key-mis_navigation p { font-size:13px; white-space:nowrap; }
+.st-key-mis_viewports [data-testid="stImage"] { background:#151a20; border-radius:5px; overflow:hidden; }
+.st-key-mis_viewports [data-testid="stImage"] img {
+    width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; background:#151a20;
+}
+.st-key-mis_viewports p { font-size:13px; font-weight:500; margin:0; }
+.st-key-mis_seg_metrics { border-top:1px solid #dfe5ec; padding-top:12px; }
+.st-key-mis_seg_metrics [data-testid="stMetricValue"] { font-size:clamp(20px, 2.4vw, 30px); }
+.st-key-mis_seg_metrics [data-testid="stColumn"]:nth-child(2) [data-testid="stMetricValue"] { color:#167c80; }
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] { padding:2rem .7rem 1rem; }
+    .mis-topbar { font-size:12px; padding:12px; }
+    .st-key-mis_navigation { padding:0 4px; }
+    .st-key-mis_navigation [role="radiogroup"] label { padding:7px; }
+}
