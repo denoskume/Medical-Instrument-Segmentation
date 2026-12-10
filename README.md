@@ -4,22 +4,13 @@
 
 <br>
 
-<div style =" text-align: center; font-size:40px"> <strong>  Medical Instrument Segmentation — (MIS)</strong> </div>
-
+<h1>Medical Instrument Segmentation (MIS)</h1>
 
 ### **Medical Image Processing · Computer Vision · Machine Learning**
 
 Segmentation and continuous tracing of medical instruments in fluoroscopic images.
 
-<div>
-
-[Overview](#overview)
-[Methodology](#methodology)
-[Results](#results)
-[Installation](#installation)
-[Reproducibility](#reproducibility)
-
-</div>
+[Overview](#overview) · [Objective](#objective) · [Methodology](#methodology) · [Results](#results) · [Installation](#installation) · [Reproducibility](#reproducibility)
 
 </div>
 
@@ -33,14 +24,11 @@ This project investigates classical image processing and machine learning method
 
 The project includes data preparation, image preprocessing, feature extraction, segmentation, quantitative evaluation, performance benchmarking and an interactive Streamlit application.
 
-
 ## Objective
 
 Design, implement and validate a medical instrument segmentation pipeline for fluoroscopic images, combining classical image processing and machine learning.
 
 The goal is to compare motion-based segmentation, supervised pixel classification and continuous path tracing in terms of segmentation accuracy and structural continuity, and to evaluate the computational performance of the OpenCV and SciPy/NumPy implementations within the studied acquisition.
-
-
 
 ## Technology Stack
 
@@ -58,7 +46,7 @@ The goal is to compare motion-based segmentation, supervised pixel classificatio
   <img src="docs/images/stack/streamlit.svg" alt="Streamlit">
 </p>
 
-
+Additional dependencies (SciPy, Scikit-image, Pillow, Matplotlib, Plotly, Rich, Pytest and PyYAML) are documented in [requirements.txt](requirements.txt) and [requirements-lock.txt](requirements-lock.txt).
 
 ## Dataset
 
@@ -76,7 +64,7 @@ The dataset consists of a single fluoroscopic acquisition with paired medical in
 
 Both instrument annotations are combined into a single foreground class.
 
-The dataset archive is located in `data/raw/catheter.zip`.
+The pipeline expects `data/raw/catheter.zip`. Use the acquisition and derived images only with the appropriate permission; see the [data contract](data/README.md). Public availability alone does not establish redistribution rights.
 
 ## Methodology
 
@@ -106,7 +94,11 @@ Different feature subsets are evaluated through an ablation study to measure the
 
 An Extra Trees classifier is used to estimate foreground probabilities at pixel level.
 
-The resulting probability maps are combined with a beam search path tracing method to improve instrument continuity.
+Consecutive pairs of frames are held out during supervised classification, with their immediate neighbours excluded from training. The image-only temporal background uses the full acquisition retrospectively.
+
+The held-out probability maps are evaluated using a fixed threshold of 0.5 and a beam search path tracing method with a lower-edge entry prior. This isolates the contribution of tracing without additional training.
+
+See the [scientific methodology](docs/methodology.md) and [architecture](docs/architecture.md) for implementation details.
 
 ## Results
 
@@ -121,7 +113,7 @@ The resulting probability maps are combined with a beam search path tracing meth
 
 ### Method Comparison
 
-The following comparison is based on the nine frames common to all evaluated methods.
+The overall results above cover ten frames. The following comparison uses the nine common frames (211–291). Frame 201 is excluded because it serves as the background for classical subtraction.
 
 | Method | Dice | IoU | clDice |
 |---|---:|---:|---:|
@@ -129,7 +121,11 @@ The following comparison is based on the nine frames common to all evaluated met
 | Extra Trees + thresholding | 0.8328 | 0.7173 | 0.8986 |
 | Extra Trees + beam search | 0.8764 | 0.7814 | 0.9782 |
 
-The combination of pixel classification and path tracing provides the highest segmentation accuracy and structural continuity among the evaluated methods.
+The combination of pixel classification and path tracing provides the highest segmentation accuracy and structural continuity among the evaluated methods. On the common frames, Dice increases by 0.3757 compared with classical segmentation.
+
+![Frame-level Dice comparison](docs/assets/paired_dice.png)
+
+[Detailed paired-method results](outputs/tables/paired_method_analysis.csv)
 
 ### Feature Ablation Study
 
@@ -141,7 +137,9 @@ The combination of pixel classification and path tracing provides the highest se
 | 42 features without coordinates | 0.8255 |
 | All 44 features | 0.8819 |
 
-The complete feature configuration achieves the highest Dice score within the evaluated acquisition.
+The complete feature configuration achieves the highest Dice score within the evaluated acquisition. Its probabilities and masks match the main pipeline exactly across all ten frames.
+
+[Feature-family results](outputs/experiments/features/feature_summary.csv) · [Equivalence checks](outputs/experiments/features/complete_feature_equivalence.csv)
 
 ### Performance Benchmark
 
@@ -152,23 +150,7 @@ The complete feature configuration achieves the highest Dice score within the ev
 
 OpenCV improves the execution time of several individual image processing operations. However, the complete pipeline has comparable execution times with both backends.
 
-Detailed benchmark results are available in `outputs/benchmarks/`.
-
-## Technology Stack
-
-| Category | Technology |
-|---|---|
-| Programming | Python 3.12 |
-| Image Processing | OpenCV, Scikit-image |
-| Scientific Computing | NumPy, SciPy |
-| Machine Learning | Scikit-learn |
-| Data Analysis | Pandas |
-| Data Visualisation | Matplotlib, Plotly |
-| Interactive Application | Streamlit |
-| Terminal Reporting | Rich |
-| Testing | Pytest |
-| Configuration | YAML |
-| Version Control | Git, GitHub |
+Detailed results: [operator timings](outputs/benchmarks/operator_summary.csv) · [full backend comparison](outputs/benchmarks/full_regression.json). The reported times are from the recorded Windows run, not general hardware-independent speed estimates.
 
 ## Project Structure
 
@@ -249,7 +231,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The exact dependency versions used in the Windows validation environment are recorded in `requirements-lock.txt`.
+The exact dependency versions used in the Windows validation environment are recorded in `requirements-lock.txt`. To reproduce that environment, install the locked dependencies with `python -m pip install -r requirements-lock.txt`, then install the local package with `python -m pip install -e . --no-deps`. Compatibility of the complete lock with other operating systems has not been established.
 
 ## Usage
 
@@ -262,25 +244,26 @@ python scripts/run_pipeline.py
 ### Performance Benchmark
 
 ```bash
-python scripts/run_benchmark.py
+python scripts/run_benchmark.py --full
 ```
 
 ### Verify Results
 
 ```bash
-python scripts/verify_results.py
+python scripts/verify_results.py --strict-source
 ```
 
-### Verify Experiments
+### Feature Ablation and Verification
 
 ```bash
+python -m experiments.feature_ablation
 python scripts/verify_experiments.py
 ```
 
 ### Launch the Application
 
 ```bash
-streamlit run streamlit_app.py
+python -m streamlit run streamlit_app.py
 ```
 
 The Streamlit application provides an interactive environment for exploring the processing methods, segmentation results and quantitative evaluations.
@@ -296,7 +279,7 @@ The Streamlit application provides an interactive environment for exploring the 
 Run the automated tests:
 
 ```bash
-python -m pytest -q
+python -m pytest -q -W error::RuntimeWarning
 ```
 
 ## Reproducibility
@@ -314,20 +297,25 @@ The principal directories used for reproducibility are:
 - `tests/`: automated validation.
 - `scripts/`: execution and verification commands.
 
+## Conclusion
+
+The pipeline was implemented and evaluated on the studied acquisition. On the nine common frames, the learned method with continuous tracing improved Dice from 0.5007 to 0.8764 and clDice from 0.6396 to 0.9782 compared with classical segmentation. The complete feature configuration achieved a mean Dice of 0.8819 across ten frames.
+
+The OpenCV and SciPy/NumPy implementations produced equivalent recorded results, with comparable total execution times. The recorded validation checks and feature-ablation results support the stated objective within the scope of this retrospective study.
+
 ## Limitations
 
-The evaluation is retrospective and limited to a single fluoroscopic acquisition.
-
-The reported metrics describe performance within this acquisition and do not establish generalisation to independent patients, imaging systems or clinical environments.
+- One acquisition and ten temporally correlated frames; no independent patient-level evaluation.
+- The image-only temporal background uses test-frame intensities retrospectively.
+- The two-pixel annotation dilation affects overlap and boundary metrics; distances are not calibrated physical measurements.
+- Continuous tracing assumes a lower-edge entry and may not suit other instrument arrangements.
+- The results do not establish generalisation to other patients, devices or clinical environments.
 
 The project is intended for research and educational purposes, not clinical use.
 
-## Author
+## Authors
 
-**Denos Kume**
-
-MSc Control & Robotics  
-Data Science, Signal & Image Processing  
-Centrale Nantes, France
+**Denos Kume · Oluwole Shokunbi**  
+Computer Vision and Image Processing — Centrale Nantes, France
 
 [GitHub](https://github.com/denoskume)
