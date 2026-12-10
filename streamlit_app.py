@@ -21,15 +21,10 @@ tables = {name: pd.read_csv(ROOT / "reference" / filename)
           for name, filename in reference_tables.items()}
 arrays = None
 local_results = ROOT / "outputs"
-available_runs = ["Recorded acquisition results"]
 status_file = local_results / "reports" / "run_status.json"
 run_complete = status_file.is_file() and json.loads(status_file.read_text(encoding="utf-8")).get("state") == "complete"
 if run_complete and (local_results / "arrays" / "review_arrays.npz").is_file():
-    available_runs.insert(0, "Processed acquisition")
-source_key = "mis_workstation_source_v3"
-if st.session_state.get(source_key) not in available_runs:
-    st.session_state[source_key] = available_runs[0]
-if st.session_state[source_key] == "Processed acquisition":
+    # Always load the completed acquisition; obsolete UI selections cannot hide images.
     array_file = local_results / "arrays" / "review_arrays.npz"
     feature_table = local_results / "experiments/features/feature_summary.csv"
     timestamps = (array_file.stat().st_mtime_ns,
@@ -69,5 +64,3 @@ with st.container(key="mis_exact_shell", gap=None):
 if selected_page == "Segmentation" and details is not None:
     with st.expander("Frame details & export"):
         segmentation.render_details(details, tables)
-with st.expander("Results source"):
-    st.selectbox("Results source", available_runs, key=source_key, label_visibility="collapsed")
