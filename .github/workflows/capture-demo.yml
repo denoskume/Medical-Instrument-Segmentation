@@ -81,6 +81,25 @@ jobs:
               assert all(t["width"] >= 3 for t in traces), traces
               assert traces[0]["dash"] != traces[1]["dash"], traces
               assert traces[0]["symbol"] != traces[1]["symbol"], traces
+              plot = page.locator(".js-plotly-plot").first
+              expected_frames = list(range(211, 292, 10))
+              layout = plot.evaluate("""el => ({
+                  xs: el.data.map(t => Array.from(t.x)),
+                  ys: el.data.map(t => Array.from(t.y)),
+                  ticks: el.layout.xaxis.tickvals,
+                  yTicks: el.layout.yaxis.tickvals,
+                  xTitle: el.layout.xaxis.title.text,
+                  yTitle: el.layout.yaxis.title.text,
+                  legend: el.layout.legend.orientation
+              })""")
+              assert layout["xs"] == [expected_frames, expected_frames], layout
+              assert layout["ticks"] == expected_frames, layout
+              assert layout["yTicks"] == [0, 0.2, 0.4, 0.6, 0.8, 1], layout
+              assert layout["xTitle"] == "Frame" and layout["yTitle"] == "Dice"
+              assert layout["legend"] == "h"
+              assert round(sum(layout["ys"][0]) / 9 * 100, 2) == 50.07
+              assert round(sum(layout["ys"][1]) / 9 * 100, 2) == 87.64
+              assert plot.locator(".modebar").count() == 0
               cards = page.locator(".mis-kpi-4 .mis-kpi")
               assert cards.count() == 4
               assert page.locator(".mis-kpi").count() == 4

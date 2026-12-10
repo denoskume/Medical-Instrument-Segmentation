@@ -1,7 +1,7 @@
 """Recorded acquisition performance on a common evaluation scope."""
 
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from app.chart_style import BLUE, ORANGE, readable_chart
@@ -28,11 +28,45 @@ def render(arrays, tables):
     ])
     st.caption(f"Recorded results · {len(paired)} common frames · Frame {reference} excluded from KPIs (background reference).")
 
-    chart = px.line(comparison, x="frame", y=["Classical Approach", "ML-based Approach"],
-                    markers=True, labels={"value": "Dice", "frame": "Frame", "variable": "Method"})
-    chart.update_yaxes(range=[0, 1.05])
-    chart.update_layout(margin=dict(l=12, r=12, t=16, b=24), height=360)
-    st.plotly_chart(readable_chart(chart, [ORANGE, BLUE]), width="stretch", theme=None)
+    # Plot exactly the same nine frames used by the KPIs.
+    paired = paired.sort_values("frame")
+    tick_frames = paired["frame"].astype(int).tolist()
+    chart = go.Figure()
+    for name, column in (
+        ("Classical Approach", "Classical Approach"),
+        ("ML-based Approach", "Dice"),
+    ):
+        chart.add_trace(go.Scatter(
+            x=tick_frames, y=paired[column].tolist(),
+            name=name, mode="lines+markers",
+            line=dict(shape="linear"),
+            hovertemplate="Frame %{x}<br>Dice %{y:.4f}<extra>%{fullData.name}</extra>",
+        ))
+    readable_chart(chart, [ORANGE, BLUE])
+    chart.update_xaxes(
+        title=dict(text="Frame", standoff=15),
+        type="linear", tickmode="array", tickvals=tick_frames,
+        ticktext=[str(frame) for frame in tick_frames],
+        range=[tick_frames[0] - 4, tick_frames[-1] + 4],
+        tickangle=0, tickfont=dict(size=11), ticks="outside", ticklen=4,
+        showline=True, linecolor="#64748B", linewidth=1,
+        showgrid=True, zeroline=False, automargin=True,
+    )
+    chart.update_yaxes(
+        title=dict(text="Dice", standoff=12),
+        range=[0, 1.05], tickmode="array",
+        tickvals=[0, 0.2, 0.4, 0.6, 0.8, 1.0], tickformat=".1f",
+        ticks="outside", ticklen=4, showline=True, linecolor="#64748B",
+        linewidth=1, showgrid=True, zeroline=False, automargin=True,
+    )
+    chart.update_layout(
+        height=400, margin=dict(l=56, r=20, t=68, b=62),
+        legend=dict(title_text="", orientation="h", x=0, xanchor="left",
+                    y=1.04, yanchor="bottom"),
+        hovermode="x unified",
+    )
+    st.plotly_chart(chart, width="stretch", theme=None,
+                    config={"displayModeBar": False, "responsive": True})
 
     with st.expander("Methodology"):
         st.markdown("Acquisition → preprocessing → pixel features → Extra Trees → beam search → evaluation")
