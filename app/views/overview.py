@@ -19,7 +19,7 @@ def render(arrays, tables):
     columns[1].metric("Mean IoU", f'{summary.loc["IoU", "mean"]:.2%}')
     columns[2].metric("Mean PSNR", f'{summary.loc["PSNR (dB)", "mean"]:.2f} dB')
     columns[3].metric("Frames", "10")
-    st.caption("Recorded metrics on one fluoroscopic acquisition; the medical images are not distributed.")
+    st.caption("Recorded metrics on one fluoroscopic acquisition included in the repository.")
     comparison = pd.read_csv(ROOT / "reference/recorded_comparison.csv")
     comparison = comparison.rename(columns={"baseline_dice": "Classical baseline", "new_dice": "Extra Trees + tracing"})
     chart = px.line(comparison, x="frame", y=["Classical baseline", "Extra Trees + tracing"],
