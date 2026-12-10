@@ -11,7 +11,7 @@ def render(arrays, tables):
     if arrays is None:
         st.write("One acquisition: frames 201 to 291 at ten-frame index intervals, each 512 × 512 pixels. "
                  "Each frame has paired guidewire and microcatheter TIFF annotations.")
-        st.info("The medical images are available only in the permitted local archive. Run `python scripts/run_pipeline.py` to view and audit them.")
+        st.info("The acquisition archive is included in the repository. Run `python scripts/run_pipeline.py` to view and audit the images.")
         return
     frame_index, frame_number = pick_frame(arrays, "dataset_frame")
     image_column, annotation_column = st.columns(2)
