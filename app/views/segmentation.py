@@ -90,7 +90,8 @@ def render_details(details, tables):
              caption="Green: correct · Orange: false positives · Blue: missed foreground")
     false_positive = np.count_nonzero((prediction == 0) & (target != 0))
     missed = np.count_nonzero((prediction != 0) & (target == 0))
-    observation(f"The overlay identifies {false_positive:,} false-positive pixels and {missed:,} missed foreground pixels.")
+    observation(f"Orange marks {false_positive:,} background pixels incorrectly detected as instrument. "
+                f"Blue marks {missed:,} reference instrument pixels missed by the model.")
     if "frame_metrics" in tables:
         rows = tables["frame_metrics"]
         display_table(rows.loc[rows["frame"] == number], "segmentation_frame_metrics")

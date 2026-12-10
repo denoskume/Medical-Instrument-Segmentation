@@ -44,5 +44,6 @@ def render(arrays, tables):
               ("Retained components", retained.astype(float))]
     for column, (label, view) in zip(st.columns(len(panels)), panels):
         column.image(np.clip(view, 0, 1), caption=label, clamp=True, width="stretch")
-    observation(f"Thresholding and opening identify {np.count_nonzero(foreground):,} candidate pixels. "
-                f"Component filtering retains {np.count_nonzero(retained):,} pixels for the selected frame.")
+    observation(f"The initial mask contains {np.count_nonzero(foreground):,} candidate instrument pixels. "
+                f"After removing small connected regions, {np.count_nonzero(retained):,} pixels remain. "
+                "This removes candidate regions that do not meet the minimum size criterion.")

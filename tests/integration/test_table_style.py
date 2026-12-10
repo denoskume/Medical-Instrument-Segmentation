@@ -12,7 +12,7 @@ def test_table_titles():
 
 def test_equivalence_note_tracks_results():
     table = pd.DataFrame({"exact_match": [True, False], "max_abs_error": [0., .25]})
-    assert "1/2" in table_note(table, "operator_benchmark")
+    assert "1 of the 2" in table_note(table, "operator_benchmark")
     assert "0.25" in table_note(table, "operator_benchmark")
     assert table_note(pd.DataFrame(), "operator_benchmark") is None
 
@@ -20,3 +20,4 @@ def test_equivalence_note_tracks_results():
 def test_span_note_uses_measured_counts():
     table = pd.DataFrame({"span_px": [0, 22], "false_positive_pixels": [100, 25]})
     assert "75.0%" in table_note(table, "component_span")
+    assert "100 to 25" in table_note(table, "component_span")

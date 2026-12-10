@@ -1,4 +1,4 @@
-"""Short descriptive interpretations calculated from the displayed measurements."""
+"""Plain-language observations grounded in the displayed measurements."""
 import numpy as np
 import streamlit as st
 
@@ -14,110 +14,134 @@ def approach_observation(paired):
     gain = (learned.mean() - classical.mean()) * 100
     wins = int((learned > classical).sum())
     return (
-        f"The ML-based Approach achieves a higher Dice on {wins}/{len(paired)} common frames, "
-        f"with a mean gain of {gain:+.2f} percentage points. "
-        f"Its Dice ranges from {learned.min():.2%} to {learned.max():.2%} in this acquisition."
+        f"Mean Dice, which measures agreement with the reference mask, is "
+        f"{classical.mean():.2%} for the Classical Approach and {learned.mean():.2%} for the ML-based Approach. "
+        f"The difference is {gain:+.2f} percentage points, with the ML-based Approach scoring higher on "
+        f"{wins} of the {len(paired)} common frames."
     )
 
 
 def trial_observation(trials, method_column):
     valid = trials.dropna(subset=["Dice"])
     if valid.empty:
-        return "No finite Dice scores are available for this comparison."
+        return "No valid Dice scores are available for this comparison."
     best = valid.loc[valid["Dice"].idxmax()]
     worst = valid.loc[valid["Dice"].idxmin()]
     return (
-        f"{best[method_column]} achieves the highest mean Dice ({best['Dice']:.2%}), "
-        f"compared with {worst['Dice']:.2%} for {worst[method_column].lower()}. "
-        "These scores compare the evaluated processing configurations on the studied acquisition."
+        f"{best[method_column]} gives the highest mean Dice ({best['Dice']:.2%}), "
+        f"compared with {worst['Dice']:.2%} for {worst[method_column]}. "
+        "A higher Dice means the detected instrument matches the reference mask more closely."
     )
 
 
 def span_observation(spans, selected_span):
     valid = spans.dropna(subset=["mean_dice", "minimum_dice"])
     if valid.empty:
-        return "No finite Dice scores are available for the span sweep."
+        return "No valid Dice scores are available for this comparison."
     best = valid.loc[valid["mean_dice"].idxmax()]
     selected = valid.loc[valid["span_px"] == selected_span]
     if selected.empty:
-        return f"The highest mean Dice occurs at {best['span_px']:g} px ({best['mean_dice']:.2%})."
+        return f"The highest average Dice is {best['mean_dice']:.2%} at {best['span_px']:g} pixels."
     row = selected.iloc[0]
     return (
-        f"The selected {selected_span:g} px span gives {row['mean_dice']:.2%} mean Dice "
-        f"and {row['minimum_dice']:.2%} minimum Dice. "
-        f"The highest mean occurs at {best['span_px']:g} px ({best['mean_dice']:.2%}), "
-        f"with a minimum of {best['minimum_dice']:.2%}; the selection balances average and worst-frame performance."
+        f"At {selected_span:g} px, average Dice is {row['mean_dice']:.2%} and the lowest frame score is "
+        f"{row['minimum_dice']:.2%}. At {best['span_px']:g} px, the average is {best['mean_dice']:.2%} "
+        f"but the lowest score is {best['minimum_dice']:.2%}. "
+        "The chosen setting balances average accuracy and performance on the hardest frame."
     )
 
 
 def metric_observation(data, metric):
-    valid = data[["frame", metric]].dropna()
+    valid = data[["frame", metric]].replace([np.inf, -np.inf], np.nan).dropna()
     if valid.empty:
         return "No finite values are available."
     low = valid.loc[valid[metric].idxmin()]
     high = valid.loc[valid[metric].idxmax()]
-    mean = valid[metric].mean()
-    return (
-        f"{metric} ranges from {low[metric]:.4g} (frame {int(low['frame'])}) "
-        f"to {high[metric]:.4g} (frame {int(high['frame'])}), with a mean of {mean:.4g} "
-        f"over {len(valid)} finite frame values. "
-        + ("Higher values indicate greater agreement with the reference mask."
-           if metric in {"Dice", "IoU"} else
-           "Lower values indicate fewer pixel-level errors."
-           if metric in {"SAD", "MAE", "SSE", "MSE"} else
-           "Higher finite values indicate a higher signal-to-error ratio."
-           if metric in {"PSNR (dB)", "SNR (dB)"} else "")
-    ).strip()
+    if metric in {"Dice", "IoU"}:
+        return (
+            f"{metric} is lowest on frame {int(low['frame'])} ({low[metric]:.2%}) and highest on frame "
+            f"{int(high['frame'])} ({high[metric]:.2%}). "
+            "Higher scores mean the detected instrument overlaps the reference mask more closely."
+        )
+    if metric in {"SAD", "MAE", "SSE", "MSE"}:
+        return (
+            f"{metric} is lowest on frame {int(low['frame'])} ({low[metric]:.4g}) and highest on frame "
+            f"{int(high['frame'])} ({high[metric]:.4g}). "
+            "Lower values mean less pixel-level disagreement with the reference mask."
+        )
+    if metric in {"PSNR (dB)", "SNR (dB)"}:
+        return (
+            f"The lowest finite score is {low[metric]:.2f} dB on frame {int(low['frame'])}, "
+            f"and the highest is {high[metric]:.2f} dB on frame {int(high['frame'])}. "
+            "A higher score indicates less error relative to the reference signal."
+        )
+    return (f"{metric} ranges from {low[metric]:.4g} on frame {int(low['frame'])} "
+            f"to {high[metric]:.4g} on frame {int(high['frame'])}.")
 
 
 def paired_observation(paired):
     valid = paired.dropna(subset=["mean_dice", "mean_cldice"])
     if valid.empty:
-        return "No finite overlap and centerline scores are available."
+        return "No valid overlap and centerline scores are available."
     dice = valid.loc[valid["mean_dice"].idxmax()]
     center = valid.loc[valid["mean_cldice"].idxmax()]
+    classical = valid.loc[valid["method"] == "Classical Approach"]
+    if not classical.empty and dice["method"] == center["method"]:
+        row = classical.iloc[0]
+        return (
+            f"Compared with the Classical Approach, {dice['method']} scores "
+            f"{dice['mean_dice']:.2%} versus {row['mean_dice']:.2%} for mask overlap (Dice), "
+            f"and {center['mean_cldice']:.2%} versus {row['mean_cldice']:.2%} for centerline agreement (clDice)."
+        )
     return (
-        f"{dice['method']} has the highest mean Dice ({dice['mean_dice']:.2%}); "
-        f"{center['method']} has the highest mean clDice ({center['mean_cldice']:.2%}). "
-        "Dice measures foreground overlap, while clDice measures centerline agreement."
+        f"{dice['method']} has the highest Dice ({dice['mean_dice']:.2%}), meaning the closest mask overlap. "
+        f"{center['method']} has the highest clDice ({center['mean_cldice']:.2%}), "
+        "meaning the closest agreement along the instrument's centerline."
     )
 
 
 def benchmark_observation(results):
     valid = results.loc[(results["reference_ms"] > 0) & (results["opencv_ms"] > 0)].copy()
     if valid.empty:
-        return "No positive paired timings are available."
+        return "No positive paired execution times are available."
     ratios = valid["reference_ms"] / valid["opencv_ms"]
-    fastest = int((ratios > 1).sum())
+    faster = int((ratios > 1).sum())
     best = ratios.idxmax()
-    operation = valid.loc[best, "operation"]
-    if ratios.loc[best] > 1:
-        detail = f"The largest measured speedup is {ratios.loc[best]:.1f}× for {operation}."
-    else:
-        detail = "No measured operator is faster with OpenCV in this run."
+    row = valid.loc[best]
+    if faster == 0:
+        return (f"OpenCV does not reduce execution time for any of the {len(valid)} tested operations "
+                "in this measurement. Execution times may vary with the selected frame and computer.")
+    reduction = 100 * (1 - row["opencv_ms"] / row["reference_ms"])
+    operation = str(row["operation"]).replace(" (NumPy)", "")
     return (
-        f"OpenCV is faster for {fastest}/{len(valid)} measured operators. {detail} "
-        "These timings depend on the execution host and selected frame."
+        f"OpenCV reduces execution time for {faster} of the {len(valid)} tested operations. "
+        f"For {operation.lower()}, the largest relative reduction, time decreases from "
+        f"{row['reference_ms']:.3g} ms to {row['opencv_ms']:.3g} ms, "
+        f"a reduction of approximately {reduction:.1f}% on the selected frame."
     )
 
 
 def segmentation_observation(tables, frame, reference):
+    if reference:
+        return "This image is the background used by the Classical Approach. It is not included in the comparison between the two methods."
     comparison = tables.get("frame_comparison")
     if comparison is None:
-        return "The panels compare the predicted instrument masks with the manual reference."
+        return "The white regions show the instrument detected by each method, alongside the manual reference mask."
     rows = comparison.loc[comparison["frame"] == frame]
     if rows.empty:
-        return "The panels compare the predicted instrument masks with the manual reference."
+        return "The white regions show the instrument detected by each method, alongside the manual reference mask."
     row = rows.iloc[0]
-    if reference:
-        return "This frame is the classical background reference and is excluded from the paired comparison."
     return (
-        f"On this frame, the ML-based Approach has {int(row['new_fp']):,} false-positive and "
-        f"{int(row['new_fn']):,} missed foreground pixels, versus {int(row['baseline_fp']):,} "
-        f"and {int(row['baseline_fn']):,} for the Classical Approach."
+        f"On frame {frame}, the Classical Approach incorrectly marks {int(row['baseline_fp']):,} background pixels "
+        f"as instrument and misses {int(row['baseline_fn']):,} instrument pixels. "
+        f"The ML-based Approach incorrectly marks {int(row['new_fp']):,} and misses {int(row['new_fn']):,} pixels, respectively."
     )
 
 
 def dataset_observation(mask):
     count = int(np.count_nonzero(mask == 0))
-    return f"The white reference mask identifies {count:,} instrument pixels ({count / mask.size:.2%} of the image). The foreground occupies only a small fraction of the acquisition." if count / mask.size < 0.05 else f"The white reference mask identifies {count:,} instrument pixels ({count / mask.size:.2%} of the image)."
+    fraction = count / mask.size
+    text = f"The white reference mask marks {count:,} instrument pixels out of {mask.size:,} ({fraction:.2%})."
+    if fraction < 0.05:
+        text += " The instrument covers very little of the image, making it difficult to separate from the background."
+    return text
