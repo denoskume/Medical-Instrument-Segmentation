@@ -21,7 +21,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v1.0.0 already exists; leaving it unchanged."
+            gh release edit v1.0.0 --repo "$GITHUB_REPOSITORY" --notes-file CHANGELOG.md
+            echo "Updated release notes; existing tag unchanged."
           else
             gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Medical Instrument Segmentation (MIS) — v1.0.0" --notes-file CHANGELOG.md
           fi
