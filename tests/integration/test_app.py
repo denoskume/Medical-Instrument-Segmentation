@@ -1,30 +1,33 @@
-"""Exercise every application page against the recorded acquisition results."""
-
+"""Verify the six routes and reference-frame metric handling."""
 from pathlib import Path
-
 import pytest
 
 streamlit = pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
+from app.views.segmentation import frame_metrics
+import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[2]
 
-@pytest.mark.parametrize("page", [
-    "Overview", "Dataset", "Processing", "Segmentation", "Analytics", "Benchmark",
-])
-def test_workspace_page(page):
-    app_path = Path(__file__).resolve().parents[2] / "streamlit_app.py"
-    app = AppTest.from_file(str(app_path), default_timeout=60).run()
-    assert app.session_state["mis_workspace_page"] == "Segmentation"
+@pytest.mark.parametrize("route", ["overview", "dataset", "processing", "segmentation", "analytics", "benchmark"])
+def test_workspace_page(route):
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
+    app.query_params["view"] = route
+    app.run()
+    assert not app.exception
     assert len(app.radio) == 0
-    app.button(key=f"nav_{page}").click().run()
-    assert app.session_state["mis_workspace_page"] == page
-    assert not app.exception
-    if page == "Segmentation" and app.session_state["mis_workspace_source"] == "Processed acquisition":
-        assert len(app.get("imgs")) >= 4 or len(app.get("image")) >= 4 or len(app.metric) == 3
-        assert [metric.label for metric in app.metric] == ["Classical Dice", "ML Dice", "Improvement"]
-        app.selectbox(key="segmentation_frame").set_value(201).run()
+    if route == "segmentation" and app.session_state["mis_workstation_source_v3"] == "Processed acquisition":
+        assert app.selectbox(key="mis_exact_frame").value == 231
+        app.selectbox(key="mis_exact_frame").set_value(201).run()
         assert not app.exception
-        assert app.metric[0].value == "N/A"
-        assert app.metric[2].value == "N/A"
-    app.selectbox(key="mis_workspace_source").set_value("Recorded acquisition results").run()
+        assert app.query_params["frame"] == ["201"] or app.query_params["frame"] == "201"
+    app.selectbox(key="mis_workstation_source_v3").set_value("Recorded acquisition results").run()
     assert not app.exception
+
+def test_default_workstation_and_exact_metrics():
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    assert not app.exception
+    assert any(h.value == "Segmentation" for h in app.header)
+    tables = {"frame_comparison": pd.read_csv(ROOT / "outputs/tables/frame_comparison.csv")}
+    assert frame_metrics(tables, 231, False) == ("46.73%", "88.89%", "+42.17 pts")
+    assert frame_metrics(tables, 201, True) == ("N/A", "93.19%", "N/A")
