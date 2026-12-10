@@ -105,7 +105,7 @@ jobs:
               })""")
               assert typography["title"] == "Segmentation Performance by Frame"
               assert typography["weights"] == [700, 700, 700], typography
-              assert typography["ticks"] == [600, 600], typography
+              assert typography["ticks"] == [400, 400], typography
               assert round(sum(layout["ys"][0]) / 9 * 100, 2) == 50.07
               assert round(sum(layout["ys"][1]) / 9 * 100, 2) == 87.64
               assert plot.locator(".modebar").count() == 0
@@ -142,6 +142,25 @@ jobs:
                       }[tab]
                       body.get_by_text(expected, exact=True).first.wait_for(timeout=60000)
                       assert not page.get_by_test_id("stException").count(), (tab, width)
+                      if tab == "Processing" and width == 1365:
+                          chart = body.locator(".js-plotly-plot").first
+                          chart.wait_for(timeout=60000)
+                          sizing = chart.evaluate("""el => ({
+                              height: el.layout.height,
+                              width: el._fullLayout._size.w,
+                              plotHeight: el._fullLayout._size.h,
+                              available: el.getBoundingClientRect().width,
+                              angle: el.layout.xaxis.tickangle,
+                              labels: el.layout.xaxis.ticktext,
+                              weight: el.layout.xaxis.tickfont.weight,
+                              titles: [el.layout.title.font.weight, el.layout.xaxis.title.font.weight,
+                                       el.layout.yaxis.title.font.weight]
+                          })""")
+                          assert sizing["height"] >= 530 and sizing["plotHeight"] >= 300, sizing
+                          assert sizing["width"] >= 0.8 * sizing["available"], sizing
+                          assert sizing["angle"] == 0 and sizing["weight"] == 400, sizing
+                          assert sizing["titles"] == [700, 700, 700], sizing
+                          assert len(sizing["labels"]) == 8 and "<br>" in sizing["labels"][-1], sizing
                       assert body.get_by_role("heading", name=title, exact=True).count() == 0, (tab, width)
                       if tab in ("Dataset", "Segmentation"):
                           key = "mis_dataset_header" if tab == "Dataset" else "mis_frame_header"
