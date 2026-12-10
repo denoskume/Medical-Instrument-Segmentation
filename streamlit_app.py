@@ -7,9 +7,9 @@ import streamlit as st
 from app.components import ROOT, read_run
 from app.views import analytics, benchmark, dataset, overview, processing, segmentation
 
-st.set_page_config(page_title="Fluoroscopy Instrument Segmentation", page_icon="🔬", layout="wide")
-st.sidebar.title("Fluoroscopy")
-st.sidebar.caption("Acquisition analysis workspace")
+st.set_page_config(page_title="Medical Instrument Segmentation (MIS)", page_icon="🔬", layout="wide")
+st.sidebar.title("MIS")
+st.sidebar.caption("Medical instrument segmentation workspace")
 
 # Recorded numerical results are the default; completed pipeline outputs enable image exploration.
 reference_tables = {
