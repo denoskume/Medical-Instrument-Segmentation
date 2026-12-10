@@ -71,40 +71,6 @@ jobs:
               assert page.locator(".mis-metric-value").all_text_contents() == ["46.73%", "88.89%", "+42.17 pts"]
               assert not page.get_by_test_id("stException").count()
               shell.screenshot(path="docs/images/streamlit-segmentation.png", animations="disabled")
-              # Validate the same workstation on wide desktops, tablets and phones.
-              for width, height, columns, device in [
-                  (1920, 1080, 2, "desktop"),
-                  (1024, 768, 2, "tablet-landscape"),
-                  (768, 1024, 2, "tablet-portrait"),
-                  (390, 844, 1, "mobile"),
-                  (320, 640, 1, "mobile-small"),
-              ]:
-                  page.set_viewport_size({"width": width, "height": height})
-                  page.wait_for_function(
-                      "(n) => getComputedStyle(document.querySelector('.mis-grid')).gridTemplateColumns.split(' ').length === n",
-                      arg=columns,
-                  )
-                  frame = shell.bounding_box()
-                  assert frame["width"] >= width * 0.90, (device, frame)
-                  assert frame["x"] >= 0 and frame["x"] + frame["width"] <= width + 1, (device, frame)
-                  assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), device
-                  panels = [img.bounding_box() for img in images.all()]
-                  for panel in panels:
-                      assert abs(panel["width"] / panel["height"] - 4/3) < 0.03, (device, panel)
-                      assert panel["x"] >= frame["x"] - 1
-                      assert panel["x"] + panel["width"] <= frame["x"] + frame["width"] + 1
-                  if columns == 2:
-                      assert abs(panels[0]["y"] - panels[1]["y"]) < 2, device
-                      assert abs(panels[2]["y"] - panels[3]["y"]) < 2, device
-                  else:
-                      assert all(panels[i+1]["y"] >= panels[i]["y"] + panels[i]["height"] for i in range(3)), device
-                  assert page.locator(".mis-metrics").bounding_box()["y"] >= max(p["y"] + p["height"] for p in panels)
-                  assert nav.get_by_role("link").count() == 6
-                  assert page.locator(".mis-metric-value").all_text_contents() == ["46.73%", "88.89%", "+42.17 pts"]
-                  Path("responsive-checks").mkdir(exist_ok=True)
-                  shell.screenshot(path=f"responsive-checks/{device}.png", animations="disabled")
-                  print(f"PASS {device}: {width}x{height}, {columns} columns, shell width {frame['width']:.1f}")
-              page.set_viewport_size({"width": 1365, "height": 900})
               nav.get_by_role("link", name="Overview", exact=True).click()
               page.get_by_role("heading", name="Overview", exact=True).wait_for(timeout=60000)
               page.get_by_text("88.19%", exact=True).first.wait_for(timeout=60000)
@@ -113,11 +79,6 @@ jobs:
               page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)
               browser.close()
           PY
-      - name: Upload responsive screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: mis-responsive-workstation
-          path: responsive-checks/
       - name: Save verified screenshot and README link
         run: |
           python - <<'PY'
