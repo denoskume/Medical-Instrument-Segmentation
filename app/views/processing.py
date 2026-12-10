@@ -28,7 +28,7 @@ def render(arrays, tables):
         st.caption("A 22-pixel minimum is retained to balance mean performance and the weakest frame. "
                    "On the recorded acquisition, larger thresholds of 25, 35 and 50 pixels give at least one zero-Dice frame.")
     if arrays is None:
-        st.info("Run `python scripts/run_pipeline.py` with the permitted acquisition archive to inspect image stages locally.")
+        st.info("Run `python scripts/run_pipeline.py` with the included acquisition archive to inspect image stages locally.")
         return
     frame_index, number = pick_frame(arrays, "processing_frame")
     image = arrays["frames"][frame_index]
