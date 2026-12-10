@@ -12,7 +12,7 @@ catheter/
 
 The source archive and selected derived research results are publicly accessible in the repository. Streamlit provides recorded numerical results by default; image exploration is available when a completed pipeline run and its review arrays are present. Synthetic fixtures under `tests/fixtures/` serve software regression only.
 
-The repository is intended for research and educational use, not clinical use. Public availability is distinct from any applicable third-party data licensing terms.
+The repository includes the acquisition and recorded results for research and educational use.
 
 ## Storage contract
 
