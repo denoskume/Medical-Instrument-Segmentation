@@ -36,7 +36,7 @@ flowchart LR
 - **Configuration:** `configs/pipeline.yaml`, `configs/model.yaml` and `configs/experiments.yaml` are read at startup; the manifest records their values. Changes are explicit experimental decisions. The default 44-channel schema and deterministic prediction reduction are enforced.
 - **Backend scope:** a context variable restores the operator selection even after an error. OpenCV uses explicit footprints, border modes and connectivity. SciPy supplies specialized Gaussian derivatives and convolutions. NumPy performs the simple fixed threshold.
 - **Presentation boundary:** Pandas holds full-precision values. Rich renders selected tables while a separate numerical transcript supports recorded-result regression. The HTML reader embeds maintainable CSS/JavaScript templates for offline operation.
-- **Completion:** the run status distinguishes running, failed and complete states. Streamlit offers private local arrays only for completed runs. The public view uses recorded numerical tables; source images and derived patient-related outputs are not distributed.
+- **Completion:** the run status distinguishes running, failed and complete states. Streamlit offers acquisition arrays for completed runs and recorded numerical tables as its default view. The source archive and recorded derived outputs are included in the repository.
 
 ## Dependency direction
 
