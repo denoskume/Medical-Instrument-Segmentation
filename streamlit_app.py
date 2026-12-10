@@ -62,7 +62,7 @@ header = (
 details = None
 with st.container(key="mis_exact_shell", gap=None):
     st.html(header)
-    with st.container(key="mis_exact_body", gap=None):
+    with st.container(key="mis_exact_body", gap="small"):
         details = pages[selected_page].render(arrays, tables)
 
 # Utility controls stay outside the reference workstation frame.

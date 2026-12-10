@@ -8,7 +8,7 @@ from app.components import display_table
 
 def render(arrays, tables):
     """Display the persisted scientific evidence and make each table downloadable without changing the metric definitions."""
-    st.header("Performance Analytics")
+    st.header("Performance Analytics", anchor=False)
     if not tables:
         st.warning("No completed run available.")
         return
@@ -26,7 +26,7 @@ def render(arrays, tables):
         st.plotly_chart(px.bar(tables["trial_metrics"], x="trial" if "trial" in tables["trial_metrics"] else "method", y="Dice",
                               labels={"trial": "Classical method"}), width="stretch")
     if "paired_method_analysis" in tables:
-        st.subheader("Common nine-frame evaluation")
+        st.subheader("Common nine-frame evaluation", anchor=False)
         st.caption("Boundary distances omit empty-mask cases; see the valid-distance and empty-prediction counts.")
         paired = tables["paired_method_analysis"]
         st.plotly_chart(px.bar(paired, x="method", y=["mean_dice", "mean_cldice"], barmode="group"),

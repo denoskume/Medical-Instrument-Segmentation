@@ -34,7 +34,7 @@ def frame_metrics(tables, frame, reference):
 
 def render(arrays, tables):
     if arrays is None:
-        st.header("Segmentation")
+        st.header("Segmentation", anchor=False)
         st.info("Processed acquisition unavailable. Recorded metrics are available below.")
         if "frame_comparison" in tables:
             display_table(tables["frame_comparison"], "segmentation_comparison")

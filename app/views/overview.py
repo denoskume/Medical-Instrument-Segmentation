@@ -9,8 +9,8 @@ from app.components import ROOT
 
 def render(arrays, tables):
     """Separate recorded acquisition results from the selected local run so claims retain their provenance."""
-    st.header("Overview")
-    st.caption("Recorded acquisition · Reference performance")
+    st.html('<div class="mis-page-heading"><h2 class="mis-page-title">Overview</h2>'
+            '<p class="mis-page-subtitle">Recorded acquisition · Reference performance</p></div>')
     summary = pd.read_csv(ROOT / "reference/recorded_sequence_metrics.csv").set_index("metric")
     columns = st.columns(4)
     columns[0].metric("Mean Dice", f'{summary.loc["Dice", "mean"]:.2%}')

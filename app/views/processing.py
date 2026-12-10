@@ -12,7 +12,7 @@ from fluoroscopy.backends import use_backend, backend
 
 def render(arrays, tables):
     """Expose measured processing alternatives and recompute only the selected frame using the same classical operators."""
-    st.header("Image Processing")
+    st.header("Image Processing", anchor=False)
     st.write("Compare the successive processing stages on the nine frames after the background reference. "
              "The fixed parameters are shared with the segmentation pipeline.")
     if "trial_metrics" in tables:
@@ -21,7 +21,7 @@ def render(arrays, tables):
         display_table(trials, "processing_trials")
     if "span_analysis" in tables:
         spans = tables["span_analysis"]
-        st.subheader("Component span selection")
+        st.subheader("Component span selection", anchor=False)
         st.plotly_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
                         width="stretch")
         display_table(spans, "component_span")

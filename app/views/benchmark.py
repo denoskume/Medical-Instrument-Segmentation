@@ -9,7 +9,7 @@ from app.components import display_table, pick_frame
 
 def render(arrays, tables):
     """Time compatible operators on a selected acquisition frame; no fixture measurements are presented as medical results."""
-    st.header("Technical Benchmark")
+    st.header("Technical Benchmark", anchor=False)
     st.write("OpenCV and scientific operators must agree on their numerical outputs before a timing comparison is meaningful.")
     if arrays is None:
         st.info("Run the acquisition locally to benchmark real images and masks. No medical image or runtime claim is fabricated for the public view.")

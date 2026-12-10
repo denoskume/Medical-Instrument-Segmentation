@@ -77,8 +77,76 @@ jobs:
               page.locator(".js-plotly-plot").first.wait_for(timeout=60000)
               assert not page.get_by_test_id("stException").count()
               page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)
+              # Audit visible headings, subtitles, labels and adjacent controls across all six pages.
+              from playwright.sync_api import expect
+              routes = [
+                  ("Overview", "Overview", ".mis-page-subtitle"),
+                  ("Dataset", "Dataset Explorer", None),
+                  ("Processing", "Image Processing", None),
+                  ("Segmentation", "Segmentation", None),
+                  ("Analytics", "Performance Analytics", None),
+                  ("Benchmark", "Technical Benchmark", None),
+              ]
+              Path("layout-checks").mkdir(exist_ok=True)
+              for width, height in [(1365, 900), (768, 1024), (390, 844)]:
+                  page.set_viewport_size({"width": width, "height": height})
+                  for tab, title, subtitle in routes:
+                      page.goto("http://127.0.0.1:8501/?view=" + tab.lower(), wait_until="domcontentloaded")
+                      body = page.locator(".st-key-mis_exact_body")
+                      h = body.get_by_role("heading", name=title, exact=True)
+                      h.wait_for(timeout=60000)
+                      expected = {
+                          "Overview": "88.19%",
+                          "Dataset": "Annotation (white foreground)",
+                          "Processing": "Component span selection",
+                          "Segmentation": "88.89%",
+                          "Analytics": "Metric",
+                          "Benchmark": "Measure selected frame",
+                      }[tab]
+                      body.get_by_text(expected, exact=True).first.wait_for(timeout=60000)
+                      assert not page.get_by_test_id("stException").count(), (tab, width)
+                      if subtitle:
+                          sub = body.locator(subtitle)
+                          assert sub.bounding_box()["y"] >= h.bounding_box()["y"] + h.bounding_box()["height"] + 2, (tab, width)
+                      if tab in ("Dataset", "Segmentation"):
+                          key = "mis_dataset_header" if tab == "Dataset" else "mis_frame_header"
+                          control = body.locator(f".st-key-{key} [data-testid='stSelectbox']")
+                          box, titlebox = control.bounding_box(), h.bounding_box()
+                          assert box["x"] >= titlebox["x"] + titlebox["width"] - 2, (tab, width, box, titlebox)
+                      # Check actual text rectangles and widget boxes on adjacent items in vertical stacks.
+                      # Ignore hidden labels, horizontally arranged siblings and nested chart internals.
+                      overlaps = body.evaluate("""root => {
+                          const failures = [];
+                          const blocks = [root, ...root.querySelectorAll('[data-testid="stVerticalBlock"]')];
+                          for (const block of blocks) {
+                              const style = getComputedStyle(block);
+                              if (style.display !== 'flex' || style.flexDirection !== 'column') continue;
+                              const children = [...block.children].filter(el => {
+                                  const r = el.getBoundingClientRect();
+                                  return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+                              });
+                              for (let i = 1; i < children.length; i++) {
+                                  const a = children[i-1].getBoundingClientRect(), b = children[i].getBoundingClientRect();
+                                  if (a.bottom > b.top + 2 && Math.min(a.right,b.right) > Math.max(a.left,b.left) + 2)
+                                      failures.push({previous:children[i-1].innerText?.slice(0,55),
+                                          next:children[i].innerText?.slice(0,55), overlap:a.bottom-b.top});
+                              }
+                          }
+                          return failures;
+                      }""")
+                      assert not overlaps, (tab, width, overlaps)
+                      print(f"PASS layout {tab}: {width}x{height}")
+                      page.locator(".st-key-mis_exact_shell").screenshot(
+                          path=f"layout-checks/{tab.lower()}-{width}.png", animations="disabled")
               browser.close()
           PY
+      - name: Upload layout checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mis-layout-checks
+          path: layout-checks/
+          if-no-files-found: ignore
       - name: Save verified screenshot and README link
         run: |
           python - <<'PY'
