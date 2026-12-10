@@ -9,11 +9,21 @@
 
 Segmentation and continuous tracing of medical instruments in fluoroscopic images.
 
-[Overview](#overview) · [Objective](#objective) · [Technical Challenges](#technical-challenges) · [Methodology](#methodology) · [Results](#results) · [Installation](#installation) · [Reproducibility](#reproducibility)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](#application-demo)
+
+[Overview](#overview) · [Objective](#objective) · [Technical Challenges](#technical-challenges) · [Methodology](#methodology) · [Results](#results) · [Application Demo](#application-demo) · [Installation](#installation) · [Reproducibility](#reproducibility)
 
 </div>
 
 <br>
+
+## Project Highlights
+
+| Mean Dice | Mean IoU | Pixel-level features | Automated tests |
+|:---:|:---:|:---:|:---:|
+| **88.19%** | **79.05%** | **44** | **22/22 passed** |
+
+Recorded results on ten fluoroscopic frames from one acquisition. See [Results](#results) for the method comparison and [Validation](#validation) for the verification procedures.
 
 ## Overview
 
@@ -76,9 +86,27 @@ The dataset consists of a single fluoroscopic acquisition with paired medical in
 
 Both instrument annotations are combined into a single foreground class.
 
-The source acquisition is included in this public repository at [`data/raw/catheter.zip`](data/raw/catheter.zip). Selected derived results are also available for inspection and reproducibility. See the [dataset documentation](data/README.md) for the file structure and storage conventions. Public access does not imply an unrestricted third-party data license.
+The source acquisition is included in this public repository at [`data/raw/catheter.zip`](data/raw/catheter.zip). Selected derived results are also available for inspection and reproducibility. See the [dataset documentation](data/README.md) for the file structure and storage conventions.
 
 ## Methodology
+
+The pipeline combines classical segmentation and supervised pixel classification with continuous path tracing.
+
+```mermaid
+flowchart TD
+    A[Fluoroscopic images and annotations] --> B[Data loading and validation]
+    B --> C[Image preprocessing]
+    C --> D[Classical background subtraction]
+    C --> E[44 pixel-level features]
+    E --> F[Extra Trees classifier]
+    F --> G[Held-out probability maps]
+    G --> H[Fixed threshold]
+    G --> I[Beam search path tracing]
+    D --> J[Quantitative evaluation]
+    H --> J
+    I --> J
+    J --> K[Visualisation and reporting]
+```
 
 The processing pipeline is organised into the following stages:
 
@@ -164,6 +192,20 @@ OpenCV improves the execution time of several individual image processing operat
 
 Detailed results: [operator timings](outputs/benchmarks/operator_summary.csv) · [full backend comparison](outputs/benchmarks/full_regression.json). The reported times are from the recorded Windows run, not general hardware-independent speed estimates.
 
+## Application Demo
+
+The Streamlit workspace provides six views for exploring the acquisition, image processing, segmentation, performance analytics and technical benchmarks. Start the application from the repository root:
+
+```bash
+python -m streamlit run streamlit_app.py
+```
+
+The following recorded output illustrates the segmentation review available with the completed acquisition results.
+
+![Recorded frame 221 segmentation review](outputs/review/frame_221_review.png)
+
+[Explore the recorded output figures](outputs/figures/) · [Application source](streamlit_app.py)
+
 ## Project Structure
 
 ```text
@@ -200,6 +242,7 @@ Medical-Instrument-Segmentation/
 ├── requirements-dev.txt
 ├── requirements-lock.txt
 ├── .gitignore
+├── CHANGELOG.md
 └── README.md
 ```
 
