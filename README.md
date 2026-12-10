@@ -200,6 +200,8 @@ The Streamlit workspace provides six views for exploring the acquisition, image 
 python -m streamlit run streamlit_app.py
 ```
 
+![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)
+
 The following recorded output illustrates the segmentation review available with the completed acquisition results.
 
 ![Recorded frame 221 segmentation review](outputs/review/frame_221_review.png)
