@@ -110,3 +110,31 @@
     .mis-metric { padding:8px 6px; }
     .mis-metric-value { white-space:normal; overflow-wrap:anywhere; }
 }
+
+/* Consistent scientific table blocks: separate from figures and observations. */
+[class*="st-key-mis_table_"] { min-width:0; }
+[class*="st-key-mis_table_"]:not([class*="st-key-mis_table_section_"]) {
+    padding-top:18px; padding-bottom:16px; border-top:1px solid #e5e9ef;
+}
+[class*="st-key-mis_table_section_"] {
+    padding-top:8px; padding-bottom:6px;
+}
+[class*="st-key-mis_table_section_"] [class*="st-key-mis_table_"] {
+    padding-top:4px; padding-bottom:6px; border-top:0;
+}
+h3.mis-table-title {
+    font-size:17px !important; font-weight:700 !important; line-height:1.4 !important;
+    color:#172b40; margin:0 0 6px !important; padding:0 !important;
+    text-align:center;
+}
+.mis-table-note { font-size:13px; line-height:1.55; color:#263747;
+    margin:4px 0 6px; overflow-wrap:anywhere; }
+[class*="st-key-mis_table_section_"] [data-testid="stExpander"] summary p {
+    font-weight:700; color:#172b40;
+}
+@media (max-width:640px) {
+    h3.mis-table-title { font-size:15px !important; }
+    [class*="st-key-mis_table_"]:not([class*="st-key-mis_table_section_"]) {
+        padding-top:14px; padding-bottom:12px;
+    }
+}

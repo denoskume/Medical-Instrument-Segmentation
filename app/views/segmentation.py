@@ -94,7 +94,10 @@ def render_details(details, tables):
     if "frame_metrics" in tables:
         rows = tables["frame_metrics"]
         display_table(rows.loc[rows["frame"] == number], "segmentation_frame_metrics")
-    st.json(geometry(prediction))
+    with st.container(key="mis_table_selected_geometry", gap="small"):
+        st.html('<h3 class="mis-table-title">Selected Mask Geometry</h3>')
+        st.json(geometry(prediction))
+        st.caption("Geometry is reported in pixels, not physical units.")
     success, encoded = cv2.imencode(".png", prediction)
     if success:
         st.download_button("Download mask (PNG)", encoded.tobytes(), f"mask_{number}.png",

@@ -55,4 +55,4 @@ def render(arrays, tables):
                         config={"displayModeBar": False, "responsive": True})
         observation(benchmark_observation(results))
         display_table(results, "operator_benchmark")
-        st.caption("Median of five measurements after warm-up; timings are host-specific. Fixed threshold uses NumPy in both backends.")
+        st.caption("Median of five measurements after warm-up; timings are host-specific.")

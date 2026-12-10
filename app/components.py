@@ -7,6 +7,7 @@ import numpy as np
 import streamlit as st
 
 from fluoroscopy.reporting.tables import load_tables
+from app.table_style import table_title, table_note
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,12 +36,19 @@ def display_methods(table):
     return table.assign(method=table["method"].replace(METHOD_LABELS))
 
 
-def display_table(table, name):
-    st.dataframe(display_methods(table), width="stretch", hide_index=True)
-    st.download_button(
-        "Download CSV", table.to_csv(index=False).encode(), f"{name}.csv",
-        mime="text/csv", key=f"download_{name}",
-    )
+def display_table(table, name, *, show_title=True):
+    """A titled table block with an optional, non-redundant interpretation."""
+    with st.container(key=f"mis_table_{name}", gap="small"):
+        if show_title:
+            st.html(f'<h3 class="mis-table-title">{escape(table_title(name))}</h3>')
+        st.dataframe(display_methods(table), width="stretch", hide_index=True)
+        note = table_note(table, name)
+        if note:
+            st.html(f'<p class="mis-table-note"><strong>Observation:</strong> {escape(note)}</p>')
+        st.download_button(
+            "Download CSV", table.to_csv(index=False).encode(), f"{name}.csv",
+            mime="text/csv", key=f"download_{name}",
+        )
 
 
 def pick_frame(arrays, key, default=None, compact=False):
