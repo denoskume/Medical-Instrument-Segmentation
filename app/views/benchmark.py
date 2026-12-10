@@ -3,6 +3,8 @@
 import plotly.express as px
 import streamlit as st
 
+from app.chart_style import readable_chart
+
 from fluoroscopy.evaluation.benchmark import operator_benchmark
 from app.components import display_table, pick_frame
 
@@ -17,8 +19,7 @@ def render(arrays, tables):
     if st.button("Measure selected frame"):
         results = operator_benchmark(image=arrays["frames"][frame_index],
                                      mask=arrays["manual"][frame_index] == 0)
-        st.plotly_chart(px.bar(results, x="operation", y=["reference_ms", "opencv_ms"],
-                              barmode="group", log_y=True, labels={"value": "Time (ms)"}),
-                        width="stretch")
+        st.plotly_chart(readable_chart(px.bar(results, x="operation", y=["reference_ms", "opencv_ms"],
+                              barmode="group", log_y=True, labels={"value": "Time (ms)"})), width="stretch", theme=None)
         display_table(results, "operator_benchmark")
         st.caption("Median of five measurements after warm-up; timings are host-specific.")

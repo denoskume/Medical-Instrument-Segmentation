@@ -4,6 +4,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from app.chart_style import BLUE, ORANGE, readable_chart
+
 from app.components import ROOT, kpi_cards
 
 
@@ -27,11 +29,10 @@ def render(arrays, tables):
     st.caption(f"Recorded results · {len(paired)} common frames · Frame {reference} excluded from KPIs (background reference).")
 
     chart = px.line(comparison, x="frame", y=["Classical baseline", "Extra Trees + tracing"],
-                    markers=True, labels={"value": "Dice", "frame": "Frame", "variable": "Method"},
-                    color_discrete_sequence=["#72879E", "#167C80"])
+                    markers=True, labels={"value": "Dice", "frame": "Frame", "variable": "Method"})
     chart.update_yaxes(range=[0, 1.05])
     chart.update_layout(margin=dict(l=12, r=12, t=16, b=24), height=360)
-    st.plotly_chart(chart, width="stretch")
+    st.plotly_chart(readable_chart(chart, [ORANGE, BLUE]), width="stretch", theme=None)
 
     with st.expander("Methodology"):
         st.markdown("Acquisition → preprocessing → pixel features → Extra Trees → beam search → evaluation")

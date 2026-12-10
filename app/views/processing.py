@@ -4,6 +4,8 @@ import numpy as np
 import plotly.express as px
 import streamlit as st
 
+from app.chart_style import readable_chart
+
 from app.components import display_table, pick_frame
 from fluoroscopy.segmentation.classical import prepare_fluoroscopy_frame, enhance_difference
 from fluoroscopy.config import FIXED_THRESHOLD, MINIMUM_SPAN, disk_footprint
@@ -14,13 +16,12 @@ def render(arrays, tables):
     """Expose measured processing alternatives and recompute only the selected frame using the same classical operators."""
     if "trial_metrics" in tables:
         trials = tables["trial_metrics"].rename(columns={"trial": "method"})
-        st.plotly_chart(px.bar(trials, x="method", y="Dice"), width="stretch")
+        st.plotly_chart(readable_chart(px.bar(trials, x="method", y="Dice")), width="stretch", theme=None)
         display_table(trials, "processing_trials")
     if "span_analysis" in tables:
         spans = tables["span_analysis"]
         st.subheader("Component span selection", anchor=False)
-        st.plotly_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
-                        width="stretch")
+        st.plotly_chart(readable_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True)), width="stretch", theme=None)
         display_table(spans, "component_span")
         st.caption("Selected minimum span: 22 px.")
     if arrays is None:

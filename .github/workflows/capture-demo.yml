@@ -72,6 +72,13 @@ jobs:
               nav.get_by_role("link", name="Overview", exact=True).click()
               page.get_by_text("87.64%", exact=True).first.wait_for(timeout=60000)
               page.locator(".js-plotly-plot").first.wait_for(timeout=60000)
+              traces = page.locator(".js-plotly-plot").first.evaluate(
+                  "(el) => el.data.map(t => ({color:t.line.color, width:t.line.width, dash:t.line.dash, symbol:t.marker.symbol}))"
+              )
+              assert [t["color"] for t in traces] == ["#C2410C", "#005FCC"], traces
+              assert all(t["width"] >= 3 for t in traces), traces
+              assert traces[0]["dash"] != traces[1]["dash"], traces
+              assert traces[0]["symbol"] != traces[1]["symbol"], traces
               cards = page.locator(".mis-kpi-4 .mis-kpi")
               assert cards.count() == 4
               assert page.locator(".mis-kpi").count() == 4
