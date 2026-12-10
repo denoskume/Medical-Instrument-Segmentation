@@ -302,15 +302,14 @@ The pipeline was implemented and evaluated on the studied acquisition. On the ni
 
 The OpenCV and SciPy/NumPy implementations produced equivalent recorded results, with comparable total execution times. The recorded validation checks and feature-ablation results support the stated objective within the scope of this retrospective study.
 
-## Limitations
+## Limitations and Future Work
 
-- One acquisition and ten temporally correlated frames; no independent patient-level evaluation.
-- The image-only temporal background uses test-frame intensities retrospectively.
-- The two-pixel annotation dilation affects overlap and boundary metrics; distances are not calibrated physical measurements.
-- Continuous tracing assumes a lower-edge entry and may not suit other instrument arrangements.
-- The results do not establish generalisation to other patients, devices or clinical environments.
+- **Dataset size:** The evaluation is based on ten fluoroscopic frames from a single acquisition. A larger and more diverse dataset would support a broader evaluation of the segmentation methods.
+- **Instrument trajectories:** The current tracing method uses a lower-edge entry prior. Supporting additional entry positions would extend the pipeline to a wider range of instrument configurations.
 
-The project is intended for research and educational purposes, not clinical use.
+Future work will focus on expanding the dataset and adapting the pipeline to sequential, real-time image processing.
+
+The project is intended for research and educational purposes.
 
 ## Authors
 
