@@ -9,7 +9,7 @@
 
 Segmentation and continuous tracing of medical instruments in fluoroscopic images.
 
-[Overview](#overview) · [Objective](#objective) · [Methodology](#methodology) · [Results](#results) · [Installation](#installation) · [Reproducibility](#reproducibility)
+[Overview](#overview) · [Objective](#objective) · [Technical Challenges](#technical-challenges) · [Methodology](#methodology) · [Results](#results) · [Installation](#installation) · [Reproducibility](#reproducibility)
 
 </div>
 
@@ -28,6 +28,19 @@ The project includes data preparation, image preprocessing, feature extraction, 
 Design, implement and validate a medical instrument segmentation pipeline for fluoroscopic images, combining classical image processing and machine learning.
 
 The goal is to compare motion-based segmentation, supervised pixel classification and continuous path tracing in terms of segmentation accuracy and structural continuity, and to evaluate the computational performance of the OpenCV and SciPy/NumPy implementations within the studied acquisition.
+
+## Technical Challenges
+
+The segmentation of medical instruments in fluoroscopic images involves several technical challenges:
+
+| Challenge | Approach |
+|---|---|
+| Low contrast | Contrast enhancement and temporal background subtraction |
+| Image noise | Spatial and frequency-domain filtering while preserving thin structures |
+| Class imbalance | Targeted sampling of foreground, hard-negative and background pixels |
+| Structural continuity | Beam search path tracing to connect weak or fragmented responses |
+| Computational efficiency | OpenCV implementation and comparative performance benchmarking |
+| Reproducibility | Automated regression tests and equivalence checks across implementations |
 
 ## Technology Stack
 
