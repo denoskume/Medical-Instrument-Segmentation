@@ -70,11 +70,12 @@ jobs:
               assert not page.get_by_test_id("stException").count()
               shell.screenshot(path="docs/images/streamlit-segmentation.png", animations="disabled")
               nav.get_by_role("link", name="Overview", exact=True).click()
-              page.get_by_text("88.19%", exact=True).first.wait_for(timeout=60000)
+              page.get_by_text("87.64%", exact=True).first.wait_for(timeout=60000)
               page.locator(".js-plotly-plot").first.wait_for(timeout=60000)
               cards = page.locator(".mis-kpi-4 .mis-kpi")
               assert cards.count() == 4
-              assert cards.locator(".mis-kpi-value").all_text_contents() == ["88.19%", "79.05%", "27.07 dB", "10"]
+              assert page.locator(".mis-kpi").count() == 4
+              assert cards.locator(".mis-kpi-value").all_text_contents() == ["50.07%","87.64%","78.14%","+37.57 pts"]
               assert all(card.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px" for card in cards.all())
               assert not page.get_by_test_id("stException").count()
               page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)
@@ -95,7 +96,7 @@ jobs:
                       page.goto("http://127.0.0.1:8501/?view=" + tab.lower(), wait_until="domcontentloaded")
                       body = page.locator(".st-key-mis_exact_body")
                       expected = {
-                          "Overview": "88.19%",
+                          "Overview": "87.64%",
                           "Dataset": "Annotation (white foreground)",
                           "Processing": "Component span selection",
                           "Segmentation": "88.89%",
