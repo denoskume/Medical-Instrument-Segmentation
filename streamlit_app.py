@@ -11,7 +11,7 @@ st.set_page_config(page_title="Fluoroscopy Instrument Segmentation", page_icon="
 st.sidebar.title("Fluoroscopy")
 st.sidebar.caption("Acquisition analysis workspace")
 
-# Public readers receive the recorded numerical study, not medical image files.
+# Recorded numerical results are the default; completed pipeline outputs enable image exploration.
 reference_tables = {
     "frame_metrics": "recorded_frame_metrics.csv",
     "sequence_metrics": "recorded_sequence_metrics.csv",
@@ -28,17 +28,17 @@ status_file = local_results / "reports" / "run_status.json"
 run_complete = status_file.is_file() and json.loads(status_file.read_text(encoding="utf-8")).get("state") == "complete"
 # A failed or interrupted run must not expose a mixture of stale and new tables.
 if run_complete and (local_results / "arrays" / "review_arrays.npz").is_file():
-    available_runs.append("Local acquisition (private)")
+    available_runs.append("Processed acquisition")
 selected_run = st.sidebar.selectbox("Results source", available_runs)
-if selected_run == "Local acquisition (private)":
-    st.sidebar.warning("Local images and results. Do not publish without permission.")
+if selected_run == "Processed acquisition":
+    st.sidebar.info("Images and results from a completed acquisition run.")
     array_file = local_results / "arrays" / "review_arrays.npz"
     feature_table = local_results / "experiments/features/feature_summary.csv"
     timestamps = (array_file.stat().st_mtime_ns,
                   feature_table.stat().st_mtime_ns if feature_table.is_file() else 0)
     arrays, tables = read_run(str(local_results), timestamps)
 else:
-    st.sidebar.info("Ten-frame study. Medical image files are not distributed.")
+    st.sidebar.info("Ten-frame study. Recorded numerical results are selected.")
 
 pages = {
     "Overview": overview, "Dataset Explorer": dataset, "Image Processing": processing,
