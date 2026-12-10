@@ -304,12 +304,10 @@ The OpenCV and SciPy/NumPy implementations produced equivalent recorded results,
 
 ## Limitations and Future Work
 
-- **Dataset size:** The evaluation is based on ten fluoroscopic frames from a single acquisition. A larger and more diverse dataset would support a broader evaluation of the segmentation methods.
-- **Instrument trajectories:** The current tracing method uses a lower-edge entry prior. Supporting additional entry positions would extend the pipeline to a wider range of instrument configurations.
+- **Dataset size and diversity:** The current evaluation covers ten fluoroscopic frames from a single acquisition. Larger and more diverse datasets would enable a broader assessment of segmentation performance under varying acquisition conditions.
+- **Operational scope:** The pipeline currently processes recorded image sequences using acquisition-specific tracing assumptions. Extending it to other instrument trajectories and evaluating real-time processing would broaden its applicability.
 
-Future work will focus on expanding the dataset and adapting the pipeline to sequential, real-time image processing.
-
-The project is intended for research and educational purposes.
+The next step is to build on the image processing, computer vision and machine learning methods developed in this project by applying them to real-world industrial challenges. Working with operational datasets and engineering teams would provide opportunities to further develop robustness, computational efficiency and integration into existing image analysis workflows, particularly in medical imaging and industrial inspection.
 
 ## Authors
 
