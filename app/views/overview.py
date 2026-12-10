@@ -12,13 +12,13 @@ from app.components import ROOT, kpi_cards
 def render(arrays, tables):
     """Show the recorded study with comparable nine-frame KPIs."""
     comparison = pd.read_csv(ROOT / "reference/recorded_comparison.csv")
-    comparison = comparison.rename(columns={"baseline_dice": "Classical baseline", "new_dice": "Extra Trees + tracing"})
+    comparison = comparison.rename(columns={"baseline_dice": "Classical Approach", "new_dice": "ML-based Approach"})
     reference = comparison["frame"].min()
-    comparison.loc[comparison["frame"] == reference, "Classical baseline"] = float("nan")
+    comparison.loc[comparison["frame"] == reference, "Classical Approach"] = float("nan")
     frames = pd.read_csv(ROOT / "reference/recorded_frame_metrics.csv")
     paired = comparison.merge(frames[["frame", "Dice", "IoU"]], on="frame", validate="one_to_one")
-    paired = paired.loc[paired["Classical baseline"].notna()]
-    classical = paired["Classical baseline"].mean()
+    paired = paired.loc[paired["Classical Approach"].notna()]
+    classical = paired["Classical Approach"].mean()
     learned = paired["Dice"].mean()
     kpi_cards([
         ("Classical Dice", f"{classical:.2%}"),
@@ -28,7 +28,7 @@ def render(arrays, tables):
     ])
     st.caption(f"Recorded results · {len(paired)} common frames · Frame {reference} excluded from KPIs (background reference).")
 
-    chart = px.line(comparison, x="frame", y=["Classical baseline", "Extra Trees + tracing"],
+    chart = px.line(comparison, x="frame", y=["Classical Approach", "ML-based Approach"],
                     markers=True, labels={"value": "Dice", "frame": "Frame", "variable": "Method"})
     chart.update_yaxes(range=[0, 1.05])
     chart.update_layout(margin=dict(l=12, r=12, t=16, b=24), height=360)

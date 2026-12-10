@@ -5,7 +5,7 @@ import streamlit as st
 
 from app.chart_style import readable_chart
 
-from app.components import display_table
+from app.components import display_table, display_methods
 
 
 def render(arrays, tables):
@@ -30,7 +30,7 @@ def render(arrays, tables):
     if "paired_method_analysis" in tables:
         st.subheader("Common nine-frame evaluation", anchor=False)
         st.caption("Boundary distances omit empty-mask cases; see the valid-distance and empty-prediction counts.")
-        paired = tables["paired_method_analysis"]
+        paired = display_methods(tables["paired_method_analysis"])
         st.plotly_chart(readable_chart(px.bar(paired, x="method", y=["mean_dice", "mean_cldice"], barmode="group")), width="stretch", theme=None)
     for name in ("frame_metrics", "sequence_metrics", "descriptive_statistics", "comparative_analysis", "trial_metrics", "geometry", "structural_metrics", "data_audit", "trial_analysis", "span_analysis", "paired_method_analysis", "validation_folds", "feature_catalog", "feature_summary", "trial_frame_metrics", "span_frame_metrics"):
         if name in tables:

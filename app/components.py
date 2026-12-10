@@ -21,8 +21,22 @@ def read_run(path, modified_at):
     return arrays, load_tables(root)
 
 
+METHOD_LABELS = {
+    "Classical": "Classical Approach",
+    "Extra Trees + tracing": "ML-based Approach",
+    "Extra Trees threshold 0.5": "ML-based Approach (threshold only)",
+}
+
+
+def display_methods(table):
+    """Use public method names without modifying persisted results."""
+    if "method" not in table.columns:
+        return table
+    return table.assign(method=table["method"].replace(METHOD_LABELS))
+
+
 def display_table(table, name):
-    st.dataframe(table, width="stretch", hide_index=True)
+    st.dataframe(display_methods(table), width="stretch", hide_index=True)
     st.download_button(
         "Download CSV", table.to_csv(index=False).encode(), f"{name}.csv",
         mime="text/csv", key=f"download_{name}",

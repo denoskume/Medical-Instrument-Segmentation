@@ -96,6 +96,19 @@ The pipeline combines classical segmentation and supervised pixel classification
   <img src="docs/images/pipeline-architecture.svg" alt="Simplified medical instrument segmentation pipeline" width="720">
 </div>
 
+### Segmentation Approaches
+
+<div align="center">
+  <img src="docs/images/approach-comparison.svg" alt="Side-by-side workflows: Classical Approach and ML-based Approach with mean Dice on nine common frames" width="740">
+</div>
+
+| Aspect | Classical Approach | ML-based Approach |
+|---|---|---|
+| Principle | Rule-based image processing | Supervised pixel classification and path reconstruction |
+| Learning | No | Extra Trees classifier |
+| Reconstruction | Morphology and connected-component filtering | Beam search tracing |
+| Output | Binary segmentation mask | Binary segmentation mask |
+
 The processing pipeline is organised into the following stages:
 
 1. Dataset loading and validation

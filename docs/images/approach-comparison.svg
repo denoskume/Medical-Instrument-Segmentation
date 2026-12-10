@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="586" viewBox="0 0 740 586" role="img" aria-labelledby="title desc">
+<title id="title">Classical and ML-based segmentation approaches</title>
+<desc id="desc">Two parallel pipelines from original image to segmentation mask. Classical background subtraction, image filtering, thresholding and morphological filtering; ML feature extraction, Extra Trees, probability map and beam search tracing. Mean Dice on nine common frames: 50.07% and 87.64%.</desc>
+<rect x="1" y="1" width="738" height="584" rx="10" fill="#FFFFFF" stroke="#D8E0E9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<g>
+<rect x="20" y="16" width="330" height="40" rx="5" fill="#C2410C"/>
+<text x="185" y="42" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">Classical Approach</text>
+<rect x="20" y="70" width="330" height="48" rx="5" fill="#FFF5EE" stroke="#C2410C" stroke-width="1.2"/><text x="185" y="100" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Original Image</text>
+<path d="M185 118 V135 M179 129 L185 135 L191 129" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="143" width="330" height="48" rx="5" fill="#FFF5EE" stroke="#C2410C" stroke-width="1.2"/><text x="185" y="173" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Background Subtraction</text>
+<path d="M185 191 V208 M179 202 L185 208 L191 202" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="216" width="330" height="48" rx="5" fill="#FFF5EE" stroke="#C2410C" stroke-width="1.2"/><text x="185" y="246" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Image Filtering</text>
+<path d="M185 264 V281 M179 275 L185 281 L191 275" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="289" width="330" height="48" rx="5" fill="#FFF5EE" stroke="#C2410C" stroke-width="1.2"/><text x="185" y="319" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Thresholding</text>
+<path d="M185 337 V354 M179 348 L185 354 L191 348" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="362" width="330" height="48" rx="5" fill="#FFF5EE" stroke="#C2410C" stroke-width="1.2"/><text x="185" y="392" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Morphological Filtering</text>
+<path d="M185 410 V427 M179 421 L185 427 L191 421" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="435" width="330" height="48" rx="5" fill="#FFF5EE" stroke="#C2410C" stroke-width="1.2"/><text x="185" y="465" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Segmentation Mask</text>
+<text x="185" y="527" fill="#C2410C" font-size="31" font-weight="700" text-anchor="middle">50.07%</text>
+<text x="185" y="550" fill="#526477" font-size="14" text-anchor="middle">Mean Dice</text>
+</g>
+<g>
+<rect x="390" y="16" width="330" height="40" rx="5" fill="#005FCC"/>
+<text x="555" y="42" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">ML-based Approach</text>
+<rect x="390" y="70" width="330" height="48" rx="5" fill="#EFF6FF" stroke="#005FCC" stroke-width="1.2"/><text x="555" y="100" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Original Image</text>
+<path d="M555 118 V135 M549 129 L555 135 L561 129" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="390" y="143" width="330" height="48" rx="5" fill="#EFF6FF" stroke="#005FCC" stroke-width="1.2"/><text x="555" y="173" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Feature Extraction (44)</text>
+<path d="M555 191 V208 M549 202 L555 208 L561 202" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="390" y="216" width="330" height="48" rx="5" fill="#EFF6FF" stroke="#005FCC" stroke-width="1.2"/><text x="555" y="246" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Extra Trees Classifier</text>
+<path d="M555 264 V281 M549 275 L555 281 L561 275" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="390" y="289" width="330" height="48" rx="5" fill="#EFF6FF" stroke="#005FCC" stroke-width="1.2"/><text x="555" y="319" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Probability Map</text>
+<path d="M555 337 V354 M549 348 L555 354 L561 348" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="390" y="362" width="330" height="48" rx="5" fill="#EFF6FF" stroke="#005FCC" stroke-width="1.2"/><text x="555" y="392" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Beam Search Tracing</text>
+<path d="M555 410 V427 M549 421 L555 427 L561 421" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="390" y="435" width="330" height="48" rx="5" fill="#EFF6FF" stroke="#005FCC" stroke-width="1.2"/><text x="555" y="465" font-size="17" font-weight="500" fill="#172B40" text-anchor="middle">Segmentation Mask</text>
+<text x="555" y="527" fill="#005FCC" font-size="31" font-weight="700" text-anchor="middle">87.64%</text>
+<text x="555" y="550" fill="#526477" font-size="14" text-anchor="middle">Mean Dice</text>
+</g>
+<text x="370" y="574" fill="#526477" font-size="13" text-anchor="middle">Evaluation on 9 common frames (211–291)</text>
+</g></svg>

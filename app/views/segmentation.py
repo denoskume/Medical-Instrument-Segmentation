@@ -62,12 +62,12 @@ def render(arrays, tables):
     panels = [
         ("Original image", image),
         ("Reference mask", 1 - target),
-        ("Classical segmentation", 1 - baseline),
-        ("Extra Trees + tracing", 1 - prediction),
+        ("Classical Approach", 1 - baseline),
+        ("ML-based Approach", 1 - prediction),
     ]
     figures = []
     for label, view in panels:
-        note = ' title="Background reference; not evaluated"' if label == "Classical segmentation" and i == 0 else ""
+        note = ' title="Background reference; not evaluated"' if label == "Classical Approach" and i == 0 else ""
         figures.append(
             f'<figure class="mis-panel"{note}><figcaption>{escape(label)}</figcaption>'
             f'<div class="mis-viewport"><img src="{image_uri(view)}" alt="{escape(label)} — frame {number}"></div></figure>'
