@@ -1,0 +1,67 @@
+name: Capture Streamlit demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-demo.yml'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture actual Streamlit overview
+        run: |
+          python -m streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
+          python - <<'PY'
+          import time
+          import urllib.request
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          for _ in range(60):
+              try:
+                  urllib.request.urlopen("http://127.0.0.1:8501/_stcore/health", timeout=2).close()
+                  break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise RuntimeError("Streamlit did not start")
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+              page.goto("http://127.0.0.1:8501", wait_until="domcontentloaded")
+              page.get_by_text("Fluoroscopic acquisition | Reference performance", exact=True).wait_for(timeout=60000)
+              page.get_by_text("88.19%", exact=True).first.wait_for(timeout=60000)
+              page.locator(".js-plotly-plot").first.wait_for(timeout=60000)
+              if page.get_by_test_id("stException").count():
+                  raise RuntimeError("Streamlit displayed an exception")
+              page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled")
+              browser.close()
+          PY
+      - name: Save verified screenshot and README link
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          text = p.read_text(encoding="utf-8")
+          marker = "The following recorded output illustrates"
+          image = "![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)"
+          if image not in text:
+              assert marker in text
+              p.write_text(text.replace(marker, image + "\n\n" + marker, 1), encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images/streamlit-overview.png README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: add actual Streamlit application screenshot"
+            git push origin HEAD:main
+          fi
