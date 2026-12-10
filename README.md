@@ -93,7 +93,7 @@ The source acquisition is included in this public repository at [`data/raw/cathe
 The pipeline combines classical segmentation and supervised pixel classification with continuous path tracing.
 
 <div align="center">
-  <img src="docs/images/pipeline-architecture.svg" alt="Main processing pipeline and supporting studies" width="900">
+  <img src="docs/images/pipeline-architecture.svg" alt="Simplified medical instrument segmentation pipeline" width="720">
 </div>
 
 The processing pipeline is organised into the following stages:
