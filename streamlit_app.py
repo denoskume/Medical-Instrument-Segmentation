@@ -71,4 +71,3 @@ if selected_page == "Segmentation" and details is not None:
         segmentation.render_details(details, tables)
 with st.expander("Results source"):
     st.selectbox("Results source", available_runs, key=source_key, label_visibility="collapsed")
-st.caption("Research use only · Denos Kume & Oluwole Shokunbi")
