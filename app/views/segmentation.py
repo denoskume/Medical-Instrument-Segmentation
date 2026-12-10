@@ -34,7 +34,6 @@ def frame_metrics(tables, frame, reference):
 
 def render(arrays, tables):
     if arrays is None:
-        st.header("Segmentation", anchor=False)
         st.info("Processed acquisition unavailable. Recorded metrics are available below.")
         if "frame_comparison" in tables:
             display_table(tables["frame_comparison"], "segmentation_comparison")
@@ -49,12 +48,9 @@ def render(arrays, tables):
         requested = 231 if 231 in frames else frames[0]
 
     with st.container(key="mis_frame_header", gap=None):
-        heading, selector = st.columns([4, 1], gap="small", vertical_alignment="center")
-        heading.header("Segmentation", anchor=False)
-        with selector:
-            number = st.selectbox("Frame", frames, index=frames.index(requested),
-                                  format_func=lambda n: f"Frame {n}",
-                                  key="mis_exact_frame", label_visibility="collapsed")
+        number = st.selectbox("Frame", frames, index=frames.index(requested),
+                              format_func=lambda n: f"Frame {n}",
+                              key="mis_exact_frame", label_visibility="collapsed")
     st.query_params["frame"] = str(number)
     st.session_state["mis_frame"] = number
     i = frames.index(number)

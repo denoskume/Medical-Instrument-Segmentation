@@ -12,9 +12,6 @@ from fluoroscopy.backends import use_backend, backend
 
 def render(arrays, tables):
     """Expose measured processing alternatives and recompute only the selected frame using the same classical operators."""
-    st.header("Image Processing", anchor=False)
-    st.write("Compare the successive processing stages on the nine frames after the background reference. "
-             "The fixed parameters are shared with the segmentation pipeline.")
     if "trial_metrics" in tables:
         trials = tables["trial_metrics"].rename(columns={"trial": "method"})
         st.plotly_chart(px.bar(trials, x="method", y="Dice"), width="stretch")
@@ -25,12 +22,12 @@ def render(arrays, tables):
         st.plotly_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
                         width="stretch")
         display_table(spans, "component_span")
-        st.caption("A 22-pixel minimum is retained to balance mean performance and the weakest frame. "
-                   "On the recorded acquisition, larger thresholds of 25, 35 and 50 pixels give at least one zero-Dice frame.")
+        st.caption("Selected minimum span: 22 px.")
     if arrays is None:
         st.info("Run `python scripts/run_pipeline.py` with the included acquisition archive to inspect image stages locally.")
         return
-    frame_index, number = pick_frame(arrays, "processing_frame")
+    with st.container(key="mis_processing_selector", gap="small"):
+        frame_index, number = pick_frame(arrays, "processing_frame", compact=True)
     image = arrays["frames"][frame_index]
     with use_backend("opencv"):
         prepared_reference = prepare_fluoroscopy_frame(arrays["frames"][0])

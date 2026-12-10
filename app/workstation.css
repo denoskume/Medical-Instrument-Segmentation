@@ -87,3 +87,26 @@
     .st-key-mis_frame_header [data-testid="stColumn"]:first-child { flex:1 1 50% !important; }
     .st-key-mis_frame_header [data-testid="stColumn"]:last-child { flex:1 1 40% !important; }
 }
+
+/* Data-first views: navigation identifies the page; measured values are framed. */
+.mis-kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.mis-kpi-grid.mis-kpi-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.mis-kpi { border:1px solid #dfe3e8; border-radius:5px; background:#fff;
+    padding:13px 14px; min-width:0; display:flex; flex-direction:column; gap:7px; }
+.mis-kpi-label { font-size:12px; line-height:1.4; color:#526477; }
+.mis-kpi-value { font-size:clamp(20px,3vw,29px); line-height:1.2; color:#172b40;
+    font-weight:500; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.mis-metric { border:1px solid #dfe3e8; border-radius:5px; padding:10px 12px; min-width:0; }
+.st-key-mis_dataset_header [data-testid="stSelectbox"],
+.st-key-mis_frame_header [data-testid="stSelectbox"],
+.st-key-mis_processing_selector [data-testid="stSelectbox"],
+.st-key-mis_benchmark_selector [data-testid="stSelectbox"] {
+    width:136px; max-width:100%; margin-left:auto;
+}
+@media (max-width:640px) {
+    .mis-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .mis-kpi { padding:10px; }
+    .mis-kpi-value { font-size:22px; }
+    .mis-metric { padding:8px 6px; }
+    .mis-metric-value { white-space:normal; overflow-wrap:anywhere; }
+}

@@ -1,6 +1,7 @@
 """Shared controls for inspecting a completed segmentation run."""
 
 from pathlib import Path
+from html import escape
 
 import numpy as np
 import streamlit as st
@@ -40,3 +41,13 @@ def pick_frame(arrays, key, default=None, compact=False):
                                   label_visibility="collapsed" if compact else "visible")
     st.session_state["mis_frame"] = selected_frame
     return frame_numbers.index(selected_frame), selected_frame
+
+
+def kpi_cards(items, columns=4):
+    """Render measured values as compact, equally sized cards."""
+    cards = []
+    for label, value in items:
+        cards.append(f'<div class="mis-kpi"><div class="mis-kpi-label">{escape(str(label))}</div>'
+                     f'<div class="mis-kpi-value">{escape(str(value))}</div></div>')
+    st.html(f'<div class="mis-kpi-grid mis-kpi-{columns}" aria-label="Key performance indicators">'
+            + "".join(cards) + '</div>')

@@ -27,7 +27,7 @@ def test_workspace_page(route):
 def test_default_workstation_and_exact_metrics():
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
     assert not app.exception
-    assert any(h.value == "Segmentation" for h in app.header)
+    assert app.selectbox(key="mis_exact_frame").value == 231
     tables = {"frame_comparison": pd.read_csv(ROOT / "outputs/tables/frame_comparison.csv")}
     assert frame_metrics(tables, 231, False) == ("46.73%", "88.89%", "+42.17 pts")
     assert frame_metrics(tables, 201, True) == ("N/A", "93.19%", "N/A")

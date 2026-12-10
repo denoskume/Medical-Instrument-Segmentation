@@ -8,13 +8,13 @@ from app.components import display_table
 
 def render(arrays, tables):
     """Display the persisted scientific evidence and make each table downloadable without changing the metric definitions."""
-    st.header("Performance Analytics", anchor=False)
     if not tables:
         st.warning("No completed run available.")
         return
     if "frame_metrics" in tables:
         metrics = tables["frame_metrics"]
-        selected_metric = st.selectbox("Metric", [name for name in metrics.columns if name != "frame"])
+        with st.container(key="mis_analytics_selector", gap="small"):
+            selected_metric = st.selectbox("Metric", [name for name in metrics.columns if name != "frame"])
         # Infinite PSNR/SNR is mathematically valid for a perfect mask but cannot
         # be displayed on a finite plotting axis. Keep the values in the table.
         chart_data = metrics.replace([float("inf"), -float("inf")], float("nan"))

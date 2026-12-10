@@ -40,7 +40,6 @@ jobs:
               browser = p.chromium.launch()
               page = browser.new_page(viewport={"width": 1365, "height": 900}, device_scale_factor=1)
               page.goto("http://127.0.0.1:8501", wait_until="domcontentloaded")
-              page.get_by_role("heading", name="Segmentation", exact=True).wait_for(timeout=60000)
               page.get_by_text("88.89%", exact=True).wait_for(timeout=60000)
               nav = page.locator(".mis-nav")
               assert nav.get_by_role("link").count() == 6
@@ -52,8 +51,7 @@ jobs:
               shell = page.locator(".st-key-mis_exact_shell")
               assert shell.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px"
               selector = page.locator(".st-key-mis_frame_header [data-testid='stSelectbox']").bounding_box()
-              heading = page.get_by_role("heading", name="Segmentation", exact=True).bounding_box()
-              assert selector["x"] > heading["x"] and abs(selector["y"] - heading["y"]) < 20
+              assert selector["x"] > shell.bounding_box()["x"] + shell.bounding_box()["width"] / 2
               images = page.locator(".mis-viewport img")
               images.nth(3).wait_for(timeout=60000)
               assert images.count() == 4
@@ -72,15 +70,18 @@ jobs:
               assert not page.get_by_test_id("stException").count()
               shell.screenshot(path="docs/images/streamlit-segmentation.png", animations="disabled")
               nav.get_by_role("link", name="Overview", exact=True).click()
-              page.get_by_role("heading", name="Overview", exact=True).wait_for(timeout=60000)
               page.get_by_text("88.19%", exact=True).first.wait_for(timeout=60000)
               page.locator(".js-plotly-plot").first.wait_for(timeout=60000)
+              cards = page.locator(".mis-kpi-4 .mis-kpi")
+              assert cards.count() == 4
+              assert cards.locator(".mis-kpi-value").all_text_contents() == ["88.19%", "79.05%", "27.07 dB", "10"]
+              assert all(card.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px" for card in cards.all())
               assert not page.get_by_test_id("stException").count()
               page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)
               # Audit visible headings, subtitles, labels and adjacent controls across all six pages.
               from playwright.sync_api import expect
               routes = [
-                  ("Overview", "Overview", ".mis-page-subtitle"),
+                  ("Overview", "Overview", None),
                   ("Dataset", "Dataset Explorer", None),
                   ("Processing", "Image Processing", None),
                   ("Segmentation", "Segmentation", None),
@@ -93,8 +94,6 @@ jobs:
                   for tab, title, subtitle in routes:
                       page.goto("http://127.0.0.1:8501/?view=" + tab.lower(), wait_until="domcontentloaded")
                       body = page.locator(".st-key-mis_exact_body")
-                      h = body.get_by_role("heading", name=title, exact=True)
-                      h.wait_for(timeout=60000)
                       expected = {
                           "Overview": "88.19%",
                           "Dataset": "Annotation (white foreground)",
@@ -105,14 +104,13 @@ jobs:
                       }[tab]
                       body.get_by_text(expected, exact=True).first.wait_for(timeout=60000)
                       assert not page.get_by_test_id("stException").count(), (tab, width)
-                      if subtitle:
-                          sub = body.locator(subtitle)
-                          assert sub.bounding_box()["y"] >= h.bounding_box()["y"] + h.bounding_box()["height"] + 2, (tab, width)
+                      assert body.get_by_role("heading", name=title, exact=True).count() == 0, (tab, width)
                       if tab in ("Dataset", "Segmentation"):
                           key = "mis_dataset_header" if tab == "Dataset" else "mis_frame_header"
                           control = body.locator(f".st-key-{key} [data-testid='stSelectbox']")
-                          box, titlebox = control.bounding_box(), h.bounding_box()
-                          assert box["x"] >= titlebox["x"] + titlebox["width"] - 2, (tab, width, box, titlebox)
+                          box = control.bounding_box()
+                          bounds = body.bounding_box()
+                          assert box["x"] >= bounds["x"] + bounds["width"] / 2 - 5, (tab, width, box, bounds)
                       # Check actual text rectangles and widget boxes on adjacent items in vertical stacks.
                       # Ignore hidden labels, horizontally arranged siblings and nested chart internals.
                       overlaps = body.evaluate("""root => {
