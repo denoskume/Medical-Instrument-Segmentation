@@ -29,7 +29,7 @@ The study uses ten 512 × 512 temporally correlated frames from one acquisition.
 
 ## Scope and limitations
 
-The evaluation covers ten frames from one acquisition. Future work will focus on larger and more diverse datasets, additional instrument entry positions and sequential image processing. The retrospective temporal background and evaluation conventions are documented in [Scientific methodology](docs/methodology.md). Research and educational use only.
+The evaluation covers ten frames from one acquisition. Future work will focus on larger operational datasets, broader instrument trajectories and real-time processing, with the aim of adapting the developed methods to real-world industrial image analysis challenges. The retrospective temporal background and evaluation conventions are documented in [Scientific methodology](docs/methodology.md). This release is a research prototype.
 
 Public access to the repository does not establish an unrestricted license for third-party data. The applicable source-data permissions must be checked before further redistribution.
 
