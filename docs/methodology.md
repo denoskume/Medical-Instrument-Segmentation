@@ -39,7 +39,7 @@ To measure feature contributions without introducing new data or changing the pr
 
 A probability map does not guarantee a connected instrument. The decoder smooths probabilities, selects an entry near the lower edge, explores short 3-pixel steps across 36 headings and limits turning. Beam width 12 retains several promising paths; accumulated evidence, turn penalties and repeated-segment checks control path selection. A circular dilation produces the final mask. This inductive bias targets a continuous lower-edge entry, not arbitrary geometry or multiple independent trajectories. The selected path is not a calibrated physical trajectory.
 
-The new `paired_method_analysis.csv` compares the classical mask, the same held-out probabilities thresholded at 0.5, and the traced masks on nine common frames. The threshold is a fixed descriptive comparator, not a tuned competitor. This isolates the decoder's contribution without additional training. Its metrics must be generated locally from the permitted archive.
+The new `paired_method_analysis.csv` compares the classical mask, the same held-out probabilities thresholded at 0.5, and the traced masks on nine common frames. The threshold is a fixed descriptive comparator, not a tuned competitor. This isolates the decoder's contribution without additional training. Its metrics can be reproduced from the included acquisition archive.
 
 ## 5. Metric protocol
 
