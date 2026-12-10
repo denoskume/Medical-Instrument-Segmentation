@@ -1,5 +1,6 @@
 """MIS — image analysis workstation."""
 import json
+from html import escape
 import pandas as pd
 import streamlit as st
 
@@ -9,21 +10,15 @@ from app.views import analytics, benchmark, dataset, overview, processing, segme
 st.set_page_config(page_title="Medical Instrument Segmentation (MIS)", page_icon="🔬", layout="wide")
 st.html("<style>" + (ROOT / "app" / "workstation.css").read_text(encoding="utf-8") + "</style>")
 
-@st.cache_data(show_spinner=False)
-def recorded_tables():
-    """Load immutable recorded metrics once per process."""
-    reference_tables = {
-        "frame_metrics": "recorded_frame_metrics.csv",
-        "sequence_metrics": "recorded_sequence_metrics.csv",
-        "frame_comparison": "recorded_comparison.csv",
-        "trial_metrics": "recorded_trial_metrics.csv",
-        "span_analysis": "recorded_span_analysis.csv",
-    }
-    return {name: pd.read_csv(ROOT / "reference" / filename)
-            for name, filename in reference_tables.items()}
-
-
-tables = recorded_tables()
+reference_tables = {
+    "frame_metrics": "recorded_frame_metrics.csv",
+    "sequence_metrics": "recorded_sequence_metrics.csv",
+    "frame_comparison": "recorded_comparison.csv",
+    "trial_metrics": "recorded_trial_metrics.csv",
+    "span_analysis": "recorded_span_analysis.csv",
+}
+tables = {name: pd.read_csv(ROOT / "reference" / filename)
+          for name, filename in reference_tables.items()}
 arrays = None
 local_results = ROOT / "outputs"
 available_runs = ["Recorded acquisition results"]
@@ -45,30 +40,30 @@ pages = {
     "Overview": overview, "Dataset": dataset, "Processing": processing,
     "Segmentation": segmentation, "Analytics": analytics, "Benchmark": benchmark,
 }
-# Native widget callbacks change the route within the existing WebSocket session.
-# Query parameters remain shareable without navigating the browser document.
+# URL-based navigation does not inherit obsolete widget state on deployment.
 slugs = {page.lower(): page for page in pages}
 selected_page = slugs.get(st.query_params.get("view", "segmentation"), "Segmentation")
-
-
-def navigate(page):
-    st.query_params["view"] = page.lower()
-
+links = []
+for page in pages:
+    active = page == selected_page
+    state = ' class="mis-active" aria-current="page"' if active else ""
+    href = f"?view={page.lower()}"
+    if arrays is not None and "frame" in st.query_params:
+        frame = st.query_params.get("frame", "")
+        if frame.isdigit():
+            href += f"&amp;frame={frame}"
+    links.append(f'<a href="{href}" target="_self"{state}>{escape(page)}</a>')
+header = (
+    '<header class="mis-header"><div class="mis-topbar">'
+    '<strong>MIS | Medical Instrument Segmentation</strong><span>v1.0.0</span>'
+    '</div><nav class="mis-nav" aria-label="Workspace">' + "".join(links) + '</nav></header>'
+)
 
 details = None
 with st.container(key="mis_exact_shell", gap=None):
-    with st.container(key="mis_fixed_header", gap=None):
-        st.html('<header class="mis-header"><div class="mis-topbar">'
-                '<strong>MIS | Medical Instrument Segmentation</strong><span>v1.0.0</span>'
-                '</div></header>')
-        with st.container(key="mis_nav_row", horizontal=True, horizontal_alignment="left", gap=None):
-            for page in pages:
-                st.button(page, key=f"mis_route_{page.lower()}",
-                          type="primary" if page == selected_page else "secondary",
-                          width="content", on_click=navigate, args=(page,))
+    st.html(header)
     with st.container(key="mis_exact_body", gap=None):
-        with st.container(key=f"mis_page_{selected_page.lower()}", gap=None):
-            details = pages[selected_page].render(arrays, tables)
+        details = pages[selected_page].render(arrays, tables)
 
 # Utility controls stay outside the reference workstation frame.
 if selected_page == "Segmentation" and details is not None:
