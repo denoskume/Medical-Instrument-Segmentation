@@ -1,6 +1,6 @@
 # Validation procedure
 
-Run from the repository root with the permitted acquisition archive.
+Run from the repository root with the included acquisition archive.
 
 ```powershell
 python scripts/run_pipeline.py
@@ -17,7 +17,7 @@ python -m pytest -q -W error::RuntimeWarning
 
 Review `data_audit.csv`, `validation_folds.csv`, `trial_analysis.csv`, `span_analysis.csv` and `paired_method_analysis.csv`. Verify all ten output PNG masks and inspect frame 221 and frame 291 in Streamlit or the offline review. Check empty predictions and valid boundary-distance counts before interpreting geometric averages. Review the exploratory feature study without using its results to claim independent generalization.
 
-The [software check record](validation/software_checks.json) reports fixture-based regression, including the 44-channel ablation agreement. It is not evidence of medical performance. The archive is not distributed, so new medical measurements and binary equivalence cannot be certified from the packaged source alone. Streamlit deployment requires a repository and actual deployment action.
+The [software check record](validation/software_checks.json) reports fixture-based regression, including the 44-channel ablation agreement. It is not evidence of medical performance. The acquisition archive and recorded outputs are included in the repository. To verify the recorded acquisition results independently, run the acquisition commands above. Streamlit can be launched locally; an online deployment requires a hosting configuration.
 
 `scripts/verify_experiments.py` requires matching archive hashes and frame identifiers; it compares complete-feature probabilities and traced masks exactly. It reports per-frame probability and pixel differences rather than relaxing numerical tolerances. An infinite signal-quality metric is preserved, and population standard deviation is undefined when any value is infinite. Counts of finite, infinite and missing values are exported in `descriptive_statistics.csv`.
 
