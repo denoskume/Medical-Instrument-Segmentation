@@ -1,0 +1,26 @@
+{
+  "matches": {
+    "numbers": true,
+    "frames": true,
+    "manual": true,
+    "baseline": true,
+    "predicted": true,
+    "probabilities": true,
+    "threshold_masks": true,
+    "frame_metrics": true,
+    "trial_metrics": true,
+    "sequence_metrics": true,
+    "frame_comparison": true,
+    "trial_frame_metrics": true,
+    "span_analysis": true,
+    "structural_metrics": true,
+    "paired_method_analysis": true,
+    "validation_folds": true,
+    "feature_catalog": true
+  },
+  "elapsed_seconds": {
+    "reference": 99.05486669999664,
+    "opencv": 99.44687630000408
+  },
+  "all_match": true
+}

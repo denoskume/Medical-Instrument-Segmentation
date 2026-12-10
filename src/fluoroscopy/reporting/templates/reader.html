@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluoroscopy | Retrospective frame review</title>
+  <style>$styles</style>
+</head>
+<body>
+  <h1>Retrospective frame review</h1>
+  <p>Denos Kume · Oluwole Shokunbi</p>
+  <p>Teaching acquisition · Offline research · Reader worksheet</p>
+  <p>Compare the acquired image, enhanced view, manual tracing and prediction.
+     Green marks agreement on instrument pixels, orange marks false positives and
+     blue marks missed instruments. Record observations for each frame.</p>
+  <div class="toolbar">
+    <strong id="progress"></strong>
+    <button type="button" id="export">Export worksheet (CSV)</button>
+    <span role="status" id="save-state">Changes are saved in this browser when storage is available.</span>
+  </div>
+  <nav>Frames: $navigation</nav>
+  $sections
+  <script type="application/json" id="case-data">$case_data</script>
+  <script>$script</script>
+</body>
+</html>

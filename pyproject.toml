@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medical-instrument-segmentation"
+version = "1.0.0"
+description = "Medical instrument segmentation in fluoroscopic images using OpenCV and machine learning."
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.setuptools.package-data]
+"fluoroscopy.reporting" = ["templates/*.html", "templates/*.css", "templates/*.js"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

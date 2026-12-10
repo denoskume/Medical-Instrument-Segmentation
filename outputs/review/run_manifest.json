@@ -1,0 +1,289 @@
+{
+  "prediction_method": "ExtraTrees + continuous path",
+  "validation_folds": [
+    {
+      "test_frames": [
+        201,
+        211
+      ],
+      "training_frames": [
+        231,
+        241,
+        251,
+        261,
+        271,
+        281,
+        291
+      ]
+    },
+    {
+      "test_frames": [
+        221,
+        231
+      ],
+      "training_frames": [
+        201,
+        251,
+        261,
+        271,
+        281,
+        291
+      ]
+    },
+    {
+      "test_frames": [
+        241,
+        251
+      ],
+      "training_frames": [
+        201,
+        211,
+        221,
+        271,
+        281,
+        291
+      ]
+    },
+    {
+      "test_frames": [
+        261,
+        271
+      ],
+      "training_frames": [
+        201,
+        211,
+        221,
+        231,
+        241,
+        291
+      ]
+    },
+    {
+      "test_frames": [
+        281,
+        291
+      ],
+      "training_frames": [
+        201,
+        211,
+        221,
+        231,
+        241,
+        251,
+        261
+      ]
+    }
+  ],
+  "temporal_background_percentile": 80,
+  "tree_count": 32,
+  "prediction_jobs": 1,
+  "model_seed": 626,
+  "beam_width": 12,
+  "path_score_offset": 0.46,
+  "entry_assumption": "lower image edge",
+  "classical_baseline_min_span": 22,
+  "minimum_component_span_px": 22,
+  "component_connectivity": 8,
+  "display_window": [
+    0.2823529411764706,
+    0.9921568627450981
+  ],
+  "display_gamma": 0.6,
+  "display_local_contrast_gain": 0.7,
+  "display_local_sigma_px": 10,
+  "task": "Offline retrospective technical evaluation",
+  "input_sha256": "c291eea30db60c96b8d6cea49ea0d1ff2630ca13be302cc134f8238ec865742e",
+  "frame_numbers": [
+    201,
+    211,
+    221,
+    231,
+    241,
+    251,
+    261,
+    271,
+    281,
+    291
+  ],
+  "reference_frame": 201,
+  "shape": [
+    10,
+    512,
+    512
+  ],
+  "threshold": 0.1,
+  "gaussian_sigma_px": 1.0,
+  "butterworth_cutoff_cycles_per_pixel": 0.25,
+  "morphology_radius_px": 2,
+  "intensity_percentiles": [
+    0,
+    90
+  ],
+  "difference_percentiles": [
+    10,
+    100
+  ],
+  "tool_label": 0,
+  "background_label": 1,
+  "mask_sha256": {
+    "mask_201.png": "c62bb34fec79d8c0f4b867c9daa1cb26c17e48ca6344269a5e06ad225a1592ad",
+    "mask_211.png": "c4cab04e6506dff6343187210e8805ecd3d2607120835e225bf5f1a8ef0b0db4",
+    "mask_221.png": "72f459deeded62b77ffb1301d78cd61c73804e523158974d38ca8ef1c3390955",
+    "mask_231.png": "31bf352d5061393e956d785f9eb168c2f6945a9a37ea2de98501d18ec4275203",
+    "mask_241.png": "e16843e4c6dd1e6793be654de8c9cdc9cdecb6867140248a47c8a4a1283241aa",
+    "mask_251.png": "b4b051305c74486eb9070aab057c9506e0a922646310c84725fd34ac97a55988",
+    "mask_261.png": "cf8a8c523db5e2ca780390af79c028917553db20292b313a774a23adf579e4c1",
+    "mask_271.png": "e4a820b1f98b319cf0d3843da09a1c2fb227a9d4d3de91055f592ccec993dc28",
+    "mask_281.png": "0181a0fd35347e195728fc3cc5debea17f4a7c59a1daac18574ffe482338ac03",
+    "mask_291.png": "ff8f12d32c920aece48660d1f6d2aa23430d970fb30673a09e509443536ebcba"
+  },
+  "settings": {
+    "pipeline": {
+      "dataset": "data/raw/catheter.zip",
+      "backend": "opencv",
+      "processing": {
+        "fixed_threshold": 0.1,
+        "gaussian_sigma": 1.0,
+        "morphology_radius_px": 2,
+        "butterworth_cutoff": 0.25,
+        "intensity_percentiles": [
+          0,
+          90
+        ],
+        "difference_percentiles": [
+          10,
+          100
+        ],
+        "minimum_component_span": 22,
+        "component_span_candidates": [
+          0,
+          20,
+          22,
+          25,
+          35,
+          50
+        ],
+        "mixture_seed": 42
+      },
+      "review": {
+        "display_percentiles": [
+          0.5,
+          99.5
+        ],
+        "light_smoothing_sigma": 0.65,
+        "local_background_sigma": 10,
+        "detail_gain": 0.7,
+        "gamma": 0.6
+      }
+    },
+    "model": {
+      "classifier": {
+        "n_estimators": 32,
+        "min_samples_leaf": 3,
+        "random_state": 626,
+        "training_jobs": 4,
+        "prediction_jobs": 1
+      },
+      "sampling": {
+        "nearby_tissue": 3000,
+        "dark_tissue": 6000,
+        "background": 10000,
+        "neighborhood": 21,
+        "ridge_threshold": 2
+      },
+      "features": {
+        "temporal_background_percentile": 80,
+        "line_directions": 16,
+        "line_half_length_px": 5,
+        "line_kernel_radius_px": 6,
+        "flank_offset_px": 4,
+        "ridge_max_window": 5,
+        "ridge_smoothing_scales": [
+          2,
+          6
+        ],
+        "analysis_scales": [
+          1,
+          2.5,
+          6,
+          14
+        ],
+        "derivative_scales": [
+          1.5,
+          3
+        ],
+        "derivative_orders": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "tracing": {
+        "probability_threshold": 0.5,
+        "evidence_sigma": 1.0,
+        "entry_band": 12,
+        "entry_margin_px": 2,
+        "headings": 36,
+        "initial_heading": 27,
+        "step_pixels": 3,
+        "allowed_turns": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "min_history_for_overlap": 10,
+        "recent_points_to_ignore": 7,
+        "overlap_radius_px": 2.5,
+        "overlap_alignment_threshold": 7,
+        "state_position_bin_px": 2,
+        "state_heading_bin": 2,
+        "raster_samples_per_step": 7,
+        "max_steps": 320,
+        "beam_width": 12,
+        "score_offset": 0.46,
+        "turn_penalty": 0.023,
+        "quadratic_turn_penalty": 0.002,
+        "pruning_margin": 4
+      }
+    },
+    "experiments": {
+      "feature_families": [
+        "intensity",
+        "appearance",
+        "appearance_coordinates",
+        "all_44",
+        "without_coordinates"
+      ],
+      "benchmark_repeats": 5
+    }
+  },
+  "software": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "scikit-learn": "1.8.0",
+    "pandas": "2.2.3",
+    "scikit-image": "0.26.0"
+  },
+  "python_version": "3.12.9",
+  "opencv_version": "4.13.0"
+}

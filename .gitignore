@@ -1,0 +1,43 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw data
+data/raw/*
+!data/raw/README.md
+!data/raw/catheter.zip
+
+# Intermediate data
+data/interim/*
+!data/interim/README.md
+
+# Processed data
+data/processed/*
+!data/processed/README.md
+
+# Temporary files
+*.tmp
+*.temp
+.ipynb_checkpoints/

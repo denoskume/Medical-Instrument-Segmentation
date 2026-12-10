@@ -1,0 +1,18 @@
+dataset: data/raw/catheter.zip
+backend: opencv
+processing:
+  fixed_threshold: 0.10
+  gaussian_sigma: 1.0
+  morphology_radius_px: 2
+  butterworth_cutoff: 0.25
+  intensity_percentiles: [0, 90]
+  difference_percentiles: [10, 100]
+  minimum_component_span: 22
+  component_span_candidates: [0, 20, 22, 25, 35, 50]
+  mixture_seed: 42
+review:
+  display_percentiles: [0.5, 99.5]
+  light_smoothing_sigma: 0.65
+  local_background_sigma: 10
+  detail_gain: 0.7
+  gamma: 0.60

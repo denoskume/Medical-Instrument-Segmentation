@@ -1,0 +1,3 @@
+# Evaluate only the fixed feature families on the same acquisition and folds.
+feature_families: [intensity, appearance, appearance_coordinates, all_44, without_coordinates]
+benchmark_repeats: 5

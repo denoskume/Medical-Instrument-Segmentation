@@ -1,0 +1,10 @@
+body { max-width: 1100px; margin: 32px auto; padding: 0 16px; font: 16px/1.5 system-ui; color: #19354b; }
+section { border-top: 1px solid #ccd5da; margin-top: 28px; scroll-margin-top: 85px; }
+img { width: 100%; } a { color: #146676; }
+fieldset { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; border: 1px solid #b3c8c6; padding: 14px; }
+label { display: grid; gap: 4px; }
+input, select, textarea, button { font: inherit; padding: 6px; }
+textarea { min-height: 55px; }
+.toolbar { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: white; border-bottom: 1px solid #abc; padding: 8px 0; z-index: 1; }
+button { background: #164f51; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+@media print { section { break-inside: avoid; } .toolbar { display: none; } }

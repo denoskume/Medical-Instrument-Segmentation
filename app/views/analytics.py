@@ -1,0 +1,37 @@
+"""Interactive performance analysis and tabular downloads."""
+
+import plotly.express as px
+import streamlit as st
+
+from app.components import display_table
+
+
+def render(arrays, tables):
+    """Display the persisted scientific evidence and make each table downloadable without changing the metric definitions."""
+    st.header("Performance Analytics")
+    if not tables:
+        st.warning("No completed run available.")
+        return
+    if "frame_metrics" in tables:
+        metrics = tables["frame_metrics"]
+        selected_metric = st.selectbox("Metric", [name for name in metrics.columns if name != "frame"])
+        # Infinite PSNR/SNR is mathematically valid for a perfect mask but cannot
+        # be displayed on a finite plotting axis. Keep the values in the table.
+        chart_data = metrics.replace([float("inf"), -float("inf")], float("nan"))
+        if chart_data[selected_metric].notna().any():
+            st.plotly_chart(px.line(chart_data, x="frame", y=selected_metric, markers=True), width="stretch")
+        else:
+            st.info("No finite values for this metric. See the table for exact values.")
+    if "trial_metrics" in tables:
+        st.plotly_chart(px.bar(tables["trial_metrics"], x="trial" if "trial" in tables["trial_metrics"] else "method", y="Dice",
+                              labels={"trial": "Classical method"}), width="stretch")
+    if "paired_method_analysis" in tables:
+        st.subheader("Common nine-frame evaluation")
+        st.caption("Boundary distances omit empty-mask cases; see the valid-distance and empty-prediction counts.")
+        paired = tables["paired_method_analysis"]
+        st.plotly_chart(px.bar(paired, x="method", y=["mean_dice", "mean_cldice"], barmode="group"),
+                        width="stretch")
+    for name in ("frame_metrics", "sequence_metrics", "descriptive_statistics", "comparative_analysis", "trial_metrics", "geometry", "structural_metrics", "data_audit", "trial_analysis", "span_analysis", "paired_method_analysis", "validation_folds", "feature_catalog", "feature_summary", "trial_frame_metrics", "span_frame_metrics"):
+        if name in tables:
+            with st.expander(name.replace("_", " ").title(), expanded=name == "frame_metrics"):
+                display_table(tables[name], name)

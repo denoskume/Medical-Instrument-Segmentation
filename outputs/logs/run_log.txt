@@ -1,0 +1,69 @@
+Loaded 10 frames of 512 × 512 pixels.
+Background reference: 201 | Subsequent frames: 9
+Paired inputs verified for 10 frames. Source SHA-256: c291eea30db60c96b8d6cea49ea0d1ff2630ca13be302cc134f8238ec865742e
+Difference only | nine-frame means
+SAD: 2645.889   MSE: 0.010   PSNR (dB): 20.350   SNR (dB): 20.306   Dice: 0.001   IoU: 0.000
+Contrast stretching | nine-frame means
+SAD: 16541.333   MSE: 0.063   PSNR (dB): 12.793   SNR (dB): 12.749   Dice: 0.199   IoU: 0.119
+Spatial Gaussian | nine-frame means
+SAD: 5910.333   MSE: 0.023   PSNR (dB): 17.090   SNR (dB): 17.046   Dice: 0.387   IoU: 0.258
+FFT low-pass | nine-frame means
+SAD: 5834.556   MSE: 0.022   PSNR (dB): 17.220   SNR (dB): 17.176   Dice: 0.403   IoU: 0.273
+Fixed threshold | nine-frame means
+SAD: 6831.556   MSE: 0.026   PSNR (dB): 16.575   SNR (dB): 16.531   Dice: 0.416   IoU: 0.280
+Otsu | nine-frame means
+SAD: 37336.667   MSE: 0.142   PSNR (dB): 13.945   SNR (dB): 13.901   Dice: 0.412   IoU: 0.295
+Gaussian mixture | nine-frame means
+SAD: 23975.778   MSE: 0.091   PSNR (dB): 15.300   SNR (dB): 15.256   Dice: 0.385   IoU: 0.249
+Span (px) | False-positive pixels | True-positive pixels | Mean Dice | Lowest Dice
+        0 |                 57109 |                19414 |     0.416 |       0.033
+       20 |                 24947 |                18549 |     0.483 |       0.066
+       22 |                 22472 |                18549 |     0.501 |       0.083
+       25 |                 20726 |                18163 |     0.496 |       0.000
+       35 |                 17071 |                17911 |     0.521 |       0.000
+       50 |                 15664 |                16511 |     0.504 |       0.000
+Fixed threshold + component filtering | nine-frame means
+SAD: 3079.111   MSE: 0.012   PSNR (dB): 19.522   SNR (dB): 19.478   Dice: 0.501   IoU: 0.352
+Frame 201: 1 predicted instrument component(s)
+Frame 211: 1 predicted instrument component(s)
+Frame 221: 1 predicted instrument component(s)
+Frame 231: 1 predicted instrument component(s)
+Frame 241: 1 predicted instrument component(s)
+Frame 251: 1 predicted instrument component(s)
+Frame 261: 1 predicted instrument component(s)
+Frame 271: 1 predicted instrument component(s)
+Frame 281: 1 predicted instrument component(s)
+Frame 291: 1 predicted instrument component(s)
+Frame   Baseline Dice   New Dice   False positives   Missed pixels
+  201           0.000      0.932                86              63
+  211           0.083      0.932                94              55
+  221           0.287      0.818               444             118
+  231           0.467      0.889               221             202
+  241           0.596      0.883               271             222
+  251           0.583      0.847               435             391
+  261           0.544      0.884               384             380
+  271           0.667      0.878               480             409
+  281           0.691      0.908               413             320
+  291           0.588      0.849               811             414
+Frame         SAD         MAE         SSE         MSE   PSNR (dB)    SNR (dB)        Dice         IoU
+  201    149.0000      0.0006    149.0000      0.0006     32.4535     32.4356      0.9319      0.8725
+  211    149.0000      0.0006    149.0000      0.0006     32.4535     32.4358      0.9317      0.8721
+  221    562.0000      0.0021    562.0000      0.0021     26.6880     26.6651      0.8180      0.6921
+  231    423.0000      0.0016    423.0000      0.0016     27.9220     27.8905      0.8889      0.8001
+  241    493.0000      0.0019    493.0000      0.0019     27.2569     27.2223      0.8831      0.7907
+  251    826.0000      0.0032    826.0000      0.0032     25.0156     24.9710      0.8472      0.7349
+  261    764.0000      0.0029    764.0000      0.0029     25.3545     25.2998      0.8835      0.7913
+  271    889.0000      0.0034    889.0000      0.0034     24.6964     24.6360      0.8784      0.7831
+  281    733.0000      0.0028    733.0000      0.0028     25.5344     25.4687      0.9079      0.8313
+  291   1225.0000      0.0047   1225.0000      0.0047     23.3040     23.2398      0.8487      0.7371
+Metric                Mean   Population SD
+SAD               621.3000        318.7937
+MAE                 0.0024          0.0012
+SSE               621.3000        318.7937
+MSE                 0.0024          0.0012
+PSNR (dB)          27.0679          2.9700
+SNR (dB)           27.0264          2.9853
+Dice                0.8819          0.0348
+IoU                 0.7905          0.0555
+Verified 10 grayscale PNG masks.
+Prepared 10 review entries and verified mask hashes for the run manifest.
