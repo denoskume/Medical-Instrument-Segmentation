@@ -97,6 +97,15 @@ jobs:
               assert layout["yTicks"] == [0, 0.2, 0.4, 0.6, 0.8, 1], layout
               assert layout["xTitle"] == "Frame" and layout["yTitle"] == "Dice"
               assert layout["legend"] == "h"
+              typography = plot.evaluate("""el => ({
+                  title: el.layout.title.text,
+                  weights: [el.layout.title.font.weight, el.layout.xaxis.title.font.weight,
+                            el.layout.yaxis.title.font.weight],
+                  ticks: [el.layout.xaxis.tickfont.weight, el.layout.yaxis.tickfont.weight]
+              })""")
+              assert typography["title"] == "Segmentation Performance by Frame"
+              assert typography["weights"] == [700, 700, 700], typography
+              assert typography["ticks"] == [600, 600], typography
               assert round(sum(layout["ys"][0]) / 9 * 100, 2) == 50.07
               assert round(sum(layout["ys"][1]) / 9 * 100, 2) == 87.64
               assert plot.locator(".modebar").count() == 0

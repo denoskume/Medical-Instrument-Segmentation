@@ -42,7 +42,6 @@ def render(arrays, tables):
             line=dict(shape="linear"),
             hovertemplate="Frame %{x}<br>Dice %{y:.4f}<extra>%{fullData.name}</extra>",
         ))
-    readable_chart(chart, [ORANGE, BLUE])
     chart.update_xaxes(
         title=dict(text="Frame", standoff=15),
         type="linear", tickmode="array", tickvals=tick_frames,
@@ -60,11 +59,13 @@ def render(arrays, tables):
         linewidth=1, showgrid=True, zeroline=False, automargin=True,
     )
     chart.update_layout(
-        height=400, margin=dict(l=56, r=20, t=68, b=62),
+        height=425, margin=dict(l=56, r=20, t=96, b=62),
         legend=dict(title_text="", orientation="h", x=0, xanchor="left",
                     y=1.04, yanchor="bottom"),
         hovermode="x unified",
     )
+    readable_chart(chart, [ORANGE, BLUE], title="Segmentation Performance by Frame",
+                   x_title="Frame", y_title="Dice")
     st.plotly_chart(chart, width="stretch", theme=None,
                     config={"displayModeBar": False, "responsive": True})
 

@@ -16,12 +16,13 @@ def render(arrays, tables):
     """Expose measured processing alternatives and recompute only the selected frame using the same classical operators."""
     if "trial_metrics" in tables:
         trials = tables["trial_metrics"].rename(columns={"trial": "method"})
-        st.plotly_chart(readable_chart(px.bar(trials, x="method", y="Dice")), width="stretch", theme=None)
+        st.plotly_chart(readable_chart(px.bar(trials, x="method", y="Dice"),
+                                       title="Classical Processing Performance", x_title="Processing Method", y_title="Dice"), width="stretch", theme=None)
         display_table(trials, "processing_trials")
     if "span_analysis" in tables:
         spans = tables["span_analysis"]
-        st.subheader("Component span selection", anchor=False)
-        st.plotly_chart(readable_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True)), width="stretch", theme=None)
+        st.plotly_chart(readable_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
+                                       title="Component span selection", x_title="Minimum Span (px)", y_title="Dice"), width="stretch", theme=None)
         display_table(spans, "component_span")
         st.caption("Selected minimum span: 22 px.")
     if arrays is None:

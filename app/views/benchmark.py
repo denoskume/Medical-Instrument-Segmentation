@@ -20,6 +20,7 @@ def render(arrays, tables):
         results = operator_benchmark(image=arrays["frames"][frame_index],
                                      mask=arrays["manual"][frame_index] == 0)
         st.plotly_chart(readable_chart(px.bar(results, x="operation", y=["reference_ms", "opencv_ms"],
-                              barmode="group", log_y=True, labels={"value": "Time (ms)"})), width="stretch", theme=None)
+                              barmode="group", log_y=True, labels={"value": "Time (ms)"}),
+                                       title="Operator Execution Time by Backend", x_title="Operator", y_title="Time (ms)"), width="stretch", theme=None)
         display_table(results, "operator_benchmark")
         st.caption("Median of five measurements after warm-up; timings are host-specific.")
