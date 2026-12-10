@@ -15,10 +15,10 @@ def render(arrays, tables):
             display_table(tables["frame_comparison"], "segmentation_comparison")
         return
 
-    heading, selector = st.columns([3, 1], vertical_alignment="center")
+    heading, selector = st.columns([4, 1], vertical_alignment="center")
     heading.header("Segmentation")
     with selector:
-        frame_index, frame_number = pick_frame(arrays, "segmentation_frame", default=231)
+        frame_index, frame_number = pick_frame(arrays, "segmentation_frame", default=231, compact=True)
     image = arrays["frames"][frame_index]
     target = arrays["manual"][frame_index]
     prediction = arrays["predicted"][frame_index]
@@ -34,7 +34,8 @@ def render(arrays, tables):
             for column, (label, view) in zip(st.columns(2), row):
                 column.markdown(label)
                 if label == "Classical segmentation" and frame_number == reference_frame:
-                    column.caption("N/A — background reference")
+                    column.image(view, clamp=True, width="stretch")
+                    column.caption("Background reference — not evaluated")
                 else:
                     column.image(view, clamp=True, width="stretch")
 

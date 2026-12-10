@@ -14,7 +14,10 @@ from streamlit.testing.v1 import AppTest
 def test_workspace_page(page):
     app_path = Path(__file__).resolve().parents[2] / "streamlit_app.py"
     app = AppTest.from_file(str(app_path), default_timeout=60).run()
-    app.radio[0].set_value(page).run()
+    assert app.session_state["mis_workspace_page"] == "Segmentation"
+    assert len(app.radio) == 0
+    app.button(key=f"nav_{page}").click().run()
+    assert app.session_state["mis_workspace_page"] == page
     assert not app.exception
     if page == "Segmentation" and app.session_state["mis_source"] == "Processed acquisition":
         assert len(app.get("imgs")) >= 4 or len(app.get("image")) >= 4 or len(app.metric) == 3

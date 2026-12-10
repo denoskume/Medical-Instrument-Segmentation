@@ -28,13 +28,15 @@ def display_table(table, name):
     )
 
 
-def pick_frame(arrays, key, default=None):
+def pick_frame(arrays, key, default=None, compact=False):
     frame_numbers = arrays["numbers"].tolist()
     if key not in st.session_state:
         preferred = st.session_state.get("mis_frame", default)
         st.session_state[key] = preferred if preferred in frame_numbers else frame_numbers[0]
     if st.session_state[key] not in frame_numbers:
         st.session_state[key] = frame_numbers[0]
-    selected_frame = st.selectbox("Frame", frame_numbers, key=key)
+    selected_frame = st.selectbox("Frame", frame_numbers, key=key,
+                                  format_func=lambda n: f"Frame {n}" if compact else str(n),
+                                  label_visibility="collapsed" if compact else "visible")
     st.session_state["mis_frame"] = selected_frame
     return frame_numbers.index(selected_frame), selected_frame

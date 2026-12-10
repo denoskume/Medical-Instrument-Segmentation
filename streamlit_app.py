@@ -29,16 +29,25 @@ if run_complete and (local_results / "arrays" / "review_arrays.npz").is_file():
 if st.session_state.get("mis_source") not in available_runs:
     st.session_state["mis_source"] = available_runs[0]
 
-with st.container(gap=None):
+pages = {
+    "Overview": overview, "Dataset": dataset, "Processing": processing,
+    "Segmentation": segmentation, "Analytics": analytics, "Benchmark": benchmark,
+}
+# A new state key deliberately resets sessions using the former radio navigation.
+if st.session_state.get("mis_workspace_page") not in pages:
+    st.session_state["mis_workspace_page"] = "Segmentation"
+
+def navigate(page):
+    st.session_state["mis_workspace_page"] = page
+
+selected_page = st.session_state["mis_workspace_page"]
+with st.container(key="mis_shell", gap="small"):
     st.markdown('<div class="mis-topbar">MIS | Medical Instrument Segmentation <span>v1.0.0</span></div>',
                 unsafe_allow_html=True)
-    pages = {
-        "Overview": overview, "Dataset": dataset, "Processing": processing,
-        "Segmentation": segmentation, "Analytics": analytics, "Benchmark": benchmark,
-    }
     with st.container(key="mis_navigation", gap=None):
-        selected_page = st.radio("Workspace", list(pages), index=3, horizontal=True,
-                                 label_visibility="collapsed", key="mis_page")
+        for column, page in zip(st.columns([1, 1, 1.15, 1.35, 1, 1.15], gap=None), pages):
+            column.button(page, key=f"nav_{page}", type="primary" if page == selected_page else "secondary",
+                          width="stretch", on_click=navigate, args=(page,))
 
 if st.session_state["mis_source"] == "Processed acquisition":
     array_file = local_results / "arrays" / "review_arrays.npz"
@@ -47,8 +56,8 @@ if st.session_state["mis_source"] == "Processed acquisition":
                   feature_table.stat().st_mtime_ns if feature_table.is_file() else 0)
     arrays, tables = read_run(str(local_results), timestamps)
 
-pages[selected_page].render(arrays, tables)
-
-# Keep the optional numerical-only mode accessible without a permanent sidebar.
-with st.expander("Results source"):
-    st.selectbox("Results source", available_runs, key="mis_source", label_visibility="collapsed")
+with st.container(key="mis_body", gap="small"):
+    pages[selected_page].render(arrays, tables)
+    with st.expander("Results source"):
+        st.selectbox("Results source", available_runs, key="mis_source", label_visibility="collapsed")
+    st.caption("Research use only · Denos Kume & Oluwole Shokunbi")

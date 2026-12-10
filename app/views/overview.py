@@ -9,16 +9,14 @@ from app.components import ROOT
 
 def render(arrays, tables):
     """Separate recorded acquisition results from the selected local run so claims retain their provenance."""
-    st.image(str(ROOT / "docs" / "images" / "banner.png"), width="stretch")
     st.header("Overview")
-    st.subheader("Fluoroscopic acquisition | Reference performance")
+    st.caption("Recorded acquisition · Reference performance")
     summary = pd.read_csv(ROOT / "reference/recorded_sequence_metrics.csv").set_index("metric")
     columns = st.columns(4)
     columns[0].metric("Mean Dice", f'{summary.loc["Dice", "mean"]:.2%}')
     columns[1].metric("Mean IoU", f'{summary.loc["IoU", "mean"]:.2%}')
     columns[2].metric("Mean PSNR", f'{summary.loc["PSNR (dB)", "mean"]:.2f} dB')
     columns[3].metric("Frames", "10")
-    st.caption("Recorded metrics on one fluoroscopic acquisition included in the repository.")
     comparison = pd.read_csv(ROOT / "reference/recorded_comparison.csv")
     comparison = comparison.rename(columns={"baseline_dice": "Classical baseline", "new_dice": "Extra Trees + tracing"})
     comparison.loc[comparison["frame"] == comparison["frame"].min(), "Classical baseline"] = float("nan")
@@ -33,9 +31,9 @@ def render(arrays, tables):
     left.metric("Classical Dice | common 9 frames", f'{paired["Classical baseline"].mean():.2%}')
     right.metric("Learned Dice | common 9 frames", f'{paired["Dice"].mean():.2%}')
     st.caption("Nine common frames; frame 201 is the classical background reference.")
-    st.subheader("Methodology")
-    st.markdown("**Acquisition → preprocessing → pixel features → Extra Trees → beam search → evaluation**")
-    st.caption("Guarded temporal folds · Retrospective image background · Research demonstration")
+    with st.expander("Methodology"):
+        st.markdown("Acquisition → preprocessing → pixel features → Extra Trees → beam search → evaluation")
+        st.caption("Guarded temporal folds · Retrospective image background")
     if arrays is not None:
         st.subheader("Selected run")
         st.write(f'{len(arrays["numbers"])} frames available in the workspace.')
