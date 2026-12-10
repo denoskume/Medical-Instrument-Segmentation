@@ -1,10 +1,9 @@
+# Medical Instrument Segmentation (MIS)
+
 <div align="center">
 
 <img src="docs/images/banner.png" alt="Medical instrument segmentation results" width="98%">
 
-<br>
-
-<h1>Medical Instrument Segmentation (MIS)</h1>
 
 ### **Medical Image Processing · Computer Vision · Machine Learning**
 
@@ -64,7 +63,7 @@ The dataset consists of a single fluoroscopic acquisition with paired medical in
 
 Both instrument annotations are combined into a single foreground class.
 
-The pipeline expects `data/raw/catheter.zip`. Use the acquisition and derived images only with the appropriate permission; see the [data contract](data/README.md). Public availability alone does not establish redistribution rights.
+The source acquisition is included in this public repository at [`data/raw/catheter.zip`](data/raw/catheter.zip). Selected derived results are also available for inspection and reproducibility. See the [dataset documentation](data/README.md) for the file structure and storage conventions. Public access does not imply an unrestricted third-party data license.
 
 ## Methodology
 
