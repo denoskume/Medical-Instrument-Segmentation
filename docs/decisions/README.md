@@ -13,7 +13,7 @@
 | ADR-09 | Foreground and topology measures alongside binary errors | Thin instruments require overlap, boundary and continuity measures; pixel spacing unknown | Implemented; acquisition measurements pending |
 | ADR-11 | Ordered probability reduction and a single full-feature path | Parallel floating-point addition can be order-dependent; exact probability and mask comparisons are required | Implemented; acquisition rerun pending |
 | ADR-12 | Direct NumPy fixed threshold | Acquisition benchmark showed the OpenCV conversion path was slower, with identical masks | Implemented; runtime revalidation pending |
-| ADR-10 | CLI computation and Streamlit inspection | Avoid retraining on every interaction; no private data distributed | Implemented; public deployment pending |
+| ADR-10 | CLI computation and Streamlit inspection | Avoid retraining on every interaction; use recorded results | Implemented; public deployment pending |
 
 Each decision refers to the measured evidence in [methodology](../methodology.md), the recorded CSVs or a specified pending experiment. A pending result is not evidence that a choice is optimal.
 
@@ -21,7 +21,7 @@ Each decision refers to the measured evidence in [methodology](../methodology.md
 
 **Package boundaries.** Adopt an editable src-layout so the CLI and web app share the same importable algorithms; separate execution scripts from the numerical package. A standalone wheel is not part of this workspace's deployment contract.
 
-**Data provenance.** Keep the source immutable, distinguish decoded tracings from expanded scoring masks, and persist the actual normalized data with source and configuration fingerprints. Derived data remain private.
+**Data provenance.** Keep the source immutable, distinguish decoded tracings from expanded scoring masks, and persist the actual normalized data with source and configuration fingerprints. Recorded derived outputs are included; intermediate and processed snapshots remain local.
 
 **Terminal reporting.** Pandas provides the numerical tables; Rich controls visual hierarchy and rounding. Preserve a separate numerical transcript for comparison against the recorded acquisition. Undefined statistics remain N/A rather than becoming zero.
 
