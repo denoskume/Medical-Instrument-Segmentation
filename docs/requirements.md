@@ -16,8 +16,8 @@ The study is limited to the ten supplied 512 × 512 images (201, 211, …, 291) 
 | Assess continuity | Same held-out probabilities decoded by fixed threshold and beam search |
 | Preserve numerical behavior | Recorded-output comparison and backend mask equivalence |
 | Make results inspectable | Pandas tables, scientific plots, binary masks and Streamlit review |
-| Protect data | Public interface exposes numerical records only; image review is local |
+| Data availability | Recorded numerical results and completed acquisition images can be explored in the application |
 
 ## Release gates
 
-A complete study release requires the permitted acquisition ZIP, a successful local pipeline run, reviewed data audit, metric reproduction, paired backend equivalence and inspection of all ten predictions. New measurements must be labeled as measured, not inferred from previous overlap scores. The feature study is exploratory and must not silently change the fixed model configuration. No clinical or independent generalization claim is supported by this acquisition.
+A complete study release requires the included acquisition ZIP, a successful local pipeline run, reviewed data audit, metric reproduction, paired backend equivalence and inspection of all ten predictions. New measurements must be labeled as measured, not inferred from previous overlap scores. The feature study is exploratory and must not silently change the fixed model configuration. No clinical or independent generalization claim is supported by this acquisition.
