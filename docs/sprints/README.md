@@ -11,7 +11,7 @@ The backlog is organized around inspectable increments rather than a retrospecti
 | 04 · Tracing | Continuous decoding and fixed-threshold comparator | Examine missed segments, false positives and topology | Implemented; new measurements pending |
 | 05 · Evaluation | Pandas reports and foreground/structure metrics | Same-frame comparisons, correct empty-mask handling | Implemented; medical run pending |
 | 06 · Software | OpenCV backend and regression tests | Exact masks and numerical agreement on supplied archive | Fixture checks; medical verification pending |
-| 07 · Delivery | README, documentation and Streamlit | Review all pages; deployment without private data | Source ready; deployment pending |
+| 07 · Delivery | README, documentation and Streamlit | Review all pages; verify the application and recorded data | Source ready; deployment pending |
 
 | 08 · Workspace | src-layout, YAML settings, data lifecycle, Rich reporting and code documentation | Editable installation, traceable data snapshots, unchanged scientific outputs on fixtures | Implemented; acquisition rerun pending |
 
