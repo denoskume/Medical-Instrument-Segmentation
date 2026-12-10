@@ -15,6 +15,7 @@ def benchmark_chart(results):
     """Compare actual milliseconds on a zero-based, readable linear scale."""
     labels = {"reference_ms": "SciPy / NumPy", "opencv_ms": "OpenCV"}
     display = results.rename(columns=labels)
+    display["operation"] = display["operation"].replace({"Fixed threshold (NumPy)": "Fixed threshold"})
     chart = px.bar(display, x="operation", y=list(labels.values()),
                    barmode="group", labels={"value": "Time (ms)", "variable": "Backend"})
     readable_chart(chart, title="Operator Execution Time by Backend",
