@@ -26,8 +26,9 @@ status_file = local_results / "reports" / "run_status.json"
 run_complete = status_file.is_file() and json.loads(status_file.read_text(encoding="utf-8")).get("state") == "complete"
 if run_complete and (local_results / "arrays" / "review_arrays.npz").is_file():
     available_runs.insert(0, "Processed acquisition")
-if st.session_state.get("mis_source") not in available_runs:
-    st.session_state["mis_source"] = available_runs[0]
+# Reset the previous UI source selection so the image-first view starts with actual arrays.
+if st.session_state.get("mis_workspace_source") not in available_runs:
+    st.session_state["mis_workspace_source"] = available_runs[0]
 
 pages = {
     "Overview": overview, "Dataset": dataset, "Processing": processing,
@@ -49,7 +50,7 @@ with st.container(key="mis_shell", gap="small"):
             column.button(page, key=f"nav_{page}", type="primary" if page == selected_page else "secondary",
                           width="stretch", on_click=navigate, args=(page,))
 
-if st.session_state["mis_source"] == "Processed acquisition":
+if st.session_state["mis_workspace_source"] == "Processed acquisition":
     array_file = local_results / "arrays" / "review_arrays.npz"
     feature_table = local_results / "experiments/features/feature_summary.csv"
     timestamps = (array_file.stat().st_mtime_ns,
@@ -59,5 +60,5 @@ if st.session_state["mis_source"] == "Processed acquisition":
 with st.container(key="mis_body", gap="small"):
     pages[selected_page].render(arrays, tables)
     with st.expander("Results source"):
-        st.selectbox("Results source", available_runs, key="mis_source", label_visibility="collapsed")
+        st.selectbox("Results source", available_runs, key="mis_workspace_source", label_visibility="collapsed")
     st.caption("Research use only · Denos Kume & Oluwole Shokunbi")
