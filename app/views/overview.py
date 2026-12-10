@@ -9,7 +9,8 @@ from app.components import ROOT
 
 def render(arrays, tables):
     """Separate recorded acquisition results from the selected local run so claims retain their provenance."""
-    st.title("Fluoroscopy Instrument Segmentation")
+    st.image(str(ROOT / "docs" / "images" / "banner.png"), width="stretch")
+    st.title("Medical Instrument Segmentation (MIS)")
     st.caption("Medical image processing · Computer vision · Machine learning")
     st.info("Research demonstrator — not for clinical use.")
     st.subheader("Fluoroscopic acquisition | Reference performance")
