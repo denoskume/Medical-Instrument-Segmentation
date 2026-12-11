@@ -81,7 +81,6 @@ def render(arrays, tables):
             st.markdown(f"**Background reference:** Frame {reference}")
             st.markdown(f"**Common frames:** {len(paired)}")
             st.markdown(f"**Frame range:** {paired['frame'].min()}–{paired['frame'].max()}")
-            st.caption("The reference frame is excluded from paired evaluation.")
         with st.container(border=True, key="mis2_methods_panel"):
             st.markdown("#### Approaches")
             st.markdown("**Classical Approach** · Background subtraction")
