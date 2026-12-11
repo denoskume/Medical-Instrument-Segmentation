@@ -8,7 +8,8 @@ import streamlit as st
 
 from app.chart_style import BLUE, ORANGE, readable_chart
 
-from app.components import ROOT, kpi_cards
+from app.components import ROOT
+from app_v2.ui import cards
 from app.observations import observation, approach_observation
 from fluoroscopy.learning.feature_catalog import FEATURE_NAMES
 
@@ -24,11 +25,11 @@ def render(arrays, tables):
     paired = paired.loc[paired["Classical Approach"].notna()]
     classical = paired["Classical Approach"].mean()
     learned = paired["Dice"].mean()
-    kpi_cards([
-        ("Classical Dice", f"{classical:.2%}"),
-        ("ML Dice", f"{learned:.2%}"),
-        ("ML IoU", f'{paired["IoU"].mean():.2%}'),
-        ("Dice gain", f"{100 * (learned - classical):+.2f} pts"),
+    cards([
+        ("Classical Dice", f"{classical:.2%}", "Classical approach", "◎"),
+        ("ML Dice", f"{learned:.2%}", "ML-based approach", "◎"),
+        ("ML IoU", f'{paired["IoU"].mean():.2%}', "Mask overlap", "▱"),
+        ("Dice gain", f"{100 * (learned - classical):+.2f} pts", "ML vs classical", "↗"),
     ])
 
     # Plot exactly the same nine frames used by the KPIs.

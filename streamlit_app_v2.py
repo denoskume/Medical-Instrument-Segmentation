@@ -4,8 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from app.components import ROOT, read_run
-from app.views import analytics, benchmark, dataset, processing, segmentation
-from app_v2 import overview
+from app_v2 import analytics, benchmark, dataset, overview, processing, segmentation
 
 st.set_page_config(page_title="Medical Instrument Segmentation | V2 Preview", page_icon="🔬", layout="wide", initial_sidebar_state="expanded")
 # V2 keeps the scientific interpretations without repetitive labels.

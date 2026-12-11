@@ -1,0 +1,59 @@
+"""Processing: original Plotly figures, real pipeline stages and tables."""
+import numpy as np
+import plotly.express as px
+import streamlit as st
+from app.chart_style import readable_chart
+from app.components import display_table
+from app.observations import trial_observation, span_observation
+from fluoroscopy.segmentation.classical import prepare_fluoroscopy_frame, enhance_difference
+from fluoroscopy.config import FIXED_THRESHOLD, MINIMUM_SPAN, disk_footprint
+from fluoroscopy.backends import use_backend, backend
+from app_v2.ui import panel_title, note, frame_selector, frames_grid
+
+
+def render(arrays, tables):
+    left, right = st.columns(2, gap="medium")
+    trials = tables.get("trial_metrics")
+    spans = tables.get("span_analysis")
+    if trials is not None:
+        trials = trials.rename(columns={"trial": "method"})
+        with left, st.container(border=True, key="mis2_processing_trials"):
+            st.plotly_chart(readable_chart(px.bar(trials, x="method", y="Dice"),
+                                           title="Classical Processing Performance", x_title="Processing Method", y_title="Dice"), width="stretch", theme=None)
+            note(trial_observation(trials, "method"))
+    if spans is not None:
+        with right, st.container(border=True, key="mis2_processing_span"):
+            st.plotly_chart(readable_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
+                                           title="Component span selection", x_title="Minimum Span (px)", y_title="Dice"), width="stretch", theme=None)
+            note(span_observation(spans, MINIMUM_SPAN))
+    with st.container(border=True, key="mis2_processing_stages"):
+        panel_title("Image processing stages")
+        if arrays is None:
+            st.info("Processed acquisition unavailable.")
+        else:
+            i, number, _ = frame_selector(arrays, "mis2_processing_frame", 231)
+            image = arrays["frames"][i]
+            with use_backend("opencv"):
+                prepared_reference = prepare_fluoroscopy_frame(arrays["frames"][0])
+                prepared_frame = prepare_fluoroscopy_frame(image)
+                motion = enhance_difference(prepared_reference, prepared_frame)
+                foreground = backend().binary_opening(backend().threshold(motion, FIXED_THRESHOLD), disk_footprint)
+                retained = backend().retain_components(foreground, MINIMUM_SPAN)
+            st.html('<div class="mis2-process-flow">'
+                    '<div><strong>Original image</strong><small>Normalized grayscale</small></div>'
+                    '<div><strong>Prepared image</strong><small>Contrast and smoothing</small></div>'
+                    '<div><strong>Motion response</strong><small>Background difference</small></div>'
+                    '<div><strong>Threshold + opening</strong><small>Candidate pixels</small></div>'
+                    f'<div><strong>Retained components</strong><small>Minimum span: {MINIMUM_SPAN} px</small></div></div>')
+            frames_grid([("Original image", image), ("Retained components", retained.astype(float))], number)
+            with st.expander("Intermediate processing images"):
+                for col, (label, view) in zip(st.columns(3), [("Prepared image", prepared_frame), ("Motion response", motion), ("Threshold + opening", foreground.astype(float))]):
+                    col.image(np.clip(view, 0, 1), caption=label, clamp=True, width="stretch")
+            note(f"The initial mask contains {np.count_nonzero(foreground):,} candidate instrument pixels. After removing small connected regions, {np.count_nonzero(retained):,} pixels remain. This removes candidate regions that do not meet the minimum size criterion.")
+    if trials is not None:
+        with st.container(border=True, key="mis2_processing_results"):
+            panel_title("Processing trial results")
+            display_table(trials, "processing_trials", show_title=False)
+    if spans is not None:
+        with st.expander("Component span results"):
+            display_table(spans, "component_span", show_title=False)
