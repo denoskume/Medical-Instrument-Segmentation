@@ -66,7 +66,11 @@ jobs:
               assert abs(boxes[1]["x"] - boxes[3]["x"]) < 2
               for box in boxes:
                   assert abs(box["width"] / box["height"] - 4/3) < 0.03
-              assert page.locator(".mis-metrics").bounding_box()["y"] >= boxes[2]["y"] + boxes[2]["height"]
+              metric_box = page.locator(".mis-metrics").bounding_box()
+              assert metric_box["y"] >= selector["y"] + selector["height"] - 2
+              assert metric_box["y"] + metric_box["height"] < boxes[0]["y"]
+              assert page.locator(".mis-metric-value.mis-gain-positive").all_text_contents() == ["+42.17 pts"]
+              assert page.locator(".mis-metric-value.mis-gain-positive").evaluate("(el) => getComputedStyle(el).color") == "rgb(22, 128, 60)"
               assert page.locator(".mis-metric-value").all_text_contents() == ["46.73%", "88.89%", "+42.17 pts"]
               assert not page.get_by_test_id("stException").count()
               shell.screenshot(path="docs/images/streamlit-segmentation.png", animations="disabled")
@@ -113,6 +117,8 @@ jobs:
               assert cards.count() == 4
               assert page.locator(".mis-kpi").count() == 4
               assert cards.locator(".mis-kpi-value").all_text_contents() == ["50.07%","87.64%","78.14%","+37.57 pts"]
+              assert cards.locator(".mis-kpi-value.mis-gain-positive").all_text_contents() == ["+37.57 pts"]
+              assert cards.locator(".mis-kpi-value.mis-gain-positive").evaluate("(el) => getComputedStyle(el).color") == "rgb(22, 128, 60)"
               assert all(card.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px" for card in cards.all())
               assert not page.get_by_test_id("stException").count()
               page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)

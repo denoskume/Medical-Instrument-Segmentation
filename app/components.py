@@ -65,11 +65,26 @@ def pick_frame(arrays, key, default=None, compact=False):
     return frame_numbers.index(selected_frame), selected_frame
 
 
+def kpi_value_class(label, value):
+    """Use semantic colors only for gains, never for absolute scores."""
+    if label.casefold() not in {"improvement", "dice gain"}:
+        return ""
+    try:
+        gain = float(str(value).split()[0])
+    except (ValueError, IndexError):
+        return ""
+    if gain > 0:
+        return " mis-gain-positive"
+    if gain < 0:
+        return " mis-gain-negative"
+    return ""
+
+
 def kpi_cards(items, columns=4):
     """Render measured values as compact, equally sized cards."""
     cards = []
     for label, value in items:
         cards.append(f'<div class="mis-kpi"><div class="mis-kpi-label">{escape(str(label))}</div>'
-                     f'<div class="mis-kpi-value">{escape(str(value))}</div></div>')
+                     f'<div class="mis-kpi-value{kpi_value_class(label, value)}">{escape(str(value))}</div></div>')
     st.html(f'<div class="mis-kpi-grid mis-kpi-{columns}" aria-label="Key performance indicators">'
             + "".join(cards) + '</div>')

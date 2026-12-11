@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import streamlit as st
 
-from app.components import display_table
+from app.components import display_table, kpi_value_class
 from app.observations import observation, segmentation_observation
 from fluoroscopy.evaluation.analysis import error_overlay, geometry
 
@@ -77,9 +77,9 @@ def render(arrays, tables):
     for label, value in zip(("Classical Dice", "ML Dice", "Improvement"),
                             frame_metrics(tables, number, i == 0)):
         metrics.append(f'<div class="mis-metric"><div class="mis-metric-label">{label}</div>'
-                       f'<div class="mis-metric-value">{value}</div></div>')
-    st.html('<div class="mis-grid">' + "".join(figures) + '</div>'
-            '<div class="mis-metrics" aria-label="Frame performance">' + "".join(metrics) + '</div>')
+                       f'<div class="mis-metric-value{kpi_value_class(label, value)}">{escape(value)}</div></div>')
+    st.html('<div class="mis-metrics" aria-label="Frame performance">' + "".join(metrics) + '</div>'
+            '<div class="mis-grid">' + "".join(figures) + '</div>')
     observation(segmentation_observation(tables, number, i == 0))
     return image, target, prediction, number
 
