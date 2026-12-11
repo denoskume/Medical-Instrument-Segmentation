@@ -1,4 +1,6 @@
-"""Recorded acquisition performance on a common evaluation scope."""
+"""V2 layout for the recorded overview; the stable Plotly definition is preserved."""
+
+from html import escape
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -6,8 +8,9 @@ import streamlit as st
 
 from app.chart_style import BLUE, ORANGE, readable_chart
 
-from app.components import ROOT, kpi_cards
-from app.observations import observation, approach_observation
+from app.components import ROOT
+from app.ui import cards
+from fluoroscopy.learning.feature_catalog import FEATURE_NAMES
 
 
 def render(arrays, tables):
@@ -21,15 +24,12 @@ def render(arrays, tables):
     paired = paired.loc[paired["Classical Approach"].notna()]
     classical = paired["Classical Approach"].mean()
     learned = paired["Dice"].mean()
-    kpi_cards([
-        ("Classical Dice", f"{classical:.2%}"),
-        ("ML Dice", f"{learned:.2%}"),
-        ("ML IoU", f'{paired["IoU"].mean():.2%}'),
-        ("Dice gain", f"{100 * (learned - classical):+.2f} pts"),
+    cards([
+        ("Classical Dice", f"{classical:.2%}", "Classical approach"),
+        ("ML Dice", f"{learned:.2%}", "ML-based approach"),
+        ("ML IoU", f'{paired["IoU"].mean():.2%}', "Mask overlap"),
+        ("Dice gain", f"{100 * (learned - classical):+.2f} pts", "ML vs classical"),
     ])
-    st.caption(f"Frame {reference} is used as the background reference, and "
-               f"KPIs are calculated across the {len(paired)} remaining frames "
-               f"({paired['frame'].min()} to {paired['frame'].max()}).")
 
     # Plot exactly the same nine frames used by the KPIs.
     paired = paired.sort_values("frame")
@@ -69,10 +69,57 @@ def render(arrays, tables):
     )
     readable_chart(chart, [ORANGE, BLUE], title="Segmentation Performance by Frame",
                    x_title="Frame", y_title="Dice")
-    st.plotly_chart(chart, width="stretch", theme=None,
-                    config={"displayModeBar": False, "responsive": True})
-    observation(approach_observation(paired))
+    left, right = st.columns([2.1, 1], gap="small")
+    with left:
+        with st.container(border=True, key="mis2_chart_panel"):
+            st.plotly_chart(chart, width="stretch", theme=None,
+                            config={"displayModeBar": False, "responsive": True})
+            with st.container(key="mis2_chart_note", gap="small"):
+                wins = int((paired["Dice"] > paired["Classical Approach"]).sum())
+                st.markdown(f"Mean Dice improves by **{100 * (learned - classical):+.2f} percentage points**, with higher scores on {wins}/{len(paired)} common frames.")
+                st.caption(f"Frame {reference} is used as the background reference, and "
+                           f"KPIs are calculated across the {len(paired)} remaining frames "
+                           f"({paired['frame'].min()} to {paired['frame'].max()}).")
+                st.caption("Overlap is measured against the combined manual tracings dilated by a 2-pixel radius.")
+    with right:
+        # Metadata describes the same recorded acquisition as the Plotly chart.
+        # Acquisition count, resolution and evaluation mode are documented in README.md.
+        summary_rows = [
+            ("Acquisition", "1 sequence"),
+            ("Frames", str(frames["frame"].nunique())),
+            ("Resolution", "512 × 512 px"),
+            ("Input features", str(len(FEATURE_NAMES))),
+            ("Reference frame", str(int(reference))),
+            ("Evaluation", "Offline / retrospective"),
+        ]
+        rows = "".join(
+            f'<tr><th scope="row">{escape(label)}</th><td>{escape(value)}</td></tr>'
+            for label, value in summary_rows
+        )
+        with st.container(border=True, key="mis2_scope_panel"):
+            st.html('<h3 class="mis2-overview-panel-title">Study summary</h3>'
+                    '<table class="mis2-study-summary" aria-label="Study summary"><tbody>'
+                    + rows + '</tbody></table>')
+        with st.container(border=True, key="mis2_methods_panel", gap="small"):
+            st.html('<h3 class="mis2-overview-panel-title">Segmentation approaches</h3>'
+                    '<div class="mis2-method-list">'
+                    '<div class="mis2-method"><span class="mis2-method-number">1</span>'
+                    '<div><strong>Classical Approach</strong><small>Motion contrast · filtering</small></div></div>'
+                    '<div class="mis2-method"><span class="mis2-method-number">2</span>'
+                    '<div><strong>ML-based Approach</strong><small>Extra Trees · beam search</small></div></div>'
+                    '</div>')
 
-    with st.expander("Methodology"):
-        st.markdown("Acquisition → preprocessing → pixel features → Extra Trees → beam search → evaluation")
-        st.caption("Guarded temporal folds · Retrospective image background")
+            def compare_frames():
+                # Keep any currently selected frame and navigate in the same session.
+                params = {"view": "segmentation"}
+                frame = st.query_params.get("frame", "")
+                if frame.isdigit():
+                    params["frame"] = frame
+                st.query_params.from_dict(params)
+
+            st.button("Compare individual frames →", key="mis2_compare_frames",
+                      type="tertiary", on_click=compare_frames)
+
+    with st.expander("Study scope & limitations"):
+        st.markdown("**Research and educational use only.** Results describe one acquisition, not independent validation on other patients. The temporal background uses the full image sequence retrospectively, and the tracing method assumes a lower-edge entry. The 2-pixel annotation tolerance is not a calibrated instrument diameter. Clinical and real-time performance have not been established.")
+        st.markdown("[Scientific methodology](https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/methodology.md)")

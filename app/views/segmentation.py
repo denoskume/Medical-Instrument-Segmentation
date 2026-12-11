@@ -1,36 +1,12 @@
-"""Reference workstation: four aligned image panels and exact frame metrics."""
-import base64
-from html import escape
-from io import BytesIO
-
+"""Segmentation: real frames, metrics, and native navigation in the prototype layout."""
 import cv2
 import numpy as np
-from PIL import Image
 import streamlit as st
-
-from app.components import display_table, kpi_value_class
-from app.observations import observation, segmentation_observation
+from app.frame_tools import frame_metrics
 from fluoroscopy.evaluation.analysis import error_overlay, geometry
-
-
-@st.cache_data(show_spinner=False)
-def image_uri(view):
-    """Encode the displayed grayscale array without cropping or distortion."""
-    output = BytesIO()
-    pixels = np.rint(np.clip(view, 0, 1) * 255).astype(np.uint8)
-    Image.fromarray(pixels).save(output, format="PNG")
-    return "data:image/png;base64," + base64.b64encode(output.getvalue()).decode("ascii")
-
-
-def frame_metrics(tables, frame, reference):
-    comparison = tables.get("frame_comparison")
-    rows = comparison.loc[comparison["frame"] == frame] if comparison is not None else []
-    if len(rows) == 0:
-        return ("N/A", "N/A", "N/A")
-    record = rows.iloc[0]
-    baseline, learned = record["baseline_dice"], record["new_dice"]
-    return ("N/A" if reference else f"{baseline:.2%}", f"{learned:.2%}",
-            "N/A" if reference else f"{100 * (learned - baseline):+.2f} pts")
+from app.components import display_table
+from app.observations import segmentation_observation
+from app.ui import cards, facts, frames_grid, frame_selector, panel_title, note, learned_structure
 
 
 def render(arrays, tables):
@@ -39,72 +15,65 @@ def render(arrays, tables):
         if "frame_comparison" in tables:
             display_table(tables["frame_comparison"], "segmentation_comparison")
         return None
-
-    frames = [int(n) for n in arrays["numbers"]]
     try:
         requested = int(st.query_params.get("frame", "231"))
     except ValueError:
         requested = 231
-    if requested not in frames:
-        requested = 231 if 231 in frames else frames[0]
-
-    with st.container(key="mis_frame_header", gap=None):
-        number = st.selectbox("Frame", frames, index=frames.index(requested),
-                              format_func=lambda n: f"Frame {n}",
-                              key="mis_exact_frame", label_visibility="collapsed")
-    st.query_params["frame"] = str(number)
+    key = "mis2_segmentation_frame"
+    i, number, numbers = frame_selector(arrays, key, requested)
+    if st.query_params.get("frame") != str(number):
+        st.query_params["frame"] = str(number)
     st.session_state["mis_frame"] = number
-    i = frames.index(number)
-    image = arrays["frames"][i]
-    target = arrays["manual"][i]
-    baseline = arrays["baseline"][i]
-    prediction = arrays["predicted"][i]
-
-    panels = [
-        ("Original image", image),
-        ("Reference mask", 1 - target),
-        ("Classical Approach", 1 - baseline),
-        ("ML-based Approach", 1 - prediction),
-    ]
-    figures = []
-    for label, view in panels:
-        note = ' title="Background reference; not evaluated"' if label == "Classical Approach" and i == 0 else ""
-        figures.append(
-            f'<figure class="mis-panel"{note}><figcaption>{escape(label)}</figcaption>'
-            f'<div class="mis-viewport"><img src="{image_uri(view)}" alt="{escape(label)} — frame {number}"></div></figure>'
-        )
-    metrics = []
-    for label, value in zip(("Classical Dice", "ML Dice", "Improvement"),
-                            frame_metrics(tables, number, i == 0)):
-        metrics.append(f'<div class="mis-metric"><div class="mis-metric-label">{label}</div>'
-                       f'<div class="mis-metric-value{kpi_value_class(label, value)}">{escape(value)}</div></div>')
-    st.html('<div class="mis-metrics" aria-label="Frame performance">' + "".join(metrics) + '</div>')
-    if i == 0:
-        st.caption(f"KPIs are calculated for the selected frame only (Frame {number}). "
-                   "This is the background reference; Classical Dice and Improvement are not applicable.")
-    else:
-        st.caption(f"KPIs are calculated for the selected frame only (Frame {number}).")
-    st.html('<div class="mis-grid">' + "".join(figures) + '</div>')
-    observation(segmentation_observation(tables, number, i == 0))
+    image, target = arrays["frames"][i], arrays["manual"][i]
+    baseline, prediction = arrays["baseline"][i], arrays["predicted"][i]
+    classical, learned, gain = frame_metrics(tables, number, i == 0)
+    cards([("Classical Dice", classical, "Selected frame"), ("ML Dice", learned, "Selected frame"),
+           ("Improvement", gain, "ML vs classical")])
+    left, right = st.columns([2.1, 1], gap="small")
+    with left, st.container(border=True, key="mis2_seg_comparison"):
+        panel_title("Frame comparison", f"Frame {number}")
+        frames_grid([("Original image", image), ("Reference mask", 1-target),
+                     ("Classical Approach", 1-baseline), ("ML-based Approach", 1-prediction)], number, compact=True)
+    with right:
+        with st.container(border=True, key="mis2_seg_performance"):
+            panel_title("Frame performance")
+            metrics = tables.get("frame_metrics")
+            selected = metrics.loc[metrics["frame"] == number] if metrics is not None else None
+            row = selected.iloc[0] if selected is not None and not selected.empty else {}
+            iou = row.get("IoU")
+            structural = learned_structure(tables)
+            selected_structure = structural.loc[structural["frame"] == number] if structural is not None else None
+            cldice = selected_structure.iloc[0].get("clDice") if selected_structure is not None and not selected_structure.empty else None
+            facts([("ML IoU", f"{iou:.2%}" if iou is not None else "N/A"),
+                   ("ML clDice", f"{cldice:.2%}" if cldice is not None and np.isfinite(cldice) else "N/A"),
+                   ("Reference pixels", f"{np.count_nonzero(target == 0):,}"),
+                   ("False positives (ML)", f"{np.count_nonzero((prediction == 0) & (target != 0)):,}"),
+                   ("Missed pixels (ML)", f"{np.count_nonzero((prediction != 0) & (target == 0)):,}")])
+            note(segmentation_observation(tables, number, i == 0))
+        with st.container(border=True, key="mis2_seg_controls"):
+            panel_title("Frame controls")
+            def move(index):
+                st.session_state[key] = numbers[index]
+                st.query_params["frame"] = str(numbers[index])
+            prev, nxt = st.columns(2)
+            prev.button("← Previous", key="mis2_prev_frame", disabled=i == 0, on_click=move, args=(max(0, i-1),), width="stretch")
+            nxt.button("Next →", key="mis2_next_frame", disabled=i == len(numbers)-1, on_click=move, args=(min(len(numbers)-1, i+1),), width="stretch")
+            ok, encoded = cv2.imencode(".png", prediction)
+            if ok:
+                st.download_button("Download mask (PNG)", encoded.tobytes(), f"mask_{number}.png", "image/png",
+                                   icon=":material/download:", key="mis2_frame_download",
+                                   help="Binary PNG: 0 = instrument, 1 = background")
     return image, target, prediction, number
 
 
 def render_details(details, tables):
+    """Preserve the error overlay and exact metrics; export lives in Frame controls."""
     image, target, prediction, number = details
     st.image(error_overlay(image, target, prediction), width=400,
              caption="Green: correct · Orange: false positives · Blue: missed foreground")
-    false_positive = np.count_nonzero((prediction == 0) & (target != 0))
-    missed = np.count_nonzero((prediction != 0) & (target == 0))
-    observation(f"Orange marks {false_positive:,} background pixels incorrectly detected as instrument. "
-                f"Blue marks {missed:,} reference instrument pixels missed by the model.")
     if "frame_metrics" in tables:
         rows = tables["frame_metrics"]
         display_table(rows.loc[rows["frame"] == number], "segmentation_frame_metrics")
-    with st.container(key="mis_table_selected_geometry", gap="small"):
-        st.html('<h3 class="mis-table-title">Selected Mask Geometry</h3>')
-        st.json(geometry(prediction))
-        st.caption("Geometry is reported in pixels, not physical units.")
-    success, encoded = cv2.imencode(".png", prediction)
-    if success:
-        st.download_button("Download mask (PNG)", encoded.tobytes(), f"mask_{number}.png",
-                           "image/png", help="0 = instrument, 1 = background")
+    st.markdown("**Selected mask geometry**")
+    st.json(geometry(prediction))
+    st.caption("Geometry is reported in pixels, not physical units.")
