@@ -1,6 +1,6 @@
-"""Guard the V2 responsive chart presentation and preserve measured values."""
+"""Guard the responsive chart presentation and preserve measured values."""
 import plotly.graph_objects as go
-from app_v2.chart_layout import paired_chart, PAIR_HEIGHT
+from app.chart_layout import paired_chart, PAIR_HEIGHT
 
 
 def test_paired_charts_equal_height_and_margins():

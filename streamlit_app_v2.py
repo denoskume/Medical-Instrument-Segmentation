@@ -1,15 +1,13 @@
-"""MIS V2 — isolated dashboard preview, using the stable scientific views."""
+"""Medical Instrument Segmentation — official research dashboard."""
 import json
 import pandas as pd
 import streamlit as st
 
 from app.components import ROOT, read_run
-from app_v2 import analytics, benchmark, dataset, overview, processing, segmentation
+from app.views import analytics, benchmark, dataset, overview, processing, segmentation
 
-st.set_page_config(page_title="Medical Instrument Segmentation | V2 Preview", page_icon="🔬", layout="wide", initial_sidebar_state="expanded")
-# V2 keeps the scientific interpretations without repetitive labels.
-st.session_state["mis2_plain_observations"] = True
-st.html("<style>" + (ROOT / "app" / "workstation.css").read_text(encoding="utf-8") + "\n" + (ROOT / "app_v2" / "dashboard.css").read_text(encoding="utf-8") + "</style>")
+st.set_page_config(page_title="Medical Instrument Segmentation", page_icon="🔬", layout="wide", initial_sidebar_state="expanded")
+st.html("<style>" + (ROOT / "app" / "dashboard.css").read_text(encoding="utf-8") + "</style>")
 
 reference_tables = {
     "frame_metrics": "recorded_frame_metrics.csv",
@@ -39,7 +37,7 @@ pages = {
 # URL-based navigation does not inherit obsolete widget state on deployment.
 slugs = {page.lower(): page for page in pages}
 selected_page = slugs.get(st.query_params.get("view", "overview"), "Overview")
-# The stable views still own all scientific rendering. Only the shell is new.
+# Native navigation controls.
 NAV_ICONS = {
     "Overview": ":material/dashboard:",
     "Dataset": ":material/database:",

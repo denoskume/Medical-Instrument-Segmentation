@@ -1,4 +1,76 @@
-/* V2 only: the stable workstation CSS remains unmodified. */
+/* Shared scientific presentation primitives. */
+[data-testid="stSidebar"] { display:none; }
+[data-testid="stHeader"] { background:transparent; }
+[data-testid="stMainBlockContainer"] { max-width:900px; padding:3rem 1rem 1rem; }
+.st-key-mis_exact_body { padding:14px 12px 12px; }
+.st-key-mis_exact_body h2 { font-size:19px; line-height:1.4; padding:0 0 2px; margin:0; }
+.st-key-mis_exact_body h3 { line-height:1.4; padding:0 0 2px; margin:0; }
+.st-key-mis_exact_body { gap:12px !important; }
+.st-key-mis_exact_body > [data-testid="stVerticalBlock"] { gap:12px !important; }
+.st-key-mis_exact_body [data-testid="stHeading"],
+.st-key-mis_exact_body [data-testid="stHeadingWithActionElements"] {
+    margin:0 !important; min-height:0; line-height:normal;
+}
+.st-key-mis_exact_body [data-testid="stCaptionContainer"] {
+    margin:0 !important; line-height:1.45; overflow-wrap:anywhere;
+}
+.st-key-mis_exact_body [data-testid="stCaptionContainer"] p {
+    margin:0; line-height:1.45;
+}
+.st-key-mis_exact_body [data-testid="stWidgetLabel"] {
+    margin-top:0 !important; margin-bottom:4px; line-height:1.4;
+}
+.st-key-mis_exact_body [data-testid="stWidgetLabel"] p { line-height:1.4; }
+.st-key-mis_exact_body [data-testid="stSelectbox"],
+.st-key-mis_exact_body [data-testid="stDataFrame"],
+.st-key-mis_exact_body [data-testid="stPlotlyChart"] { min-width:0; max-width:100%; }
+ .mis-kpi-value.mis-gain-positive { color:#16803c; font-weight:700; }
+ .mis-kpi-value.mis-gain-negative { color:#b42318; font-weight:700; }
+@media (max-width:640px) {
+[data-testid="stMainBlockContainer"] { padding:3rem .5rem 1rem; }
+.st-key-mis_exact_body { padding:10px 8px; gap:10px !important; }
+.st-key-mis_exact_body > [data-testid="stVerticalBlock"] { gap:10px !important; }
+}
+.mis-kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.mis-kpi-grid.mis-kpi-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.mis-kpi { border:1px solid #dfe3e8; border-radius:5px; background:#fff;
+    padding:13px 14px; min-width:0; display:flex; flex-direction:column; gap:7px; }
+.mis-kpi-label { font-size:12px; line-height:1.4; color:#526477; }
+.mis-kpi-value { font-size:clamp(20px,3vw,29px); line-height:1.2; color:#172b40;
+    font-weight:500; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+@media (max-width:640px) {
+.mis-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.mis-kpi { padding:10px; }
+.mis-kpi-value { font-size:22px; }
+}
+[class*="st-key-mis_table_"] { min-width:0; }
+[class*="st-key-mis_table_"]:not([class*="st-key-mis_table_section_"]) {
+    padding-top:18px; padding-bottom:16px; border-top:1px solid #e5e9ef;
+}
+[class*="st-key-mis_table_section_"] {
+    padding-top:8px; padding-bottom:6px;
+}
+[class*="st-key-mis_table_section_"] [class*="st-key-mis_table_"] {
+    padding-top:4px; padding-bottom:6px; border-top:0;
+}
+h3.mis-table-title {
+    font-size:17px !important; font-weight:700 !important; line-height:1.4 !important;
+    color:#172b40; margin:0 0 6px !important; padding:0 !important;
+    text-align:center;
+}
+.mis-table-note { font-size:13px; line-height:1.55; color:#263747;
+    margin:4px 0 6px; overflow-wrap:anywhere; }
+[class*="st-key-mis_table_section_"] [data-testid="stExpander"] summary p {
+    font-weight:700; color:#172b40;
+}
+@media (max-width:640px) {
+h3.mis-table-title { font-size:15px !important; }
+[class*="st-key-mis_table_"]:not([class*="st-key-mis_table_section_"]) {
+        padding-top:14px; padding-bottom:12px;
+    }
+}
+
+/* Medical Instrument Segmentation dashboard. */
 :root{--mis2-ink:#172b40;--mis2-muted:#667789;--mis2-border:#e0e6ec;--mis2-bg:#f4f6f9;--mis2-teal:#167c80}
 [data-testid="stAppViewContainer"],[data-testid="stMain"]{background:var(--mis2-bg)}
 [data-testid="stHeader"]{background:var(--mis2-bg)}

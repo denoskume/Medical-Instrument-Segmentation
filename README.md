@@ -216,7 +216,7 @@ Medical-Instrument-Segmentation/
 ├── src/
 │   └── fluoroscopy/
 ├── tests/
-├── streamlit_app.py
+├── streamlit_app_v2.py
 ├── pyproject.toml
 ├── requirements.txt
 ├── requirements-dev.txt
