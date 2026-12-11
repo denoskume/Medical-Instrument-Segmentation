@@ -5,7 +5,8 @@ import streamlit as st
 
 def observation(text):
     """Keep interpretations visually secondary to the figure."""
-    st.markdown("**Observation:** " + text)
+    prefix = "" if st.session_state.get("mis2_plain_observations", False) else "**Observation:** "
+    st.markdown(prefix + text)
 
 
 def approach_observation(paired):
