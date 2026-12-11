@@ -1,0 +1,43 @@
+/* V2 only: the stable workstation CSS remains unmodified. */
+:root{--mis2-ink:#172b40;--mis2-muted:#667789;--mis2-border:#e0e6ec;--mis2-bg:#f4f6f9;--mis2-teal:#167c80}
+[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:var(--mis2-bg)}
+[data-testid="stHeader"]{background:var(--mis2-bg)}
+[data-testid="stSidebar"]{display:block;background:white;border-right:1px solid var(--mis2-border)}
+[data-testid="stSidebar"][aria-expanded="true"]{width:232px!important;min-width:232px!important;max-width:232px!important}
+[data-testid="stSidebarContent"]{background:#fff}
+[data-testid="stSidebarUserContent"]{padding:1.5rem .85rem}
+[data-testid="stMainBlockContainer"]{max-width:none!important;width:100%;padding:3rem 1.75rem 2rem!important}
+.mis2-brand{display:flex;align-items:center;gap:12px;margin:0 2px 32px;color:var(--mis2-ink)}
+.mis2-brand strong{font-size:13px;line-height:1.3;display:block}
+.mis2-brand small{display:block;font-size:10px;color:var(--mis2-muted);margin-top:5px}
+.mis2-mark{width:42px;height:42px;border-radius:10px;background:var(--mis2-ink);color:white;display:grid;place-items:center;flex-shrink:0;font-size:15px;font-weight:750}
+.mis2-nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:#8591a0;margin:0 12px 9px}
+.mis2-nav{display:flex;flex-direction:column;gap:4px}
+.mis2-nav a,.mis2-nav a:visited{display:flex;align-items:center;gap:11px;padding:12px;color:#4f6275;text-decoration:none!important;border-radius:6px;position:relative;font-size:14px;font-weight:550}
+.mis2-nav svg{width:19px;height:19px;flex-shrink:0}
+.mis2-nav a:hover{background:#f4f6f9}
+.mis2-nav a.mis2-active{background:#e8f3f3;color:#12666b;font-weight:700}
+.mis2-nav a.mis2-active:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--mis2-teal);border-radius:3px}
+.mis2-nav a:focus-visible{outline:2px solid var(--mis2-teal);outline-offset:2px}
+.mis2-foot{border-top:1px solid var(--mis2-border);margin-top:22px;padding:16px 8px;color:var(--mis2-muted);font-size:12px;line-height:1.6}
+.mis2-foot a{display:block;color:#516477;margin-top:12px}
+.mis2-topbar{min-height:62px;background:white;border:1px solid var(--mis2-border);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;font-size:12px;color:var(--mis2-muted)}
+.mis2-topbar strong{color:var(--mis2-ink)}
+.mis2-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mis2-status i{width:7px;height:7px;background:var(--mis2-teal);border-radius:50%}
+.mis2-status b{font-size:11px;border:1px solid var(--mis2-border);border-radius:5px;padding:4px 8px;font-weight:500}
+.mis2-page-head{padding:20px 0 10px}
+.mis2-page-head h1{font-size:25px;line-height:1.2;letter-spacing:-.6px;margin:0 0 5px;color:var(--mis2-ink)}
+.mis2-page-head p{font-size:13px;color:var(--mis2-muted);margin:0}
+.st-key-mis_exact_body{padding:0!important;gap:16px!important}
+.st-key-mis_exact_body > [data-testid="stVerticalBlock"]{gap:16px!important}
+.st-key-mis2_shell{gap:0!important}
+.st-key-mis2_shell [data-testid="stVerticalBlockBorderWrapper"]{min-width:0}
+.mis-kpi-grid{gap:14px!important}
+.mis-kpi{background:#fff!important;border:1px solid var(--mis2-border)!important;border-radius:9px!important;padding:17px 18px!important;min-height:100px!important;box-shadow:0 2px 5px #172b4004}
+.mis-kpi-label{color:var(--mis2-muted)!important;font-size:12px!important;font-weight:650!important}
+.mis-kpi-value{font-size:28px!important;letter-spacing:-.65px!important;font-weight:720!important;font-variant-numeric:tabular-nums}
+.st-key-mis2_chart_panel,.st-key-mis2_scope_panel,.st-key-mis2_methods_panel{background:white;border-radius:9px}
+.st-key-mis2_chart_panel [data-testid="stPlotlyChart"]{min-width:0}
+@media(max-width:1020px){[data-testid="stMainBlockContainer"]{padding:3rem 1rem 1.5rem!important}.mis-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:650px){[data-testid="stMainBlockContainer"]{padding:3rem .65rem 1rem!important}.mis2-topbar{padding:0 12px;flex-wrap:wrap}.mis-kpi-value{font-size:23px!important}.mis-kpi{padding:12px!important;min-height:90px!important}}
