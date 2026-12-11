@@ -58,6 +58,10 @@ details = None
 with st.container(key="mis_exact_shell", gap=None):
     st.html(header)
     with st.container(key="mis_exact_body", gap="small"):
+        if selected_page == "Overview" and st.query_params.get("demo") == "1":
+            st.markdown("### Application Demo")
+            st.video(str(ROOT / "outputs" / "video" / "demo.mp4"),
+                     format="video/mp4", loop=False, autoplay=False)
         details = pages[selected_page].render(arrays, tables)
 
 # Utility controls stay outside the reference workstation frame.

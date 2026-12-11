@@ -126,6 +126,13 @@ jobs:
               assert all(card.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px" for card in cards.all())
               assert not page.get_by_test_id("stException").count()
               page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)
+              # Check the real MP4 player without autoplay or repeat.
+              page.goto("http://127.0.0.1:8501/?view=overview&demo=1", wait_until="domcontentloaded")
+              video = page.locator("video").first
+              video.wait_for(timeout=60000)
+              assert not video.evaluate("(el) => el.loop")
+              assert not video.evaluate("(el) => el.autoplay")
+              assert video.evaluate("(el) => el.controls")
               # Audit visible headings, subtitles, labels and adjacent controls across all six pages.
               from playwright.sync_api import expect
               routes = [

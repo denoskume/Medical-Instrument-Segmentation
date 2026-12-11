@@ -30,9 +30,11 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
 ## Application Demo
 
 <div align="center">
-  <a href="outputs/video/demo.mp4">
-    <img src="outputs/video/demo.gif" alt="Animated preview of the Medical Instrument Segmentation application" width="900">
+  <a href="https://medical-instrument-segmentation.streamlit.app/?view=overview&amp;demo=1" title="Play the full video">
+    <img src="outputs/video/demo-preview.gif" alt="Click to play the full MP4 demonstration" width="900">
   </a>
+
+  [Play the video](https://medical-instrument-segmentation.streamlit.app/?view=overview&demo=1)
 </div>
 
 **[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
