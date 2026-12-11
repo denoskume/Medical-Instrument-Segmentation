@@ -39,7 +39,7 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
 
 ## Streamlit Application
 
-The interactive Streamlit application provides access to all detailed figures, tables and observations through six views:
+The Streamlit application presents figures, tables and frame-level results through six views:
 
 | View | What to explore |
 |---|---|
@@ -64,12 +64,13 @@ Design and validate a segmentation pipeline by comparing motion-based segmentati
 
 | Challenge | Approach |
 |---|---|
-| Low contrast | Contrast enhancement and temporal background subtraction |
-| Image noise | Spatial and frequency-domain filtering while preserving thin structures |
-| Class imbalance | Targeted sampling of foreground, hard-negative and background pixels |
-| Structural continuity | Beam search path tracing to connect weak or fragmented responses |
-| Computational efficiency | OpenCV implementation and comparative performance benchmarking |
-| Reproducibility | Automated regression tests and equivalence checks across implementations |
+| Low contrast between instruments and anatomical tissue | Contrast stretching, Gaussian smoothing and Butterworth filtering to enhance motion responses |
+| False detections in the background | Comparison of fixed thresholding, Otsu and Gaussian mixture segmentation; connected-component filtering |
+| Loss of thin instrument segments during filtering | Selection of a 22-pixel minimum component span to balance false detections and missed instruments |
+| Foreground sparsity | Targeted sampling of instrument pixels, hard negatives and background pixels |
+| Weak or fragmented instrument predictions | Beam search to reconstruct a continuous instrument path from pixel-level probabilities |
+| Temporal dependence between frames | Two-frame test folds with neighbouring frames excluded from training |
+| Numerical consistency across implementations | Comparison of OpenCV and SciPy/NumPy outputs, with exact checks of probability maps and segmentation masks |
 
 ## Technology Stack
 
@@ -185,7 +186,7 @@ The complete feature configuration achieves the highest Dice score within the ev
 
 OpenCV improves the execution time of several individual image processing operations. However, the complete pipeline has comparable execution times with both backends.
 
-The reported times are from the recorded Windows run, not general hardware-independent speed estimates. Use [Streamlit — Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) to measure operator execution times interactively.
+Execution times were measured on Windows and depend on the hardware and execution environment. Use [Streamlit — Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) to measure operator execution times interactively.
 
 [Recorded operator timings](outputs/benchmarks/operator_summary.csv) · [Full backend comparison](outputs/benchmarks/full_regression.json).
 
@@ -313,7 +314,7 @@ python -m streamlit run streamlit_app.py
 | Result equivalence checks | 17/17 passed |
 | Image processing operator checks | 60/60 passed |
 
-The equivalence counts refer to recorded acquisition results. The automated software regression workflow also runs benchmark and feature-ablation checks on a controlled fixture; these checks do not establish clinical performance.
+The equivalence counts are based on the fluoroscopic acquisition. The automated regression workflow runs backend and feature-ablation checks using a controlled test fixture.
 
 Run the automated tests:
 
@@ -323,22 +324,22 @@ python -m pytest -q -W error::RuntimeWarning
 
 ## Reproducibility
 
-The original acquisition, fixed study settings in [`configs/`](configs/), recorded metrics in [`reference/`](reference/) and experimental outputs in [`outputs/`](outputs/) are included. Follow [Installation](#installation), [Usage](#usage) and [Validation](#validation) to reproduce and verify the recorded results. The [scientific methodology](docs/methodology.md) documents the evaluation protocol.
+The dataset is available in [`data/raw/`](data/raw/), the configuration in [`configs/`](configs/), the evaluation metrics in [`reference/`](reference/) and the experimental results in [`outputs/`](outputs/). Follow [Installation](#installation), [Usage](#usage) and [Validation](#validation) to run the pipeline and verify its results. The [scientific methodology](docs/methodology.md) describes the evaluation protocol.
 
 ## Limitations and Future Work
 
-- **Dataset diversity:** Evaluation is limited to one acquisition; test robustness on larger and more diverse datasets before generalising performance.
-- **Operational scope:** The retrospective background and acquisition-specific tracing assumptions require further evaluation on other instrument trajectories and real-time sequences.
-- **Clinical scope:** Research and educational use only; no independent patient-level or clinical validation has been established. The dilated reference mask is a tolerance convention, not a physical instrument diameter.
-- **Future applications:** Assess workflow integration and computational efficiency in medical imaging and industrial inspection.
+- **Dataset size and diversity:** The dataset contains ten frames from a single acquisition. Future work could extend the evaluation to larger fluoroscopic datasets with varied anatomy, acquisition conditions and instrument trajectories.
+- **Temporal processing:** Background estimation uses the complete image sequence. Adaptation to real-time processing would require a sequential background estimation method.
+- **Path reconstruction:** Tracing assumes an instrument entry near the lower image edge. Additional evaluation is needed for different entry positions and multiple independent instrument paths.
+- **Evaluation:** The reference masks use a two-pixel dilation tolerance, and geometric distances are measured in pixels. Further evaluation on independent acquisitions would help assess generalisation.
 
 ## References
 
-Selected literature relevant to the problem, classification method and evaluation metric:
+Further reading on fluoroscopic instrument tracking, pixel classification and structural segmentation metrics:
 
 1. Heibel, H., Glocker, B., Groher, M., Pfister, M., & Navab, N. (2013). [Interventional tool tracking using discrete optimization](https://doi.org/10.1109/TMI.2012.2228879). *IEEE Transactions on Medical Imaging*, 32(3). — Fluoroscopic guidewire tracking and curve-based optimization.
 2. Geurts, P., Ernst, D., & Wehenkel, L. (2006). [Extremely randomized trees](https://doi.org/10.1007/s10994-006-6226-1). *Machine Learning*, 63, 3–42. — The ensemble classification method used for pixel-level prediction.
-3. Shit, S., et al. (2021). [clDice – A Novel Topology-Preserving Loss Function for Tubular Structure Segmentation](https://doi.org/10.1109/CVPR46437.2021.01629). *IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR).* — Centerline-aware evaluation of thin structures; MIS uses clDice as an evaluation metric, not as a training loss.
+3. Shit, S., et al. (2021). [clDice – A Novel Topology-Preserving Loss Function for Tubular Structure Segmentation](https://doi.org/10.1109/CVPR46437.2021.01629). *IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR).* — Centerline-aware evaluation of tubular and thin structures.
 
 ## Project Credits
 
