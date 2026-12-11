@@ -3,7 +3,7 @@ import numpy as np
 import streamlit as st
 from app.components import display_table
 from app.observations import dataset_observation
-from app_v2.ui import cards, facts, frames_grid, frame_selector, panel_title, note
+from app_v2.ui import cards, facts, frames_grid, frame_selector, panel_title, note, compact_table
 
 
 def render(arrays, tables):
@@ -19,13 +19,14 @@ def render(arrays, tables):
     height, width = image.shape[:2]
     cards([("Frames", str(len(numbers)), "One acquisition"),
            ("Resolution", f"{width} × {height}", "Pixels per frame"),
-           ("Annotations", str(len(arrays["manual"])), "Paired masks"),
-           ("Reference frame", str(numbers[0]), "Background reference")])
+           ("Annotated frames", str(len(arrays["manual"])), "Paired reference masks"),
+           ("Instruments", "2", "Guidewire & microcatheter")])
     left, right = st.columns([2.1, 1], gap="small")
     with left, st.container(border=True, key="mis2_dataset_images"):
         panel_title("Acquisition and annotation", f"Frame {number}")
         frames_grid([("Original image", image), ("Reference mask", 1 - target)], number)
         note(dataset_observation(target))
+        st.caption("Binary reference: two manual tracings combined into one foreground class and dilated by a 2-pixel radius.")
     with right:
         with st.container(border=True, key="mis2_dataset_selected"):
             panel_title("Selected frame")
@@ -45,4 +46,4 @@ def render(arrays, tables):
             display_table(manifest, "dataset_manifest", show_title=False)
     if audit is not None:
         with st.expander("Detailed data audit"):
-            display_table(audit, "data_audit", show_title=False)
+            compact_table(audit, "data_audit", [c for c in audit.columns if not c.endswith("_sha256")])

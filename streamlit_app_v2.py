@@ -81,5 +81,5 @@ with st.container(key="mis2_shell", gap=None):
 
 # Utility controls stay outside the reference workstation frame.
 if selected_page == "Segmentation" and details is not None:
-    with st.expander("Frame details & export"):
+    with st.expander("Frame details & error analysis"):
         segmentation.render_details(details, tables)

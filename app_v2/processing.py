@@ -6,9 +6,9 @@ from app.chart_style import readable_chart
 from app.components import display_table
 from app.observations import trial_observation, span_observation
 from fluoroscopy.segmentation.classical import prepare_fluoroscopy_frame, enhance_difference
-from fluoroscopy.config import FIXED_THRESHOLD, MINIMUM_SPAN, disk_footprint
+from fluoroscopy.config import FIXED_THRESHOLD, MINIMUM_SPAN, GAUSSIAN_SIGMA, RADIUS_PIXELS, PROCESSING, disk_footprint
 from fluoroscopy.backends import use_backend, backend
-from app_v2.ui import panel_title, note, frame_selector, frames_grid
+from app_v2.ui import panel_title, note, frame_selector, frames_grid, compact_table
 from app_v2.chart_layout import show_paired_chart
 
 
@@ -32,6 +32,17 @@ def render(arrays, tables):
                     trace.name = {"mean_dice": "Mean Dice", "minimum_dice": "Minimum Dice"}.get(trace.name, trace.name)
                 show_paired_chart(chart)
                 note(span_observation(spans, MINIMUM_SPAN))
+    with st.expander("Selected processing parameters", expanded=True):
+        from pandas import DataFrame
+        settings = DataFrame([
+            ("Gaussian sigma", f"{GAUSSIAN_SIGMA:g} px", "Reduce local intensity variation"),
+            ("Butterworth cutoff", f"{PROCESSING['butterworth_cutoff']:g} cycles/px", "Attenuate high spatial frequencies"),
+            ("Fixed threshold", f"{FIXED_THRESHOLD:.2f}", "Selected from recorded thresholding trials"),
+            ("Morphology radius", f"{RADIUS_PIXELS:g} px", "Remove isolated responses"),
+            ("Minimum component span", f"{MINIMUM_SPAN:g} px", "Balance mean Dice and worst-frame performance"),
+        ], columns=["Parameter", "Value", "Purpose"])
+        st.dataframe(settings, hide_index=True, width="stretch")
+        st.caption("Fixed settings from the recorded acquisition; the trials are cumulative experiments, not a fully controlled factorial ablation.")
     with st.container(border=True, key="mis2_processing_stages"):
         panel_title("Image processing stages")
         if arrays is None:
@@ -59,7 +70,13 @@ def render(arrays, tables):
     if trials is not None:
         with st.container(border=True, key="mis2_processing_results"):
             panel_title("Processing trial results")
-            display_table(trials, "processing_trials", show_title=False)
+            compact_table(trials, "processing_trials", ["method", "Dice", "IoU", "SAD", "MAE"])
     if spans is not None:
         with st.expander("Component span results"):
             display_table(spans, "component_span", show_title=False)
+
+    for name in ("trial_analysis", "trial_frame_metrics", "span_frame_metrics"):
+        if name in tables:
+            from app.table_style import table_title
+            with st.expander(table_title(name)):
+                display_table(tables[name], name, show_title=False)

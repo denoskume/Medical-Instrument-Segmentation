@@ -48,3 +48,25 @@ def frame_selector(arrays, key, default):
     with right:
         number = st.selectbox("Frame", numbers, key=key, format_func=lambda n: f"Frame {n}", label_visibility="collapsed")
     return numbers.index(number), number, numbers
+
+
+def learned_structure(tables):
+    """Select the traced ML method, never mix methods in per-frame statistics."""
+    structural = tables.get("structural_metrics")
+    if structural is None or not {"frame", "method"} <= set(structural.columns):
+        return None
+    selected = structural.loc[structural["method"] == "Extra Trees + tracing"].copy()
+    return selected if not selected.empty else None
+
+
+def compact_table(table, name, columns):
+    """Display selected columns; keep the complete scientific CSV available."""
+    from app.components import display_methods
+    from app.table_style import table_note
+    selected = [c for c in columns if c in table.columns]
+    st.dataframe(display_methods(table[selected]), width="stretch", hide_index=True)
+    interpretation = table_note(table, name)
+    if interpretation:
+        note(interpretation)
+    st.download_button("Download CSV", table.to_csv(index=False).encode(), f"{name}.csv",
+                       mime="text/csv", key=f"download_{name}")

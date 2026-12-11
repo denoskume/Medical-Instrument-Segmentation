@@ -2,10 +2,11 @@
 import cv2
 import numpy as np
 import streamlit as st
-from app.views.segmentation import frame_metrics, render_details
+from app.views.segmentation import frame_metrics
+from fluoroscopy.evaluation.analysis import error_overlay, geometry
 from app.components import display_table
 from app.observations import segmentation_observation
-from app_v2.ui import cards, facts, frames_grid, frame_selector, panel_title, note
+from app_v2.ui import cards, facts, frames_grid, frame_selector, panel_title, note, learned_structure
 
 
 def render(arrays, tables):
@@ -39,9 +40,12 @@ def render(arrays, tables):
             metrics = tables.get("frame_metrics")
             selected = metrics.loc[metrics["frame"] == number] if metrics is not None else None
             row = selected.iloc[0] if selected is not None and not selected.empty else {}
-            iou, psnr = row.get("IoU"), row.get("PSNR (dB)")
+            iou = row.get("IoU")
+            structural = learned_structure(tables)
+            selected_structure = structural.loc[structural["frame"] == number] if structural is not None else None
+            cldice = selected_structure.iloc[0].get("clDice") if selected_structure is not None and not selected_structure.empty else None
             facts([("ML IoU", f"{iou:.2%}" if iou is not None else "N/A"),
-                   ("ML PSNR", f"{psnr:.2f} dB" if psnr is not None else "N/A"),
+                   ("ML clDice", f"{cldice:.2%}" if cldice is not None and np.isfinite(cldice) else "N/A"),
                    ("Reference pixels", f"{np.count_nonzero(target == 0):,}"),
                    ("False positives (ML)", f"{np.count_nonzero((prediction == 0) & (target != 0)):,}"),
                    ("Missed pixels (ML)", f"{np.count_nonzero((prediction != 0) & (target == 0)):,}")])
@@ -57,6 +61,19 @@ def render(arrays, tables):
             ok, encoded = cv2.imencode(".png", prediction)
             if ok:
                 st.download_button("Download mask (PNG)", encoded.tobytes(), f"mask_{number}.png", "image/png",
-                                   icon=":material/download:", key="mis2_frame_download")
-            st.html(f'<div class="mis2-info">All performance values refer to Frame {number}.</div>')
+                                   icon=":material/download:", key="mis2_frame_download",
+                                   help="Binary PNG: 0 = instrument, 1 = background")
     return image, target, prediction, number
+
+
+def render_details(details, tables):
+    """Preserve the error overlay and exact metrics; export lives in Frame controls."""
+    image, target, prediction, number = details
+    st.image(error_overlay(image, target, prediction), width=400,
+             caption="Green: correct · Orange: false positives · Blue: missed foreground")
+    if "frame_metrics" in tables:
+        rows = tables["frame_metrics"]
+        display_table(rows.loc[rows["frame"] == number], "segmentation_frame_metrics")
+    st.markdown("**Selected mask geometry**")
+    st.json(geometry(prediction))
+    st.caption("Geometry is reported in pixels, not physical units.")

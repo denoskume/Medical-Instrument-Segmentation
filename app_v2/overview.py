@@ -10,7 +10,6 @@ from app.chart_style import BLUE, ORANGE, readable_chart
 
 from app.components import ROOT
 from app_v2.ui import cards
-from app.observations import observation, approach_observation
 from fluoroscopy.learning.feature_catalog import FEATURE_NAMES
 
 
@@ -25,6 +24,7 @@ def render(arrays, tables):
     paired = paired.loc[paired["Classical Approach"].notna()]
     classical = paired["Classical Approach"].mean()
     learned = paired["Dice"].mean()
+    st.caption("Segmenting and continuously tracing guidewires and microcatheters in fluoroscopic images using classical image processing and machine learning.")
     cards([
         ("Classical Dice", f"{classical:.2%}", "Classical approach"),
         ("ML Dice", f"{learned:.2%}", "ML-based approach"),
@@ -76,10 +76,12 @@ def render(arrays, tables):
             st.plotly_chart(chart, width="stretch", theme=None,
                             config={"displayModeBar": False, "responsive": True})
             with st.container(key="mis2_chart_note", gap="small"):
-                observation(approach_observation(paired))
+                wins = int((paired["Dice"] > paired["Classical Approach"]).sum())
+                st.markdown(f"Mean Dice improves by **{100 * (learned - classical):+.2f} percentage points**, with higher scores on {wins}/{len(paired)} common frames.")
                 st.caption(f"Frame {reference} is used as the background reference, and "
                            f"KPIs are calculated across the {len(paired)} remaining frames "
                            f"({paired['frame'].min()} to {paired['frame'].max()}).")
+                st.caption("Overlap is measured against the combined manual tracings dilated by a 2-pixel radius.")
     with right:
         # Metadata describes the same recorded acquisition as the Plotly chart.
         # Acquisition count, resolution and evaluation mode are documented in README.md.
@@ -118,3 +120,7 @@ def render(arrays, tables):
 
             st.button("Compare individual frames →", key="mis2_compare_frames",
                       type="tertiary", on_click=compare_frames)
+
+    with st.expander("Study scope & limitations"):
+        st.markdown("**Research and educational use only.** Results describe one acquisition, not independent validation on other patients. The temporal background uses the full image sequence retrospectively, and the tracing method assumes a lower-edge entry. The 2-pixel annotation tolerance is not a calibrated instrument diameter. Clinical and real-time performance have not been established.")
+        st.markdown("[Scientific methodology](https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/methodology.md)")
