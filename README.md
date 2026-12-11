@@ -50,8 +50,6 @@ The interactive application contains all detailed figures, tables and observatio
 | [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics) | Detailed metrics and method comparisons |
 | [Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) | Execution times and numerical equivalence |
 
-[Launch the Streamlit application locally](#launch-the-application)
-
 ## Overview
 
 Guidewires and microcatheters appear as thin, low-contrast structures against anatomical tissue in fluoroscopic images. Noise and complex backgrounds make reliable detection and continuous tracing difficult.
@@ -298,6 +296,10 @@ python scripts/verify_experiments.py
 ```
 
 ### Launch the Application
+
+[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)
+
+To run the application on your own computer after installation:
 
 ```bash
 python -m streamlit run streamlit_app.py
