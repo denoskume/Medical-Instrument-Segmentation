@@ -26,10 +26,10 @@ def render(arrays, tables):
     classical = paired["Classical Approach"].mean()
     learned = paired["Dice"].mean()
     cards([
-        ("Classical Dice", f"{classical:.2%}", "Classical approach", "◎"),
-        ("ML Dice", f"{learned:.2%}", "ML-based approach", "◎"),
-        ("ML IoU", f'{paired["IoU"].mean():.2%}', "Mask overlap", "▱"),
-        ("Dice gain", f"{100 * (learned - classical):+.2f} pts", "ML vs classical", "↗"),
+        ("Classical Dice", f"{classical:.2%}", "Classical approach"),
+        ("ML Dice", f"{learned:.2%}", "ML-based approach"),
+        ("ML IoU", f'{paired["IoU"].mean():.2%}', "Mask overlap"),
+        ("Dice gain", f"{100 * (learned - classical):+.2f} pts", "ML vs classical"),
     ])
 
     # Plot exactly the same nine frames used by the KPIs.

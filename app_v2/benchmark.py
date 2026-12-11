@@ -19,10 +19,10 @@ def render(arrays, tables):
     exact = int(recorded["exact_matches"].sum()) if recorded is not None else 0
     checks = int(recorded["frames"].sum()) if recorded is not None else 0
     count = int(recorded["frames"].max()) if recorded is not None else 0
-    cards([("SciPy / NumPy", fmt(elapsed.get("reference")), "Complete pipeline", "◷"),
-           ("OpenCV", fmt(elapsed.get("opencv")), "Complete pipeline", "◷"),
-           ("Operator checks", f"{exact}/{checks}" if checks else "N/A", "Exact recorded matches", "✓"),
-           ("Operators", str(len(recorded)) if recorded is not None else "N/A", f"Compared across {count} frames", "▦")])
+    cards([("SciPy / NumPy", fmt(elapsed.get("reference")), "Complete pipeline"),
+           ("OpenCV", fmt(elapsed.get("opencv")), "Complete pipeline"),
+           ("Operator checks", f"{exact}/{checks}" if checks else "N/A", "Exact recorded matches"),
+           ("Operators", str(len(recorded)) if recorded is not None else "N/A", f"Compared across {count} frames")])
     left, right = st.columns([2.1, 1], gap="small")
     with left, st.container(border=True, key="mis2_benchmark_recorded"):
         if recorded is not None:

@@ -8,10 +8,9 @@ from app.views.segmentation import image_uri
 def cards(items):
     """Prototype KPI cards; all values are supplied by the scientific views."""
     html = []
-    for label, value, sub, symbol in items:
+    for label, value, sub in items:
         html.append(
             f'<div class="mis-kpi mis2-rich-kpi"><div class="mis-kpi-label">{escape(label)}</div>'
-            f'<span class="mis2-kpi-symbol" aria-hidden="true">{escape(symbol)}</span>'
             f'<div class="mis-kpi-value{kpi_value_class(label, value)}">{escape(str(value))}</div>'
             f'<small>{escape(sub)}</small></div>'
         )

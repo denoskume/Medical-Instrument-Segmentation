@@ -17,10 +17,10 @@ def render(arrays, tables):
     i, number, numbers = frame_selector(arrays, "mis2_dataset_frame", 201)
     image, target = arrays["frames"][i], arrays["manual"][i]
     height, width = image.shape[:2]
-    cards([("Frames", str(len(numbers)), "One acquisition", "▦"),
-           ("Resolution", f"{width} × {height}", "Pixels per frame", "▧"),
-           ("Annotations", str(len(arrays["manual"])), "Paired masks", "▱"),
-           ("Reference frame", str(numbers[0]), "Background reference", "◎")])
+    cards([("Frames", str(len(numbers)), "One acquisition"),
+           ("Resolution", f"{width} × {height}", "Pixels per frame"),
+           ("Annotations", str(len(arrays["manual"])), "Paired masks"),
+           ("Reference frame", str(numbers[0]), "Background reference")])
     left, right = st.columns([2.1, 1], gap="small")
     with left, st.container(border=True, key="mis2_dataset_images"):
         panel_title("Acquisition and annotation", f"Frame {number}")
