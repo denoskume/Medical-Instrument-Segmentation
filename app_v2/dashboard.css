@@ -94,3 +94,43 @@
 .st-key-mis2_dataset_images,.st-key-mis2_dataset_selected,.st-key-mis2_dataset_quality,.st-key-mis2_dataset_inventory,.st-key-mis2_seg_comparison,.st-key-mis2_seg_performance,.st-key-mis2_seg_controls,.st-key-mis2_processing_trials,.st-key-mis2_processing_span,.st-key-mis2_processing_stages,.st-key-mis2_processing_results,.st-key-mis2_analytics_temporal,.st-key-mis2_analytics_paired,.st-key-mis2_analytics_frames,.st-key-mis2_analytics_additional,.st-key-mis2_benchmark_recorded,.st-key-mis2_benchmark_scope,.st-key-mis2_benchmark_controls,.st-key-mis2_benchmark_table,.st-key-mis2_benchmark_live{background:white;border-radius:9px}
 @media(max-width:1020px){.mis2-process-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.mis2-rich-grid.mis-kpi-3{grid-template-columns:repeat(2,minmax(0,1fr))}.mis2-image-grid{grid-template-columns:1fr}.mis2-image-box,.mis2-seg-grid .mis2-image-box{height:220px}.mis2-process-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.mis2-kpi-symbol{display:none}.mis2-rich-kpi .mis-kpi-label{padding-right:0}}
+
+/* Chart pairs respond to the width of the content area, not browser zoom
+   or the physical monitor. Keep the two plots equal in height. */
+.st-key-mis2_analytics_pair { container: mis2-analytics / inline-size; }
+.st-key-mis2_processing_pair { container: mis2-processing / inline-size; }
+.st-key-mis2_analytics_pair [data-testid="stHorizontalBlock"],
+.st-key-mis2_processing_pair [data-testid="stHorizontalBlock"] {
+    display:grid!important; gap:16px!important; align-items:stretch!important;
+}
+.st-key-mis2_analytics_pair [data-testid="stHorizontalBlock"] {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.st-key-mis2_processing_pair [data-testid="stHorizontalBlock"] {
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+}
+.st-key-mis2_analytics_pair [data-testid="stColumn"],
+.st-key-mis2_processing_pair [data-testid="stColumn"] {
+    width:100%!important; min-width:0!important; max-width:100%!important;
+    flex:initial!important; display:flex; flex-direction:column;
+}
+.st-key-mis2_analytics_pair [data-testid="stPlotlyChart"],
+.st-key-mis2_processing_pair [data-testid="stPlotlyChart"] {
+    width:100%!important; min-width:0!important; max-width:100%!important;
+}
+.st-key-mis2_analytics_temporal,.st-key-mis2_analytics_paired,
+.st-key-mis2_processing_trials,.st-key-mis2_processing_span { height:100%; min-width:0; }
+.st-key-mis2_analytics_metric_control [data-testid="stSelectbox"] { max-width:280px; }
+@container mis2-analytics (max-width: 930px) {
+    .st-key-mis2_analytics_pair [data-testid="stHorizontalBlock"] {grid-template-columns:minmax(0,1fr);}
+}
+@container mis2-processing (max-width: 1010px) {
+    .st-key-mis2_processing_pair [data-testid="stHorizontalBlock"] {grid-template-columns:minmax(0,1fr);}
+}
+/* Safe fallback for browsers without container queries. */
+@supports not (container-type:inline-size) {
+    @media(max-width:1250px) {
+        .st-key-mis2_analytics_pair [data-testid="stHorizontalBlock"],
+        .st-key-mis2_processing_pair [data-testid="stHorizontalBlock"] {grid-template-columns:minmax(0,1fr);}
+    }
+}

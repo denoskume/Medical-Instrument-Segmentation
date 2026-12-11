@@ -9,23 +9,29 @@ from fluoroscopy.segmentation.classical import prepare_fluoroscopy_frame, enhanc
 from fluoroscopy.config import FIXED_THRESHOLD, MINIMUM_SPAN, disk_footprint
 from fluoroscopy.backends import use_backend, backend
 from app_v2.ui import panel_title, note, frame_selector, frames_grid
+from app_v2.chart_layout import show_paired_chart
 
 
 def render(arrays, tables):
-    left, right = st.columns(2, gap="small")
     trials = tables.get("trial_metrics")
     spans = tables.get("span_analysis")
-    if trials is not None:
-        trials = trials.rename(columns={"trial": "method"})
-        with left, st.container(border=True, key="mis2_processing_trials"):
-            st.plotly_chart(readable_chart(px.bar(trials, x="method", y="Dice"),
-                                           title="Classical Processing Performance", x_title="Processing Method", y_title="Dice"), width="stretch", theme=None)
-            note(trial_observation(trials, "method"))
-    if spans is not None:
-        with right, st.container(border=True, key="mis2_processing_span"):
-            st.plotly_chart(readable_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
-                                           title="Component span selection", x_title="Minimum Span (px)", y_title="Dice"), width="stretch", theme=None)
-            note(span_observation(spans, MINIMUM_SPAN))
+    with st.container(key="mis2_processing_pair", gap="small"):
+        left, right = st.columns([1.45, 1], gap="small")
+        if trials is not None:
+            trials = trials.rename(columns={"trial": "method"})
+            with left, st.container(border=True, key="mis2_processing_trials"):
+                chart = readable_chart(px.bar(trials, x="method", y="Dice"),
+                                       title="Classical Processing Performance", x_title="Processing Method", y_title="Dice")
+                show_paired_chart(chart, label_width=10)
+                note(trial_observation(trials, "method"))
+        if spans is not None:
+            with right, st.container(border=True, key="mis2_processing_span"):
+                chart = readable_chart(px.line(spans, x="span_px", y=["mean_dice", "minimum_dice"], markers=True),
+                                       title="Component span selection", x_title="Minimum Span (px)", y_title="Dice")
+                for trace in chart.data:
+                    trace.name = {"mean_dice": "Mean Dice", "minimum_dice": "Minimum Dice"}.get(trace.name, trace.name)
+                show_paired_chart(chart)
+                note(span_observation(spans, MINIMUM_SPAN))
     with st.container(border=True, key="mis2_processing_stages"):
         panel_title("Image processing stages")
         if arrays is None:

@@ -6,6 +6,7 @@ from app.components import display_table, display_methods
 from app.table_style import table_title
 from app.observations import metric_observation, trial_observation, paired_observation
 from app_v2.ui import panel_title, note
+from app_v2.chart_layout import show_paired_chart
 
 
 def render(arrays, tables):
@@ -13,24 +14,31 @@ def render(arrays, tables):
         st.warning("No completed run available.")
         return
     metrics = tables.get("frame_metrics")
-    left, right = st.columns(2, gap="small")
     if metrics is not None:
-        with left, st.container(border=True, key="mis2_analytics_temporal"):
-            choices = [name for name in metrics.columns if name != "frame"]
+        choices = [name for name in metrics.columns if name != "frame"]
+        with st.container(key="mis2_analytics_metric_control"):
             selected_metric = st.selectbox("Metric", choices, index=choices.index("Dice") if "Dice" in choices else 0, key="mis2_analytics_metric")
-            chart_data = metrics.replace([float("inf"), -float("inf")], float("nan"))
-            if chart_data[selected_metric].notna().any():
-                st.plotly_chart(readable_chart(px.line(chart_data, x="frame", y=selected_metric, markers=True),
-                                               title=f"{selected_metric} by Frame", x_title="Frame", y_title=selected_metric), width="stretch", theme=None)
-                note(metric_observation(chart_data, selected_metric))
-            else:
-                st.info("No finite values for this metric. See the table for exact values.")
-    if "paired_method_analysis" in tables:
-        paired = display_methods(tables["paired_method_analysis"])
-        with right, st.container(border=True, key="mis2_analytics_paired"):
-            st.plotly_chart(readable_chart(px.bar(paired, x="method", y=["mean_dice", "mean_cldice"], barmode="group"),
-                                           title="Dice and clDice by Approach", x_title="Approach", y_title="Score"), width="stretch", theme=None)
-            note(paired_observation(paired))
+    with st.container(key="mis2_analytics_pair", gap="small"):
+        left, right = st.columns(2, gap="small")
+        if metrics is not None:
+            with left, st.container(border=True, key="mis2_analytics_temporal"):
+                chart_data = metrics.replace([float("inf"), -float("inf")], float("nan"))
+                if chart_data[selected_metric].notna().any():
+                    chart = readable_chart(px.line(chart_data, x="frame", y=selected_metric, markers=True),
+                                           title=f"{selected_metric} by Frame", x_title="Frame", y_title=selected_metric)
+                    show_paired_chart(chart, frame_ticks=chart_data["frame"].unique())
+                    note(metric_observation(chart_data, selected_metric))
+                else:
+                    st.info("No finite values for this metric. See the table for exact values.")
+        if "paired_method_analysis" in tables:
+            paired = display_methods(tables["paired_method_analysis"])
+            with right, st.container(border=True, key="mis2_analytics_paired"):
+                chart = readable_chart(px.bar(paired, x="method", y=["mean_dice", "mean_cldice"], barmode="group"),
+                                       title="Dice and clDice by Approach", x_title="Approach", y_title="Score")
+                for trace in chart.data:
+                    trace.name = {"mean_dice": "Dice", "mean_cldice": "clDice"}.get(trace.name, trace.name)
+                show_paired_chart(chart, label_width=12)
+                note(paired_observation(paired))
     if metrics is not None:
         with st.container(border=True, key="mis2_analytics_frames"):
             panel_title("Frame-level metrics")
