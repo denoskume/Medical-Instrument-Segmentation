@@ -2,11 +2,11 @@ name: Capture Streamlit demo
 on:
   workflow_dispatch:
   push:
-    branches: [main, refactor/mis-single-app, feature/mis-dashboard-v2]
+    branches: [main]
     paths:
       - '.github/workflows/capture-demo.yml'
       - 'app/**'
-      - 'streamlit_app_v2.py'
+      - 'streamlit_app.py'
       - 'scripts/check_dashboard.py'
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Validate and capture the official dashboard
         run: |
-          python -m streamlit run streamlit_app_v2.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
+          python -m streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
           python scripts/check_dashboard.py
       - name: Upload layout checks
         if: always()

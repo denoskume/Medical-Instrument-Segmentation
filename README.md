@@ -216,7 +216,7 @@ Medical-Instrument-Segmentation/
 ├── src/
 │   └── fluoroscopy/
 ├── tests/
-├── streamlit_app_v2.py
+├── streamlit_app.py
 ├── pyproject.toml
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -302,7 +302,7 @@ python scripts/verify_experiments.py
 To run the application on your own computer after installation:
 
 ```bash
-python -m streamlit run streamlit_app_v2.py
+python -m streamlit run streamlit_app.py
 ```
 
 ## Validation

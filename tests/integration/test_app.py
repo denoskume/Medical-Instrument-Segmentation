@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize("route", ["overview", "dataset", "processing", "segmentation", "analytics", "benchmark"])
 def test_workspace_page(route):
-    app = AppTest.from_file(str(ROOT / "streamlit_app_v2.py"), default_timeout=60)
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.query_params["view"] = route
     app.run()
     assert not app.exception
@@ -33,7 +33,7 @@ def test_workspace_page(route):
 
 @pytest.mark.parametrize("route", [None, "unknown"])
 def test_default_overview(route):
-    app = AppTest.from_file(str(ROOT / "streamlit_app_v2.py"), default_timeout=60)
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     if route is not None:
         app.query_params["view"] = route
     app.run()
@@ -44,7 +44,7 @@ def test_default_overview(route):
 
 
 def test_segmentation_exact_metrics():
-    app = AppTest.from_file(str(ROOT / "streamlit_app_v2.py"), default_timeout=60)
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.query_params["view"] = "segmentation"
     app.run()
     assert not app.exception
@@ -55,7 +55,7 @@ def test_segmentation_exact_metrics():
 
 
 def test_legacy_recorded_source_cannot_disable_images():
-    app = AppTest.from_file(str(ROOT / "streamlit_app_v2.py"), default_timeout=60)
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.session_state["mis_workstation_source_v3"] = "Recorded acquisition results"
     app.query_params["view"] = "dataset"
     app.run()
@@ -65,7 +65,7 @@ def test_legacy_recorded_source_cannot_disable_images():
     assert not app.info
 
 def make_app(view):
-    app = AppTest.from_file(str(ROOT / "streamlit_app_v2.py"), default_timeout=60)
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.query_params["view"] = view
     app.run()
     assert not app.exception
@@ -91,7 +91,7 @@ def test_compare_link():
 
 def test_single_dashboard_architecture():
     assert not (ROOT / "app_v2").exists()
-    assert not (ROOT / "streamlit_app.py").exists()
+    assert not (ROOT / "streamlit_app_v2.py").exists()
     assert not (ROOT / "app/workstation.css").exists()
     assert (ROOT / "app/dashboard.css").is_file()
     for path in (ROOT / "app").rglob("*.py"):
