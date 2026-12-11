@@ -340,8 +340,6 @@ Selected literature relevant to the problem, classification method and evaluatio
 2. Geurts, P., Ernst, D., & Wehenkel, L. (2006). [Extremely randomized trees](https://doi.org/10.1007/s10994-006-6226-1). *Machine Learning*, 63, 3–42. — The ensemble classification method used for pixel-level prediction.
 3. Shit, S., et al. (2021). [clDice – A Novel Topology-Preserving Loss Function for Tubular Structure Segmentation](https://doi.org/10.1109/CVPR46437.2021.01629). *IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR).* — Centerline-aware evaluation of thin structures; MIS uses clDice as an evaluation metric, not as a training loss.
 
-These references provide scientific context; the project does not claim to reproduce the published tracking algorithms or their experimental results.
-
 ## Project Credits
 
 **Institution:** [École Centrale de Nantes](https://www.ec-nantes.fr/english-version), France  
