@@ -5,13 +5,14 @@
 [data-testid="stSidebar"]{display:block;background:white;border-right:1px solid var(--mis2-border)}
 [data-testid="stSidebar"][aria-expanded="true"]{width:232px!important;min-width:232px!important;max-width:232px!important}
 [data-testid="stSidebarContent"]{background:#fff}
-[data-testid="stSidebarUserContent"]{padding:1.5rem .85rem}
+[data-testid="stSidebarUserContent"]{padding:.35rem .85rem 1rem!important}
+[data-testid="stSidebarHeader"]{margin-bottom:.35rem!important}
 [data-testid="stMainBlockContainer"]{max-width:none!important;width:100%;padding:3rem 1.75rem 2rem!important}
-.mis2-brand{display:flex;align-items:center;gap:12px;margin:0 2px 32px;color:var(--mis2-ink)}
+.mis2-brand{display:flex;align-items:center;gap:12px;margin:0 2px 22px;color:var(--mis2-ink)}
 .mis2-brand strong{font-size:13px;line-height:1.3;display:block}
 .mis2-brand small{display:block;font-size:10px;color:var(--mis2-muted);margin-top:5px}
 .mis2-mark{width:42px;height:42px;border-radius:10px;background:var(--mis2-ink);color:white;display:grid;place-items:center;flex-shrink:0;font-size:15px;font-weight:750}
-.mis2-nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:#8591a0;margin:0 12px 9px}
+.mis2-nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:#8591a0;margin:0 12px 2px}
 /* Native Streamlit buttons and Material Symbols; no HTML SVG or data URLs. */
 .st-key-mis2_navigation > [data-testid="stVerticalBlock"]{gap:4px!important}
 .st-key-mis2_navigation [data-testid="stButton"] button{width:100%;justify-content:flex-start;gap:11px;min-height:44px;padding:10px 12px;border:0;border-radius:6px;position:relative;background:transparent;color:#4f6275;font-size:14px;font-weight:550;box-shadow:none}
@@ -20,7 +21,15 @@
 .st-key-mis2_navigation [data-testid="stButton"] button[data-testid="stBaseButton-primary"]{background:#e8f3f3;color:#12666b;font-weight:700}
 .st-key-mis2_navigation [data-testid="stButton"] button[data-testid="stBaseButton-primary"]:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--mis2-teal);border-radius:3px}
 .st-key-mis2_navigation [data-testid="stButton"] button:focus-visible{outline:2px solid var(--mis2-teal);outline-offset:2px}
-.st-key-mis2_navigation [data-testid="stIconMaterial"]{font-size:20px!important;flex-shrink:0}
+/* Streamlit centers its nested button label independently of the button.
+   Override the wrapper AND the inner icon/text row, not just the button. */
+.st-key-mis2_navigation [data-testid="stButton"] button{display:flex!important;justify-content:flex-start!important;text-align:left!important;padding-inline:12px!important}
+.st-key-mis2_navigation [data-testid="stButton"] button > div,
+.st-key-mis2_navigation [data-testid="stButton"] button [data-has-shortcut]{display:flex!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;min-width:0!important;gap:11px!important;text-align:left!important}
+.st-key-mis2_navigation [data-testid="stButton"] button [data-testid="stMarkdownContainer"]{margin:0!important;text-align:left!important;min-width:0!important}
+.st-key-mis2_navigation [data-testid="stButton"] button p{margin:0!important;text-align:left!important}
+.st-key-mis2_navigation [data-testid="stIconMaterial"]{display:inline-flex!important;align-items:center;justify-content:center;width:20px!important;min-width:20px!important;flex:0 0 20px!important;font-size:20px!important;margin:0!important}
+
 .mis2-foot{border-top:1px solid var(--mis2-border);margin-top:22px;padding:16px 8px;color:var(--mis2-muted);font-size:12px;line-height:1.6}
 .mis2-foot a{display:block;color:#516477;margin-top:12px}
 .mis2-topbar{min-height:62px;background:white;border:1px solid var(--mis2-border);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;font-size:12px;color:var(--mis2-muted)}
