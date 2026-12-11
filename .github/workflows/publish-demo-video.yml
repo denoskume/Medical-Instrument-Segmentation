@@ -1,0 +1,21 @@
+name: Publish demo video
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'outputs/video/demo.mp4'
+      - '.github/workflows/publish-demo-video.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish downloadable video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s outputs/video/demo.mp4
+          gh release upload v1.0.0 outputs/video/demo.mp4 --repo "$GITHUB_REPOSITORY" --clobber

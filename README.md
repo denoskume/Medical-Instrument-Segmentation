@@ -35,7 +35,7 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
   </a>
 </div>
 
-**[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
+**[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)** · [![Download MP4](https://img.shields.io/badge/%E2%86%93%20Download-MP4-172B40)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/download/v1.0.0/demo.mp4)
 
 The interactive application contains all detailed figures, tables and observations, organised into six views:
 
