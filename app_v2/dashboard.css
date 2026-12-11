@@ -47,7 +47,6 @@
 @media(max-width:650px){[data-testid="stMainBlockContainer"]{padding:5.5rem .65rem 1rem!important}.mis-kpi-value{font-size:23px!important}.mis-kpi{padding:12px!important;min-height:90px!important}}
 
 /* Overview right column: reproduce the approved prototype's two compact panels. */
-.st-key-mis2_scope_panel,.st-key-mis2_methods_panel{padding:0!important}
 .mis2-overview-panel-title{font-size:15px!important;font-weight:700!important;color:var(--mis2-ink);line-height:1.35!important;margin:0 0 14px!important;padding:0!important}
 .mis2-study-summary{border-collapse:collapse;width:100%;border:0!important;font-size:12px!important;font-variant-numeric:tabular-nums}
 .mis2-study-summary tr{border-bottom:1px solid #e8edf1!important}
