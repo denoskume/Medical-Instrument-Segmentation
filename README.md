@@ -11,11 +11,16 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](#application-demo)
 
-[Application Demo](#application-demo) · [Overview](#overview) · [Objective](#objective) · [Technical Challenges](#technical-challenges) · [Methodology](#methodology) · [Results](#results) · [Installation](#installation) · [Reproducibility](#reproducibility)
-
 </div>
 
 <br>
+
+## Table of Contents
+
+- **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Overview](#overview) · [Objective](#objective)
+- **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
+- **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
+- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Conclusion](#conclusion) · [Limitations and Future Work](#limitations-and-future-work) · [Authors](#authors)
 
 ## Project Highlights
 
