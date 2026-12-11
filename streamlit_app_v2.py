@@ -40,16 +40,9 @@ pages = {
 slugs = {page.lower(): page for page in pages}
 selected_page = slugs.get(st.query_params.get("view", "overview"), "Overview")
 # The stable views still own all scientific rendering. Only the shell is new.
-icons = {
-    "Overview": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    "Dataset": '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
-    "Processing": '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/>',
-    "Segmentation": '<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><path d="M8 16l8-8"/>',
-    "Analytics": '<path d="M3 3v18h18M7 16l4-5 4 2 5-7"/>',
-    "Benchmark": '<path d="M4 19a9 9 0 1 1 16 0M12 13l4-4"/><circle cx="12" cy="13" r="1"/>',
-}
 def icon(page):
-    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icons[page] + '</svg>'
+    """Render a CSS-backed icon that does not depend on inline SVG sanitization."""
+    return f'<span class="mis2-icon mis2-icon-{page.lower()}" aria-hidden="true"></span>'
 
 links = []
 for page in pages:
