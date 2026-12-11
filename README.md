@@ -21,11 +21,11 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 
 ## Project Highlights
 
-| Mean Dice | Mean IoU | Pixel-level features | Automated tests |
+| Mean Dice (10 frames) | Mean IoU (10 frames) | Pixel-level features | Automated tests |
 |:---:|:---:|:---:|:---:|
-| **88.19%** | **79.05%** | **44** | **22/22 passed** |
+| **88.19%** | **79.05%** | **44** | [**CI status**](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) |
 
-Recorded results on ten fluoroscopic frames from one acquisition, using the dilated reference mask described in [Dataset](#dataset). The test count refers to the recorded validation; see [Validation](#validation).
+Recorded results on ten fluoroscopic frames from one acquisition, using the dilated reference mask described in [Dataset](#dataset). The automated test status is tracked by GitHub Actions; see [Validation](#validation).
 
 ## Application Demo <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/releases/download/v1.0.0/demo.mp4" title="Download MP4"><img align="right" src="docs/images/download-demo.svg" alt="Download MP4" width="16" height="16"></a>
 
@@ -125,7 +125,7 @@ The 44 pixel-level features comprise 2 normalized coordinates, 23 appearance fea
 
 ### Machine Learning
 
-Consecutive pairs of frames are held out during supervised classification, with their immediate neighbours excluded from training. The image-only temporal background uses the full acquisition retrospectively.
+The Extra Trees classifier uses 32 trees and a minimum leaf size of 3. Five consecutive two-frame test folds hold out the evaluated pair and exclude its immediate neighbours from supervised training. The image-only temporal background uses the full acquisition retrospectively.
 
 The held-out probability maps are evaluated using a fixed threshold of 0.5 and a beam search path tracing method with a lower-edge entry prior. This isolates the contribution of tracing without additional training.
 
@@ -134,6 +134,8 @@ See the [scientific methodology](docs/methodology.md) and [architecture](docs/ar
 ## Results
 
 ### Overall Segmentation Performance
+
+Results of the complete ML-based approach across all ten frames, including frame 201.
 
 | Metric | Value |
 |---|---:|
@@ -263,7 +265,6 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-
 ## Usage
 
 ### Processing Pipeline
@@ -305,9 +306,12 @@ python -m streamlit run streamlit_app.py
 
 | Validation procedure | Result |
 |---|---:|
-| Automated tests (recorded validation) | 22/22 passed |
+| Automated software regression tests | [GitHub Actions](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) |
+| Browser and responsive layout checks | [GitHub Actions](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/capture-demo.yml) |
 | Result equivalence checks | 17/17 passed |
 | Image processing operator checks | 60/60 passed |
+
+The equivalence counts refer to recorded acquisition results. The automated software regression workflow also runs benchmark and feature-ablation checks on a controlled fixture; these checks do not establish clinical performance.
 
 Run the automated tests:
 
@@ -323,6 +327,7 @@ The original acquisition, fixed study settings in [`configs/`](configs/), record
 
 - **Dataset diversity:** Evaluation is limited to one acquisition; test robustness on larger and more diverse datasets before generalising performance.
 - **Operational scope:** The retrospective background and acquisition-specific tracing assumptions require further evaluation on other instrument trajectories and real-time sequences.
+- **Clinical scope:** Research and educational use only; no independent patient-level or clinical validation has been established. The dilated reference mask is a tolerance convention, not a physical instrument diameter.
 - **Future applications:** Assess workflow integration and computational efficiency in medical imaging and industrial inspection.
 
 ## Authors
