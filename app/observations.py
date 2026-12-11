@@ -5,7 +5,7 @@ import streamlit as st
 
 def observation(text):
     """Keep interpretations visually secondary to the figure."""
-    st.markdown("**Observation:** " + text)
+    st.markdown(text)
 
 
 def approach_observation(paired):

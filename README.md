@@ -216,7 +216,7 @@ Medical-Instrument-Segmentation/
 ├── src/
 │   └── fluoroscopy/
 ├── tests/
-├── streamlit_app.py
+├── streamlit_app_v2.py
 ├── pyproject.toml
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -299,10 +299,9 @@ python scripts/verify_experiments.py
 
 [Open the live Streamlit application](https://medical-instrument-segmentation-v2.streamlit.app/)
 
-The live dashboard uses the V2 interface from the [`feature/mis-dashboard-v2`](https://github.com/denoskume/Medical-Instrument-Segmentation/tree/feature/mis-dashboard-v2) branch. To run that version locally after installation, switch to its branch:
+To run the application on your own computer after installation:
 
 ```bash
-git switch feature/mis-dashboard-v2
 python -m streamlit run streamlit_app_v2.py
 ```
 

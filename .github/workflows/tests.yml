@@ -11,7 +11,7 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m pip install ruff
-      - run: python -m ruff check src scripts experiments app tests streamlit_app.py
+      - run: python -m ruff check src scripts experiments app tests streamlit_app_v2.py
       - run: python -m pytest -q -W error::RuntimeWarning
       - run: python scripts/run_benchmark.py --full --data tests/fixtures/acquisition.zip
       - run: python -m experiments.feature_ablation --data tests/fixtures/acquisition.zip --output outputs/benchmarks/features

@@ -1,14 +1,13 @@
-"""MIS — image analysis workstation."""
+"""Medical Instrument Segmentation — official research dashboard."""
 import json
-from html import escape
 import pandas as pd
 import streamlit as st
 
 from app.components import ROOT, read_run
 from app.views import analytics, benchmark, dataset, overview, processing, segmentation
 
-st.set_page_config(page_title="Medical Instrument Segmentation (MIS)", page_icon="🔬", layout="wide")
-st.html("<style>" + (ROOT / "app" / "workstation.css").read_text(encoding="utf-8") + "</style>")
+st.set_page_config(page_title="Medical Instrument Segmentation", page_icon="🔬", layout="wide", initial_sidebar_state="expanded")
+st.html("<style>" + (ROOT / "app" / "dashboard.css").read_text(encoding="utf-8") + "</style>")
 
 reference_tables = {
     "frame_metrics": "recorded_frame_metrics.csv",
@@ -38,26 +37,40 @@ pages = {
 # URL-based navigation does not inherit obsolete widget state on deployment.
 slugs = {page.lower(): page for page in pages}
 selected_page = slugs.get(st.query_params.get("view", "overview"), "Overview")
-links = []
-for page in pages:
-    active = page == selected_page
-    state = ' class="mis-active" aria-current="page"' if active else ""
-    href = f"?view={page.lower()}"
-    if arrays is not None and "frame" in st.query_params:
-        frame = st.query_params.get("frame", "")
-        if frame.isdigit():
-            href += f"&amp;frame={frame}"
-    links.append(f'<a href="{href}" target="_self"{state}>{escape(page)}</a>')
-header = (
-    '<header class="mis-header"><div class="mis-topbar">'
-    '<strong>MIS | Medical Instrument Segmentation</strong><span>v1.0.0</span>'
-    '</div><nav class="mis-nav" aria-label="Workspace">' + "".join(links) + '</nav></header>'
-)
+# Native navigation controls.
+NAV_ICONS = {
+    "Overview": ":material/dashboard:",
+    "Dataset": ":material/database:",
+    "Processing": ":material/tune:",
+    "Segmentation": ":material/crop_free:",
+    "Analytics": ":material/monitoring:",
+    "Benchmark": ":material/speed:",
+}
+
+
+def navigate(page):
+    """Update the view without opening a new tab or losing the selected frame."""
+    params = {"view": page.lower()}
+    frame = st.query_params.get("frame", "")
+    if arrays is not None and frame.isdigit():
+        params["frame"] = frame
+    st.query_params.from_dict(params)
+
+
+with st.sidebar:
+    st.html('<div class="mis2-brand"><div class="mis2-mark">MIS</div><div><strong>Medical Instrument<br>Segmentation</strong></div></div>')
+    with st.container(key="mis2_navigation", gap=None):
+        for page in pages:
+            st.button(page, key=f"mis2_nav_{page.lower()}",
+                      icon=NAV_ICONS[page], width="stretch",
+                      type="primary" if page == selected_page else "secondary",
+                      on_click=navigate, args=(page,))
+    st.html('<div class="mis2-foot">'
+            '<a href="https://github.com/denoskume/Medical-Instrument-Segmentation" target="_blank" rel="noopener noreferrer">Project repository ↗</a></div>')
 
 details = None
-with st.container(key="mis_exact_shell", gap=None):
-    st.html(header)
-    with st.container(key="mis_exact_body", gap="small"):
+with st.container(key="mis2_shell", gap=None):
+    with st.container(key="mis_exact_body", gap="medium"):
         if selected_page == "Overview" and st.query_params.get("demo") == "1":
             st.markdown("### Application Demo")
             st.video(str(ROOT / "outputs" / "video" / "demo.mp4"),
@@ -66,5 +79,5 @@ with st.container(key="mis_exact_shell", gap=None):
 
 # Utility controls stay outside the reference workstation frame.
 if selected_page == "Segmentation" and details is not None:
-    with st.expander("Frame details & export"):
+    with st.expander("Frame details & error analysis"):
         segmentation.render_details(details, tables)

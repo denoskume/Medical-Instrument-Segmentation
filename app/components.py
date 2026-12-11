@@ -44,25 +44,11 @@ def display_table(table, name, *, show_title=True):
         st.dataframe(display_methods(table), width="stretch", hide_index=True)
         note = table_note(table, name)
         if note:
-            st.html(f'<p class="mis-table-note"><strong>Observation:</strong> {escape(note)}</p>')
+            st.html(f'<p class="mis-table-note">{escape(note)}</p>')
         st.download_button(
             "Download CSV", table.to_csv(index=False).encode(), f"{name}.csv",
             mime="text/csv", key=f"download_{name}",
         )
-
-
-def pick_frame(arrays, key, default=None, compact=False):
-    frame_numbers = arrays["numbers"].tolist()
-    if key not in st.session_state:
-        preferred = st.session_state.get("mis_frame", default)
-        st.session_state[key] = preferred if preferred in frame_numbers else frame_numbers[0]
-    if st.session_state[key] not in frame_numbers:
-        st.session_state[key] = frame_numbers[0]
-    selected_frame = st.selectbox("Frame", frame_numbers, key=key,
-                                  format_func=lambda n: f"Frame {n}" if compact else str(n),
-                                  label_visibility="collapsed" if compact else "visible")
-    st.session_state["mis_frame"] = selected_frame
-    return frame_numbers.index(selected_frame), selected_frame
 
 
 def kpi_value_class(label, value):
@@ -78,13 +64,3 @@ def kpi_value_class(label, value):
     if gain < 0:
         return " mis-gain-negative"
     return ""
-
-
-def kpi_cards(items, columns=4):
-    """Render measured values as compact, equally sized cards."""
-    cards = []
-    for label, value in items:
-        cards.append(f'<div class="mis-kpi"><div class="mis-kpi-label">{escape(str(label))}</div>'
-                     f'<div class="mis-kpi-value{kpi_value_class(label, value)}">{escape(str(value))}</div></div>')
-    st.html(f'<div class="mis-kpi-grid mis-kpi-{columns}" aria-label="Key performance indicators">'
-            + "".join(cards) + '</div>')

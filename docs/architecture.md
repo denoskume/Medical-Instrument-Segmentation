@@ -11,7 +11,7 @@ The command-line workflow is responsible for data ingestion, training, decoding 
 | Evaluation | `fluoroscopy.evaluation` | Metrics, paired studies, statistics, geometry and operator comparison |
 | Reporting | `fluoroscopy.reporting` | Pandas table access, Rich presentation, figures, exact PNG export and HTML review |
 | Orchestration | `fluoroscopy.pipeline` | Coordinate the numerical stages and artifact lifecycle |
-| Entry points | `scripts/`, `experiments/`, `streamlit_app.py` | Execute workflows without embedding their implementation |
+| Entry points | `scripts/`, `experiments/`, `streamlit_app_v2.py` | Execute workflows without embedding their implementation |
 
 ```mermaid
 flowchart LR
