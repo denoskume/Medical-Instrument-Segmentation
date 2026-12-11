@@ -1,0 +1,51 @@
+name: Create video preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'outputs/video/demo.mp4'
+      - '.github/workflows/demo-preview.yml'
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Create animated preview from the original recording
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -i outputs/video/demo.mp4 -t 25 \
+            -vf "fps=5,scale=800:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" \
+            -loop 0 outputs/video/demo.gif
+          test -s outputs/video/demo.gif
+          if [ "$(stat -c%s outputs/video/demo.gif)" -gt 10000000 ]; then
+            ffmpeg -hide_banner -loglevel error -y -i outputs/video/demo.mp4 -t 15 \
+              -vf "fps=3,scale=640:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" \
+              -loop 0 outputs/video/demo.gif
+          fi
+          test "$(stat -c%s outputs/video/demo.gif)" -le 10000000
+      - name: Publish preview in README
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          text = p.read_text(encoding="utf-8")
+          old = 'src="docs/images/streamlit-overview.png" alt="Watch the Medical Instrument Segmentation application demo"'
+          new = 'src="outputs/video/demo.gif" alt="Animated preview of the Medical Instrument Segmentation application"'
+          if old in text:
+              text = text.replace(old, new, 1)
+          elif new not in text:
+              raise RuntimeError("Demo preview link not found")
+          p.write_text(text, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/video/demo.gif README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Add animated demo preview"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

@@ -224,6 +224,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/images/streamlit-overview.png docs/images/streamlit-segmentation.png README.md
           if ! git diff --cached --quiet; then
-            git commit -m "docs: add actual Streamlit application screenshot"
+            git commit -m "Update application screenshots"
             git push origin HEAD:main
           fi

@@ -11,7 +11,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](#application-demo)
 
-[Overview](#overview) · [Objective](#objective) · [Technical Challenges](#technical-challenges) · [Methodology](#methodology) · [Results](#results) · [Application Demo](#application-demo) · [Installation](#installation) · [Reproducibility](#reproducibility)
+[Application Demo](#application-demo) · [Overview](#overview) · [Objective](#objective) · [Technical Challenges](#technical-challenges) · [Methodology](#methodology) · [Results](#results) · [Installation](#installation) · [Reproducibility](#reproducibility)
 
 </div>
 
@@ -24,6 +24,37 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 | **88.19%** | **79.05%** | **44** | **22/22 passed** |
 
 Recorded results on ten fluoroscopic frames from one acquisition. See [Results](#results) for the method comparison and [Validation](#validation) for the verification procedures.
+
+## Application Demo
+
+<div align="center">
+  <a href="outputs/video/demo.mp4">
+    <img src="docs/images/streamlit-overview.png" alt="Watch the Medical Instrument Segmentation application demo" width="900">
+  </a>
+
+  [▶ Watch the video demo](outputs/video/demo.mp4) · [Download MP4](https://raw.githubusercontent.com/denoskume/Medical-Instrument-Segmentation/main/outputs/video/demo.mp4)
+</div>
+
+Explore the Streamlit workspace: dataset, processing, segmentation, analytics and benchmarking.
+
+<details>
+<summary>Application screenshots and local launch</summary>
+
+![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)
+
+![Streamlit segmentation — actual application screenshot](docs/images/streamlit-segmentation.png)
+
+The following recorded output illustrates the segmentation review available with the completed acquisition results.
+
+![Recorded frame 221 segmentation review](outputs/review/frame_221_review.png)
+
+```bash
+python -m streamlit run streamlit_app.py
+```
+
+[Explore the recorded output figures](outputs/figures/) · [Application source](streamlit_app.py)
+
+</details>
 
 ## Overview
 
@@ -193,22 +224,6 @@ OpenCV improves the execution time of several individual image processing operat
 
 Detailed results: [operator timings](outputs/benchmarks/operator_summary.csv) · [full backend comparison](outputs/benchmarks/full_regression.json). The reported times are from the recorded Windows run, not general hardware-independent speed estimates.
 
-## Application Demo
-
-The Streamlit workspace provides six views for exploring the acquisition, image processing, segmentation, performance analytics and technical benchmarks. Start the application from the repository root:
-
-```bash
-python -m streamlit run streamlit_app.py
-```
-
-![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)
-
-The following recorded output illustrates the segmentation review available with the completed acquisition results.
-
-![Recorded frame 221 segmentation review](outputs/review/frame_221_review.png)
-
-[Explore the recorded output figures](outputs/figures/) · [Application source](streamlit_app.py)
-
 ## Project Structure
 
 ```text
@@ -233,7 +248,8 @@ Medical-Instrument-Segmentation/
 │   ├── masks/
 │   ├── reports/
 │   ├── review/
-│   └── tables/
+│   ├── tables/
+│   └── video/
 ├── reference/
 ├── scripts/
 ├── src/
