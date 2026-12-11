@@ -44,7 +44,8 @@ def display_table(table, name, *, show_title=True):
         st.dataframe(display_methods(table), width="stretch", hide_index=True)
         note = table_note(table, name)
         if note:
-            st.html(f'<p class="mis-table-note"><strong>Observation:</strong> {escape(note)}</p>')
+            prefix = "" if st.session_state.get("mis2_plain_observations", False) else "<strong>Observation:</strong> "
+            st.html(f'<p class="mis-table-note">{prefix}{escape(note)}</p>')
         st.download_button(
             "Download CSV", table.to_csv(index=False).encode(), f"{name}.csv",
             mime="text/csv", key=f"download_{name}",
