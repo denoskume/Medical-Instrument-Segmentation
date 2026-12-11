@@ -2,9 +2,6 @@
 
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Medical instrument segmentation results" width="98%">
-
-
 ### **Medical Image Processing · Computer Vision · Machine Learning**
 
 Segmentation and continuous tracing of medical instruments in fluoroscopic images.
@@ -40,22 +37,18 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
   [▶ Watch the video demo](outputs/video/demo.mp4) · [Download MP4](https://raw.githubusercontent.com/denoskume/Medical-Instrument-Segmentation/main/outputs/video/demo.mp4)
 </div>
 
-Explore the Streamlit workspace: dataset, processing, segmentation, analytics and benchmarking.
+The interactive Streamlit application contains all detailed figures, tables and observations, organised into six views:
 
-<details>
-<summary>Application screenshots</summary>
+| View | What to explore |
+|---|---|
+| Overview | Overall segmentation performance and improvement |
+| Dataset | Fluoroscopic images, reference masks and dataset quality |
+| Processing | Image preprocessing and classical segmentation experiments |
+| Segmentation | Frame-by-frame comparison of both approaches |
+| Analytics | Detailed metrics and method comparisons |
+| Benchmark | Execution times and numerical equivalence |
 
-![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)
-
-![Streamlit segmentation — actual application screenshot](docs/images/streamlit-segmentation.png)
-
-The following recorded output illustrates the segmentation review available with the completed acquisition results.
-
-![Recorded frame 221 segmentation review](outputs/review/frame_221_review.png)
-
-[Explore the recorded output figures](outputs/figures/) · [Launch instructions](#launch-the-application)
-
-</details>
+[Launch the Streamlit application locally](#launch-the-application)
 
 ## Overview
 
@@ -112,11 +105,9 @@ Both instrument annotations are combined into a single foreground class.
 
 Source: [`data/raw/catheter.zip`](data/raw/catheter.zip). See the [dataset documentation](data/README.md) for file structure and storage conventions.
 
-## Methodology
+Explore the images and reference masks in **Dataset** in the [Streamlit application](#application-demo).
 
-<div align="center">
-  <img src="docs/images/pipeline-architecture.svg" alt="Simplified medical instrument segmentation pipeline" width="720">
-</div>
+## Methodology
 
 ### Segmentation Approaches
 
@@ -138,7 +129,7 @@ Consecutive pairs of frames are held out during supervised classification, with 
 
 The held-out probability maps are evaluated using a fixed threshold of 0.5 and a beam search path tracing method with a lower-edge entry prior. This isolates the contribution of tracing without additional training.
 
-See the [scientific methodology](docs/methodology.md) and [architecture](docs/architecture.md) for implementation details.
+See the [scientific methodology](docs/methodology.md) and [architecture](docs/architecture.md) for implementation details. Explore the intermediate image stages in **Processing** in the [Streamlit application](#application-demo).
 
 ## Results
 
@@ -163,7 +154,7 @@ Frame 201 serves as the background reference, and the method comparison covers t
 
 Adding beam search to pixel classification improves mask overlap and centerline agreement. Compared with classical segmentation, the complete approach increases mean Dice by 37.57 percentage points.
 
-![Frame-level Dice comparison](docs/assets/paired_dice.png)
+Explore the performance curves and individual frames in **Overview**, **Segmentation** and **Analytics** in the [Streamlit application](#application-demo).
 
 [Detailed paired-method results](outputs/tables/paired_method_analysis.csv)
 
@@ -190,7 +181,9 @@ The complete feature configuration achieves the highest Dice score within the ev
 
 OpenCV improves the execution time of several individual image processing operations. However, the complete pipeline has comparable execution times with both backends.
 
-Detailed results: [operator timings](outputs/benchmarks/operator_summary.csv) · [full backend comparison](outputs/benchmarks/full_regression.json). The reported times are from the recorded Windows run, not general hardware-independent speed estimates.
+The reported times are from the recorded Windows run, not general hardware-independent speed estimates. Use **Benchmark** in the [Streamlit application](#application-demo) to measure operator execution times interactively.
+
+[Recorded operator timings](outputs/benchmarks/operator_summary.csv) · [Full backend comparison](outputs/benchmarks/full_regression.json).
 
 ## Project Structure
 

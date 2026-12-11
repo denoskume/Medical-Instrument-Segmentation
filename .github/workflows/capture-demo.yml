@@ -208,22 +208,13 @@ jobs:
           name: mis-layout-checks
           path: layout-checks/
           if-no-files-found: ignore
-      - name: Save verified screenshot and README link
+      - name: Save verified application screenshots
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          p = Path("README.md")
-          text = p.read_text(encoding="utf-8")
-          marker = "The following recorded output illustrates"
-          image = "![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)"
-          if image not in text:
-              assert marker in text
-              p.write_text(text.replace(marker, image + "\n\n" + marker, 1), encoding="utf-8")
-          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/images/streamlit-overview.png docs/images/streamlit-segmentation.png README.md
+          git add docs/images/streamlit-overview.png docs/images/streamlit-segmentation.png
           if ! git diff --cached --quiet; then
             git commit -m "Update application screenshots"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
