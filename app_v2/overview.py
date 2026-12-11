@@ -24,7 +24,6 @@ def render(arrays, tables):
     paired = paired.loc[paired["Classical Approach"].notna()]
     classical = paired["Classical Approach"].mean()
     learned = paired["Dice"].mean()
-    st.caption("Segmenting and continuously tracing guidewires and microcatheters in fluoroscopic images using classical image processing and machine learning.")
     cards([
         ("Classical Dice", f"{classical:.2%}", "Classical approach"),
         ("ML Dice", f"{learned:.2%}", "ML-based approach"),
