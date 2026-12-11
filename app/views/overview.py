@@ -27,7 +27,9 @@ def render(arrays, tables):
         ("ML IoU", f'{paired["IoU"].mean():.2%}'),
         ("Dice gain", f"{100 * (learned - classical):+.2f} pts"),
     ])
-    st.caption(f"Recorded results · {len(paired)} common frames · Frame {reference} excluded from KPIs (background reference).")
+    st.caption(f"Frame {reference} is used as the background reference. "
+               f"KPIs are calculated across the {len(paired)} remaining frames "
+               f"({paired['frame'].min()} to {paired['frame'].max()}).")
 
     # Plot exactly the same nine frames used by the KPIs.
     paired = paired.sort_values("frame")

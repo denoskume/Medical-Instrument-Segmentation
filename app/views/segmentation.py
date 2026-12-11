@@ -78,8 +78,13 @@ def render(arrays, tables):
                             frame_metrics(tables, number, i == 0)):
         metrics.append(f'<div class="mis-metric"><div class="mis-metric-label">{label}</div>'
                        f'<div class="mis-metric-value{kpi_value_class(label, value)}">{escape(value)}</div></div>')
-    st.html('<div class="mis-metrics" aria-label="Frame performance">' + "".join(metrics) + '</div>'
-            '<div class="mis-grid">' + "".join(figures) + '</div>')
+    st.html('<div class="mis-metrics" aria-label="Frame performance">' + "".join(metrics) + '</div>')
+    if i == 0:
+        st.caption(f"KPIs are calculated for the selected frame only (Frame {number}). "
+                   "This is the background reference; Classical Dice and Improvement are not applicable.")
+    else:
+        st.caption(f"KPIs are calculated for the selected frame only (Frame {number}).")
+    st.html('<div class="mis-grid">' + "".join(figures) + '</div>')
     observation(segmentation_observation(tables, number, i == 0))
     return image, target, prediction, number
 
