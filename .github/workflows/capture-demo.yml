@@ -2,11 +2,12 @@ name: Capture Streamlit demo
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, refactor/mis-single-app, feature/mis-dashboard-v2]
     paths:
       - '.github/workflows/capture-demo.yml'
       - 'app/**'
-      - 'streamlit_app.py'
+      - 'streamlit_app_v2.py'
+      - 'scripts/check_dashboard.py'
 permissions:
   contents: write
 jobs:
@@ -20,207 +21,24 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt playwright
       - run: python -m playwright install --with-deps chromium
-      - name: Capture actual Streamlit overview
+      - name: Validate and capture the official dashboard
         run: |
-          python -m streamlit run streamlit_app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
-          python - <<'PY'
-          import time
-          import urllib.request
-          from pathlib import Path
-          from playwright.sync_api import sync_playwright
-          for _ in range(60):
-              try:
-                  urllib.request.urlopen("http://127.0.0.1:8501/_stcore/health", timeout=2).close()
-                  break
-              except OSError:
-                  time.sleep(1)
-          else:
-              raise RuntimeError("Streamlit did not start")
-          with sync_playwright() as p:
-              browser = p.chromium.launch()
-              page = browser.new_page(viewport={"width": 1365, "height": 900}, device_scale_factor=1)
-              page.goto("http://127.0.0.1:8501", wait_until="domcontentloaded")
-              page.get_by_text("87.64%", exact=True).first.wait_for(timeout=60000)
-              nav = page.locator(".mis-nav")
-              assert nav.get_by_role("link").count() == 6
-              assert nav.get_by_role("link").first.inner_text() == "Overview"
-              assert nav.get_by_role("link", name="Overview", exact=True).get_attribute("aria-current") == "page"
-              nav.get_by_role("link", name="Segmentation", exact=True).click()
-              page.get_by_text("88.89%", exact=True).wait_for(timeout=60000)
-              assert nav.get_by_role("link", name="Segmentation", exact=True).get_attribute("aria-current") == "page"
-              assert page.get_by_role("radio").count() == 0
-              topbar = page.locator(".mis-topbar").bounding_box()
-              navbox = nav.bounding_box()
-              assert abs(navbox["y"] - (topbar["y"] + topbar["height"])) < 2, (topbar, navbox)
-              shell = page.locator(".st-key-mis_exact_shell")
-              assert shell.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px"
-              selector = page.locator(".st-key-mis_frame_header [data-testid='stSelectbox']").bounding_box()
-              assert selector["x"] > shell.bounding_box()["x"] + shell.bounding_box()["width"] / 2
-              images = page.locator(".mis-viewport img")
-              images.nth(3).wait_for(timeout=60000)
-              assert images.count() == 4
-              assert page.locator(".mis-panel figcaption").all_text_contents() == ["Original image", "Reference mask", "Classical Approach", "ML-based Approach"]
-              for img in images.all():
-                  img.evaluate("(img) => img.decode()")
-                  assert img.evaluate("(img) => img.naturalWidth") == 512
-              boxes = [img.bounding_box() for img in images.all()]
-              assert abs(boxes[0]["y"] - boxes[1]["y"]) < 2
-              assert abs(boxes[2]["y"] - boxes[3]["y"]) < 2
-              assert abs(boxes[0]["x"] - boxes[2]["x"]) < 2
-              assert abs(boxes[1]["x"] - boxes[3]["x"]) < 2
-              for box in boxes:
-                  assert abs(box["width"] / box["height"] - 4/3) < 0.03
-              metric_box = page.locator(".mis-metrics").bounding_box()
-              assert metric_box["y"] >= selector["y"] + selector["height"] - 2
-              assert metric_box["y"] + metric_box["height"] < boxes[0]["y"]
-              assert page.locator(".mis-metric-value.mis-gain-positive").all_text_contents() == ["+42.17 pts"]
-              assert page.locator(".mis-metric-value.mis-gain-positive").evaluate("(el) => getComputedStyle(el).color") == "rgb(22, 128, 60)"
-              assert page.locator(".mis-metric-value").all_text_contents() == ["46.73%", "88.89%", "+42.17 pts"]
-              assert not page.get_by_test_id("stException").count()
-              shell.screenshot(path="docs/images/streamlit-segmentation.png", animations="disabled")
-              nav.get_by_role("link", name="Overview", exact=True).click()
-              page.get_by_text("87.64%", exact=True).first.wait_for(timeout=60000)
-              page.locator(".js-plotly-plot").first.wait_for(timeout=60000)
-              traces = page.locator(".js-plotly-plot").first.evaluate(
-                  "(el) => el.data.map(t => ({name:t.name, color:t.line.color, width:t.line.width, dash:t.line.dash, symbol:t.marker.symbol}))"
-              )
-              assert [t["name"] for t in traces] == ["Classical Approach", "ML-based Approach"], traces
-              assert [t["color"] for t in traces] == ["#C2410C", "#005FCC"], traces
-              assert all(t["width"] >= 3 for t in traces), traces
-              assert traces[0]["dash"] != traces[1]["dash"], traces
-              assert traces[0]["symbol"] != traces[1]["symbol"], traces
-              plot = page.locator(".js-plotly-plot").first
-              expected_frames = list(range(211, 292, 10))
-              layout = plot.evaluate("""el => ({
-                  xs: el.data.map(t => Array.from(t.x)),
-                  ys: el.data.map(t => Array.from(t.y)),
-                  ticks: el.layout.xaxis.tickvals,
-                  yTicks: el.layout.yaxis.tickvals,
-                  xTitle: el.layout.xaxis.title.text,
-                  yTitle: el.layout.yaxis.title.text,
-                  legend: el.layout.legend.orientation
-              })""")
-              assert layout["xs"] == [expected_frames, expected_frames], layout
-              assert layout["ticks"] == expected_frames, layout
-              assert layout["yTicks"] == [0, 0.2, 0.4, 0.6, 0.8, 1], layout
-              assert layout["xTitle"] == "Frame" and layout["yTitle"] == "Dice"
-              assert layout["legend"] == "h"
-              typography = plot.evaluate("""el => ({
-                  title: el.layout.title.text,
-                  weights: [el.layout.title.font.weight, el.layout.xaxis.title.font.weight,
-                            el.layout.yaxis.title.font.weight],
-                  ticks: [el.layout.xaxis.tickfont.weight, el.layout.yaxis.tickfont.weight]
-              })""")
-              assert typography["title"] == "Segmentation Performance by Frame"
-              assert typography["weights"] == [700, 700, 700], typography
-              assert typography["ticks"] == [400, 400], typography
-              assert round(sum(layout["ys"][0]) / 9 * 100, 2) == 50.07
-              assert round(sum(layout["ys"][1]) / 9 * 100, 2) == 87.64
-              assert plot.locator(".modebar").count() == 0
-              cards = page.locator(".mis-kpi-4 .mis-kpi")
-              assert cards.count() == 4
-              assert page.locator(".mis-kpi").count() == 4
-              assert cards.locator(".mis-kpi-value").all_text_contents() == ["50.07%","87.64%","78.14%","+37.57 pts"]
-              assert cards.locator(".mis-kpi-value.mis-gain-positive").all_text_contents() == ["+37.57 pts"]
-              assert cards.locator(".mis-kpi-value.mis-gain-positive").evaluate("(el) => getComputedStyle(el).color") == "rgb(22, 128, 60)"
-              assert all(card.evaluate("(el) => getComputedStyle(el).borderTopWidth") == "1px" for card in cards.all())
-              assert not page.get_by_test_id("stException").count()
-              page.screenshot(path="docs/images/streamlit-overview.png", animations="disabled", full_page=True)
-              # Check the real MP4 player without autoplay or repeat.
-              page.goto("http://127.0.0.1:8501/?view=overview&demo=1", wait_until="domcontentloaded")
-              video = page.locator("video").first
-              video.wait_for(timeout=60000)
-              assert not video.evaluate("(el) => el.loop")
-              assert not video.evaluate("(el) => el.autoplay")
-              assert video.evaluate("(el) => el.controls")
-              # Audit visible headings, subtitles, labels and adjacent controls across all six pages.
-              from playwright.sync_api import expect
-              routes = [
-                  ("Overview", "Overview", None),
-                  ("Dataset", "Dataset Explorer", None),
-                  ("Processing", "Image Processing", None),
-                  ("Segmentation", "Segmentation", None),
-                  ("Analytics", "Performance Analytics", None),
-                  ("Benchmark", "Technical Benchmark", None),
-              ]
-              Path("layout-checks").mkdir(exist_ok=True)
-              for width, height in [(1365, 900), (768, 1024), (390, 844)]:
-                  page.set_viewport_size({"width": width, "height": height})
-                  for tab, title, subtitle in routes:
-                      page.goto("http://127.0.0.1:8501/?view=" + tab.lower(), wait_until="domcontentloaded")
-                      body = page.locator(".st-key-mis_exact_body")
-                      expected = {
-                          "Overview": "87.64%",
-                          "Dataset": "Annotation (white foreground)",
-                          "Processing": "Component span selection",
-                          "Segmentation": "88.89%",
-                          "Analytics": "Metric",
-                          "Benchmark": "Measure selected frame",
-                      }[tab]
-                      body.get_by_text(expected, exact=True).first.wait_for(timeout=60000)
-                      assert not page.get_by_test_id("stException").count(), (tab, width)
-                      if tab == "Processing" and width == 1365:
-                          chart = body.locator(".js-plotly-plot").first
-                          chart.wait_for(timeout=60000)
-                          sizing = chart.evaluate("""el => ({
-                              height: el.layout.height,
-                              width: el._fullLayout._size.w,
-                              plotHeight: el._fullLayout._size.h,
-                              available: el.getBoundingClientRect().width,
-                              angle: el.layout.xaxis.tickangle,
-                              labels: el.layout.xaxis.ticktext,
-                              weight: el.layout.xaxis.tickfont.weight,
-                              titles: [el.layout.title.font.weight, el.layout.xaxis.title.font.weight,
-                                       el.layout.yaxis.title.font.weight]
-                          })""")
-                          assert sizing["height"] >= 530 and sizing["plotHeight"] >= 300, sizing
-                          assert sizing["width"] >= 0.8 * sizing["available"], sizing
-                          assert sizing["angle"] == 0 and sizing["weight"] == 400, sizing
-                          assert sizing["titles"] == [700, 700, 700], sizing
-                          assert len(sizing["labels"]) == 8 and "<br>" in sizing["labels"][-1], sizing
-                      assert body.get_by_role("heading", name=title, exact=True).count() == 0, (tab, width)
-                      if tab in ("Dataset", "Segmentation"):
-                          key = "mis_dataset_header" if tab == "Dataset" else "mis_frame_header"
-                          control = body.locator(f".st-key-{key} [data-testid='stSelectbox']")
-                          box = control.bounding_box()
-                          bounds = body.bounding_box()
-                          assert box["x"] >= bounds["x"] + bounds["width"] / 2 - 5, (tab, width, box, bounds)
-                      # Check actual text rectangles and widget boxes on adjacent items in vertical stacks.
-                      # Ignore hidden labels, horizontally arranged siblings and nested chart internals.
-                      overlaps = body.evaluate("""root => {
-                          const failures = [];
-                          const blocks = [root, ...root.querySelectorAll('[data-testid="stVerticalBlock"]')];
-                          for (const block of blocks) {
-                              const style = getComputedStyle(block);
-                              if (style.display !== 'flex' || style.flexDirection !== 'column') continue;
-                              const children = [...block.children].filter(el => {
-                                  const r = el.getBoundingClientRect();
-                                  return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
-                              });
-                              for (let i = 1; i < children.length; i++) {
-                                  const a = children[i-1].getBoundingClientRect(), b = children[i].getBoundingClientRect();
-                                  if (a.bottom > b.top + 2 && Math.min(a.right,b.right) > Math.max(a.left,b.left) + 2)
-                                      failures.push({previous:children[i-1].innerText?.slice(0,55),
-                                          next:children[i].innerText?.slice(0,55), overlap:a.bottom-b.top});
-                              }
-                          }
-                          return failures;
-                      }""")
-                      assert not overlaps, (tab, width, overlaps)
-                      print(f"PASS layout {tab}: {width}x{height}")
-                      page.locator(".st-key-mis_exact_shell").screenshot(
-                          path=f"layout-checks/{tab.lower()}-{width}.png", animations="disabled")
-              browser.close()
-          PY
+          python -m streamlit run streamlit_app_v2.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
+          python scripts/check_dashboard.py
       - name: Upload layout checks
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mis-layout-checks
-          path: layout-checks/
+          path: |
+            layout-checks/
+            /tmp/streamlit.log
           if-no-files-found: ignore
       - name: Save verified application screenshots
+        if: github.ref == 'refs/heads/main'
         run: |
+          cp layout-checks/overview-1365.png docs/images/streamlit-overview.png
+          cp layout-checks/segmentation-1365.png docs/images/streamlit-segmentation.png
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/images/streamlit-overview.png docs/images/streamlit-segmentation.png
