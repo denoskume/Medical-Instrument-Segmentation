@@ -29,8 +29,22 @@ def test_workspace_page(route):
         assert not app.exception
         assert app.query_params["frame"] == ["201"] or app.query_params["frame"] == "201"
 
-def test_default_workstation_and_exact_metrics():
-    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+@pytest.mark.parametrize("route", [None, "unknown"])
+def test_default_overview(route):
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
+    if route is not None:
+        app.query_params["view"] = route
+    app.run()
+    assert not app.exception
+    assert len(app.selectbox) == 0
+    assert len(app.get("plotly_chart")) == 1
+    assert any("KPIs are calculated across" in caption.value for caption in app.caption)
+
+
+def test_segmentation_exact_metrics():
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
+    app.query_params["view"] = "segmentation"
+    app.run()
     assert not app.exception
     assert app.selectbox(key="mis_exact_frame").value == 231
     tables = {"frame_comparison": pd.read_csv(ROOT / "outputs/tables/frame_comparison.csv")}

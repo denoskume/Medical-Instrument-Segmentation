@@ -37,7 +37,7 @@ pages = {
 }
 # URL-based navigation does not inherit obsolete widget state on deployment.
 slugs = {page.lower(): page for page in pages}
-selected_page = slugs.get(st.query_params.get("view", "segmentation"), "Segmentation")
+selected_page = slugs.get(st.query_params.get("view", "overview"), "Overview")
 links = []
 for page in pages:
     active = page == selected_page
