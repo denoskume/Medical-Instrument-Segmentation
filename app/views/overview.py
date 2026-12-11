@@ -27,7 +27,7 @@ def render(arrays, tables):
         ("ML IoU", f'{paired["IoU"].mean():.2%}'),
         ("Dice gain", f"{100 * (learned - classical):+.2f} pts"),
     ])
-    st.caption(f"Frame {reference} is used as the background reference. "
+    st.caption(f"Frame {reference} is used as the background reference, and "
                f"KPIs are calculated across the {len(paired)} remaining frames "
                f"({paired['frame'].min()} to {paired['frame'].max()}).")
 
