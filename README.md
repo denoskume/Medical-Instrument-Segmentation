@@ -27,13 +27,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 
 Recorded results on ten fluoroscopic frames from one acquisition, using the dilated reference mask described in [Dataset](#dataset). The test count refers to the recorded validation; see [Validation](#validation).
 
-## Application Demo
-
-<div align="center">
-  <a href="https://raw.githubusercontent.com/denoskume/Medical-Instrument-Segmentation/main/outputs/video/demo.mp4">
-    <img src="docs/images/download-demo.svg" alt="Download MP4 video" height="32">
-  </a>
-</div>
+## Application Demo<a href="https://raw.githubusercontent.com/denoskume/Medical-Instrument-Segmentation/main/outputs/video/demo.mp4" title="Download MP4"><img align="right" src="docs/images/download-demo.svg" alt="Download MP4" width="24" height="24"></a>
 
 <div align="center">
   <a href="outputs/video/demo.mp4">
