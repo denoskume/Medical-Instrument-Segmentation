@@ -23,11 +23,11 @@ def render(arrays, tables):
            ("OpenCV", fmt(elapsed.get("opencv")), "Complete pipeline", "◷"),
            ("Operator checks", f"{exact}/{checks}" if checks else "N/A", "Exact recorded matches", "✓"),
            ("Operators", str(len(recorded)) if recorded is not None else "N/A", f"Compared across {count} frames", "▦")])
-    left, right = st.columns([2.1, 1], gap="medium")
+    left, right = st.columns([2.1, 1], gap="small")
     with left, st.container(border=True, key="mis2_benchmark_recorded"):
         if recorded is not None:
             st.plotly_chart(benchmark_chart(recorded), width="stretch", theme=None, config={"displayModeBar": False, "responsive": True})
-            note(benchmark_observation(recorded) + " These are recorded median timings across the acquisition.")
+            note(benchmark_observation(recorded).replace("on the selected frame", "across the recorded acquisition") + " These are recorded median timings across the acquisition.")
         else:
             st.info("Recorded operator timings unavailable.")
     with right:

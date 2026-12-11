@@ -13,7 +13,7 @@ def render(arrays, tables):
         st.warning("No completed run available.")
         return
     metrics = tables.get("frame_metrics")
-    left, right = st.columns(2, gap="medium")
+    left, right = st.columns(2, gap="small")
     if metrics is not None:
         with left, st.container(border=True, key="mis2_analytics_temporal"):
             choices = [name for name in metrics.columns if name != "frame"]

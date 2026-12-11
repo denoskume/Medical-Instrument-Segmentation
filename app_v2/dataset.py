@@ -21,7 +21,7 @@ def render(arrays, tables):
            ("Resolution", f"{width} × {height}", "Pixels per frame", "▧"),
            ("Annotations", str(len(arrays["manual"])), "Paired masks", "▱"),
            ("Reference frame", str(numbers[0]), "Background reference", "◎")])
-    left, right = st.columns([2.1, 1], gap="medium")
+    left, right = st.columns([2.1, 1], gap="small")
     with left, st.container(border=True, key="mis2_dataset_images"):
         panel_title("Acquisition and annotation", f"Frame {number}")
         frames_grid([("Original image", image), ("Reference mask", 1 - target)], number)

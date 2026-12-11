@@ -12,7 +12,7 @@ from app_v2.ui import panel_title, note, frame_selector, frames_grid
 
 
 def render(arrays, tables):
-    left, right = st.columns(2, gap="medium")
+    left, right = st.columns(2, gap="small")
     trials = tables.get("trial_metrics")
     spans = tables.get("span_analysis")
     if trials is not None:

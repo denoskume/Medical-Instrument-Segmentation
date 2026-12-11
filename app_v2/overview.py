@@ -70,7 +70,7 @@ def render(arrays, tables):
     )
     readable_chart(chart, [ORANGE, BLUE], title="Segmentation Performance by Frame",
                    x_title="Frame", y_title="Dice")
-    left, right = st.columns([2.1, 1], gap="medium")
+    left, right = st.columns([2.1, 1], gap="small")
     with left:
         with st.container(border=True, key="mis2_chart_panel"):
             st.plotly_chart(chart, width="stretch", theme=None,

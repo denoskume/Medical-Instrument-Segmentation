@@ -28,7 +28,7 @@ def render(arrays, tables):
     classical, learned, gain = frame_metrics(tables, number, i == 0)
     cards([("Classical Dice", classical, "Selected frame", "◎"), ("ML Dice", learned, "Selected frame", "◎"),
            ("Improvement", gain, "ML vs classical", "↗")])
-    left, right = st.columns([2.1, 1], gap="medium")
+    left, right = st.columns([2.1, 1], gap="small")
     with left, st.container(border=True, key="mis2_seg_comparison"):
         panel_title("Frame comparison", f"Frame {number}")
         frames_grid([("Original image", image), ("Reference mask", 1-target),
