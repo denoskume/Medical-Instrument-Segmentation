@@ -45,3 +45,24 @@
 .st-key-mis2_chart_panel [data-testid="stPlotlyChart"]{min-width:0}
 @media(max-width:1020px){[data-testid="stMainBlockContainer"]{padding:5.5rem 1rem 1.5rem!important}.mis-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:650px){[data-testid="stMainBlockContainer"]{padding:5.5rem .65rem 1rem!important}.mis-kpi-value{font-size:23px!important}.mis-kpi{padding:12px!important;min-height:90px!important}}
+
+/* Overview right column: reproduce the approved prototype's two compact panels. */
+.st-key-mis2_scope_panel,.st-key-mis2_methods_panel{padding:0!important}
+.mis2-overview-panel-title{font-size:15px!important;font-weight:700!important;color:var(--mis2-ink);line-height:1.35!important;margin:0 0 14px!important;padding:0!important}
+.mis2-study-summary{border-collapse:collapse;width:100%;border:0!important;font-size:12px!important;font-variant-numeric:tabular-nums}
+.mis2-study-summary tr{border-bottom:1px solid #e8edf1!important}
+.mis2-study-summary tr:last-child{border-bottom:0!important}
+.mis2-study-summary th,.mis2-study-summary td{border:0!important;background:transparent!important;padding:12px 0!important;line-height:1.35!important}
+.mis2-study-summary th{font-weight:400!important;color:var(--mis2-muted);text-align:left!important;padding-right:10px!important}
+.mis2-study-summary td{font-weight:650!important;color:var(--mis2-ink);text-align:right!important}
+.mis2-method-list{display:flex;flex-direction:column;gap:10px}
+.mis2-method{display:flex;align-items:center;gap:10px;border:1px solid var(--mis2-border);border-radius:5px;padding:10px 9px;min-width:0}
+.mis2-method-number{width:24px;height:24px;border-radius:4px;display:grid;place-items:center;flex:0 0 24px;background:#edf4f7;color:#486577;font-size:12px;font-weight:700}
+.mis2-method strong,.mis2-method small{display:block;line-height:1.4}
+.mis2-method strong{font-size:13px;font-weight:650;color:var(--mis2-ink)}
+.mis2-method small{font-size:11px;color:var(--mis2-muted)}
+.st-key-mis2_compare_frames button{color:var(--mis2-teal)!important;padding:0!important;border:0!important;background:transparent!important;font-weight:650!important;min-height:30px!important;justify-content:flex-start!important;text-align:left!important}
+.st-key-mis2_compare_frames button p{font-size:12px!important;font-weight:650!important}
+.st-key-mis2_compare_frames button:hover{text-decoration:underline}
+.st-key-mis2_chart_note{border-top:1px solid #e8edf1;padding-top:10px}
+.st-key-mis2_chart_note p{font-size:12px!important;line-height:1.55!important}
