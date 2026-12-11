@@ -6,6 +6,8 @@
 
 Segmentation and continuous tracing of medical instruments in fluoroscopic images.
 
+**Keywords:** Medical image segmentation · Fluoroscopy · Guidewire and catheter tracing · Computer vision · Machine learning · Extra Trees · Beam search · OpenCV
+
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](https://medical-instrument-segmentation.streamlit.app/)
 
 </div>
@@ -17,7 +19,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 - **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Streamlit Application](#streamlit-application) · [Overview](#overview) · [Objective](#objective)
 - **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
 - **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
-- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Academic Project](#academic-project)
+- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [References](#references) · [Project Credits](#project-credits)
 
 ## Project Highlights
 
@@ -330,16 +332,19 @@ The original acquisition, fixed study settings in [`configs/`](configs/), record
 - **Clinical scope:** Research and educational use only; no independent patient-level or clinical validation has been established. The dilated reference mask is a tolerance convention, not a physical instrument diameter.
 - **Future applications:** Assess workflow integration and computational efficiency in medical imaging and industrial inspection.
 
-## Academic Project
+## References
 
-| Academic context | Details |
-|---|---|
-| Institution | [École Centrale de Nantes](https://www.ec-nantes.fr/english-version), Nantes, France |
-| Programme | [MSc Control and Robotics (CORO)](https://www.ec-nantes.fr/study/masters/control-and-robotics-master-of-science-msc) |
-| Specialisation | [Data Science, Signal and Image Processing (CORO DASSIP)](https://www.ec-nantes.fr/study/masters/data-science-signal-and-image-processing) |
-| Project | Medical Instrument Segmentation (MIS) — Master 1 (M1) academic project |
-| Format | Two-student team · Three months |
+Selected literature relevant to the problem, classification method and evaluation metric:
 
-**Project contributors:** Denos Kume and [Oluwole Shokunbi](https://ng.linkedin.com/in/oluwole-shokunbi-mieee-reng-mnse-pmi-nifengm-7419aa71).
+1. Heibel, H., Glocker, B., Groher, M., Pfister, M., & Navab, N. (2013). [Interventional tool tracking using discrete optimization](https://doi.org/10.1109/TMI.2012.2228879). *IEEE Transactions on Medical Imaging*, 32(3). — Fluoroscopic guidewire tracking and curve-based optimization.
+2. Geurts, P., Ernst, D., & Wehenkel, L. (2006). [Extremely randomized trees](https://doi.org/10.1007/s10994-006-6226-1). *Machine Learning*, 63, 3–42. — The ensemble classification method used for pixel-level prediction.
+3. Shit, S., et al. (2021). [clDice – A Novel Topology-Preserving Loss Function for Tubular Structure Segmentation](https://doi.org/10.1109/CVPR46437.2021.01629). *IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR).* — Centerline-aware evaluation of thin structures; MIS uses clDice as an evaluation metric, not as a training loss.
 
-**Academic supervisor:** [Prof. Diana Mateus](https://research.ec-nantes.fr/fr/annuaire/diana-mateus-lamus) — Professor at Centrale Nantes, member of the Signal, Image and Sound (SIMS) research team at the Laboratory of Digital Sciences of Nantes (LS2N).
+These references provide scientific context; the project does not claim to reproduce the published tracking algorithms or their experimental results.
+
+## Project Credits
+
+**Institution:** [École Centrale de Nantes](https://www.ec-nantes.fr/english-version), France  
+**Programme:** [MSc Control and Robotics — Data Science, Signal and Image Processing (CORO DASSIP)](https://www.ec-nantes.fr/study/masters/data-science-signal-and-image-processing)  
+**Project team:** Denos Kume · [Oluwole Shokunbi](https://ng.linkedin.com/in/oluwole-shokunbi-mieee-reng-mnse-pmi-nifengm-7419aa71) (project collaborator)  
+**Supervisor:** [Prof. Diana Mateus](https://research.ec-nantes.fr/fr/annuaire/diana-mateus-lamus), Centrale Nantes — LS2N, Signal, Image and Sound (SIMS) research team.
