@@ -79,7 +79,7 @@ def verify_segmentation(page, width):
         expect(page.get_by_role("button", name="Download mask (PNG)")).to_have_count(1)
 
 
-def verify_pair(page, route):
+def verify_pair(page, route, width):
     key = "mis2_analytics_pair" if route == "analytics" else "mis2_processing_pair"
     plots = page.locator(f".st-key-{key} .js-plotly-plot")
     expect(plots).to_have_count(2)
@@ -87,6 +87,20 @@ def verify_pair(page, route):
     assert heights == [460, 460], heights
     for plot in plots.all():
         assert plot.evaluate("(el) => el.layout.xaxis.tickangle") == 0
+    pair = page.locator(f".st-key-{key}")
+    columns = pair.locator('[data-testid="stColumn"]')
+    expect(columns).to_have_count(2)
+    # Assert the real card rectangles, not just Plotly's configured height.
+    if width in (1280, 1365):
+        boxes = [column.bounding_box() for column in columns.all()]
+        assert abs(boxes[0]["y"] - boxes[1]["y"]) <= 2, (route, width, boxes)
+        assert abs(boxes[0]["height"] - boxes[1]["height"]) <= 2, (route, width, boxes)
+        assert boxes[1]["x"] >= boxes[0]["x"] + boxes[0]["width"], (route, width, boxes)
+        plot_boxes = [plot.bounding_box() for plot in plots.all()]
+        assert abs(plot_boxes[0]["height"] - plot_boxes[1]["height"]) <= 2, (route, width, plot_boxes)
+    if width == 390:
+        boxes = [column.bounding_box() for column in columns.all()]
+        assert boxes[1]["y"] >= boxes[0]["y"] + boxes[0]["height"] - 2, (route, boxes)
 
 
 def main():
@@ -94,7 +108,7 @@ def main():
     OUTPUT.mkdir(exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width, height in [(1365, 900), (768, 1024), (390, 844)]:
+        for width, height in [(1365, 900), (1280, 900), (768, 1024), (390, 844)]:
             # Fresh context ensures the default selected frame is reproducible.
             for route, expected in ROUTES.items():
                 page = browser.new_page(viewport={"width": width, "height": height},
@@ -107,7 +121,7 @@ def main():
                 if route == "segmentation":
                     verify_segmentation(page, width)
                 if route in ("analytics", "processing"):
-                    verify_pair(page, route)
+                    verify_pair(page, route, width)
                 page.screenshot(path=str(OUTPUT / f"{route}-{width}.png"),
                                 full_page=True, animations="disabled")
                 print(f"PASS {route}: {width}x{height}")

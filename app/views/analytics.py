@@ -34,7 +34,7 @@ def render(arrays, tables):
     with st.container(key="mis2_analytics_pair", gap="small"):
         left, right = st.columns(2, gap="small")
         if data is not None:
-            with left, st.container(border=True, key="mis2_analytics_temporal"):
+            with left, st.container(border=False, key="mis2_analytics_temporal"):
                 chart_data = data.replace([float("inf"), -float("inf")], float("nan"))
                 if chart_data[selected_metric].notna().any():
                     chart = readable_chart(px.line(chart_data, x="frame", y=selected_metric, markers=True),
@@ -45,7 +45,7 @@ def render(arrays, tables):
                     st.info("No finite values for this metric. See the table for exact values.")
         if "paired_method_analysis" in tables:
             paired = display_methods(tables["paired_method_analysis"])
-            with right, st.container(border=True, key="mis2_analytics_paired"):
+            with right, st.container(border=False, key="mis2_analytics_paired"):
                 chart = readable_chart(px.bar(paired, x="method", y=["mean_dice", "mean_cldice"], barmode="group"),
                                        title="Dice and clDice by Approach", x_title="Approach", y_title="Score")
                 for trace in chart.data:
