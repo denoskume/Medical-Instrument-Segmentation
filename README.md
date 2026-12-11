@@ -17,7 +17,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 - **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Streamlit Application](#streamlit-application) · [Overview](#overview) · [Objective](#objective)
 - **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
 - **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
-- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Authors](#authors)
+- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Project Team](#project-team)
 
 ## Project Highlights
 
@@ -330,9 +330,9 @@ The original acquisition, fixed study settings in [`configs/`](configs/), record
 - **Clinical scope:** Research and educational use only; no independent patient-level or clinical validation has been established. The dilated reference mask is a tolerance convention, not a physical instrument diameter.
 - **Future applications:** Assess workflow integration and computational efficiency in medical imaging and industrial inspection.
 
-## Authors
+## Project Team
 
-**Denos Kume · Oluwole Shokunbi**  
-Computer Vision and Image Processing — Centrale Nantes, France
+**Master 1 (M1) academic project — École Centrale de Nantes, France**  
+Computer Vision and Image Processing · Two-person team · Three months
 
-[GitHub](https://github.com/denoskume)
+**Denos Kume** · [**Oluwole Shokunbi**](https://ng.linkedin.com/in/oluwole-shokunbi-mieee-reng-mnse-pmi-nifengm-7419aa71)
