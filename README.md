@@ -85,7 +85,7 @@ Design and validate a segmentation pipeline by comparing motion-based segmentati
   <img src="docs/images/stack/streamlit.svg" alt="Streamlit">
 </p>
 
-Additional dependencies (SciPy, Scikit-image, Pillow, Matplotlib, Plotly, Rich, Pytest and PyYAML) are documented in [requirements.txt](requirements.txt) and [requirements-lock.txt](requirements-lock.txt).
+Additional dependencies (SciPy, Scikit-image, Pillow, Matplotlib, Plotly, Rich, Pytest and PyYAML) are documented in [requirements.txt](requirements.txt).
 
 ## Dataset
 
@@ -219,10 +219,7 @@ Medical-Instrument-Segmentation/
 ├── streamlit_app.py
 ├── pyproject.toml
 ├── requirements.txt
-├── requirements-dev.txt
-├── requirements-lock.txt
 ├── .gitignore
-├── CHANGELOG.md
 └── README.md
 ```
 
@@ -266,7 +263,6 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The exact dependency versions used in the Windows validation environment are recorded in `requirements-lock.txt`. To reproduce that environment, install the locked dependencies with `python -m pip install -r requirements-lock.txt`, then install the local package with `python -m pip install -e . --no-deps`. Compatibility of the complete lock with other operating systems has not been established.
 
 ## Usage
 
