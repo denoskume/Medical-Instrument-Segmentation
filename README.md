@@ -17,7 +17,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 - **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Streamlit Application](#streamlit-application) · [Overview](#overview) · [Objective](#objective)
 - **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
 - **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
-- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Project Team](#project-team)
+- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Academic Project](#academic-project)
 
 ## Project Highlights
 
@@ -330,9 +330,16 @@ The original acquisition, fixed study settings in [`configs/`](configs/), record
 - **Clinical scope:** Research and educational use only; no independent patient-level or clinical validation has been established. The dilated reference mask is a tolerance convention, not a physical instrument diameter.
 - **Future applications:** Assess workflow integration and computational efficiency in medical imaging and industrial inspection.
 
-## Project Team
+## Academic Project
 
-**Master 1 (M1) academic project — École Centrale de Nantes, France**  
-Computer Vision and Image Processing · Two-person team · Three months
+| Academic context | Details |
+|---|---|
+| Institution | [École Centrale de Nantes](https://www.ec-nantes.fr/english-version), Nantes, France |
+| Programme | [MSc Control and Robotics (CORO)](https://www.ec-nantes.fr/study/masters/control-and-robotics-master-of-science-msc) |
+| Specialisation | [Data Science, Signal and Image Processing (CORO DASSIP)](https://www.ec-nantes.fr/study/masters/data-science-signal-and-image-processing) |
+| Project | Medical Instrument Segmentation (MIS) — Master 1 (M1) academic project |
+| Format | Two-student team · Three months |
 
-**Denos Kume** · [**Oluwole Shokunbi**](https://ng.linkedin.com/in/oluwole-shokunbi-mieee-reng-mnse-pmi-nifengm-7419aa71)
+**Project contributors:** Denos Kume and [Oluwole Shokunbi](https://ng.linkedin.com/in/oluwole-shokunbi-mieee-reng-mnse-pmi-nifengm-7419aa71).
+
+**Academic supervisor:** [Prof. Diana Mateus](https://research.ec-nantes.fr/fr/annuaire/diana-mateus-lamus) — Professor at Centrale Nantes, member of the Signal, Image and Sound (SIMS) research team at the Laboratory of Digital Sciences of Nantes (LS2N).
