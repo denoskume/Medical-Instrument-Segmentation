@@ -29,7 +29,7 @@ Recorded results on ten fluoroscopic frames from one acquisition. See [Results](
 
 <div align="center">
   <a href="outputs/video/demo.mp4">
-    <img src="docs/images/streamlit-overview.png" alt="Watch the Medical Instrument Segmentation application demo" width="900">
+    <img src="outputs/video/demo.gif" alt="Animated preview of the Medical Instrument Segmentation application" width="900">
   </a>
 
   [▶ Watch the video demo](outputs/video/demo.mp4) · [Download MP4](https://raw.githubusercontent.com/denoskume/Medical-Instrument-Segmentation/main/outputs/video/demo.mp4)
