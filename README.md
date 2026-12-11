@@ -6,7 +6,7 @@
 
 Segmentation and continuous tracing of medical instruments in fluoroscopic images.
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](#application-demo)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](https://medical-instrument-segmentation.streamlit.app/)
 
 </div>
 
@@ -37,16 +37,18 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
   [▶ Watch the video demo](outputs/video/demo.mp4) · [Download MP4](https://raw.githubusercontent.com/denoskume/Medical-Instrument-Segmentation/main/outputs/video/demo.mp4)
 </div>
 
-The interactive Streamlit application contains all detailed figures, tables and observations, organised into six views:
+**[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
+
+The interactive application contains all detailed figures, tables and observations, organised into six views:
 
 | View | What to explore |
 |---|---|
-| Overview | Overall segmentation performance and improvement |
-| Dataset | Fluoroscopic images, reference masks and dataset quality |
-| Processing | Image preprocessing and classical segmentation experiments |
-| Segmentation | Frame-by-frame comparison of both approaches |
-| Analytics | Detailed metrics and method comparisons |
-| Benchmark | Execution times and numerical equivalence |
+| [Overview](https://medical-instrument-segmentation.streamlit.app/?view=overview) | Overall segmentation performance and improvement |
+| [Dataset](https://medical-instrument-segmentation.streamlit.app/?view=dataset) | Fluoroscopic images, reference masks and dataset quality |
+| [Processing](https://medical-instrument-segmentation.streamlit.app/?view=processing) | Image preprocessing and classical segmentation experiments |
+| [Segmentation](https://medical-instrument-segmentation.streamlit.app/?view=segmentation) | Frame-by-frame comparison of both approaches |
+| [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics) | Detailed metrics and method comparisons |
+| [Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) | Execution times and numerical equivalence |
 
 [Launch the Streamlit application locally](#launch-the-application)
 
@@ -105,7 +107,7 @@ Both instrument annotations are combined into a single foreground class.
 
 Source: [`data/raw/catheter.zip`](data/raw/catheter.zip). See the [dataset documentation](data/README.md) for file structure and storage conventions.
 
-Explore the images and reference masks in **Dataset** in the [Streamlit application](#application-demo).
+Explore the images and reference masks in [Streamlit — Dataset](https://medical-instrument-segmentation.streamlit.app/?view=dataset).
 
 ## Methodology
 
@@ -129,7 +131,7 @@ Consecutive pairs of frames are held out during supervised classification, with 
 
 The held-out probability maps are evaluated using a fixed threshold of 0.5 and a beam search path tracing method with a lower-edge entry prior. This isolates the contribution of tracing without additional training.
 
-See the [scientific methodology](docs/methodology.md) and [architecture](docs/architecture.md) for implementation details. Explore the intermediate image stages in **Processing** in the [Streamlit application](#application-demo).
+See the [scientific methodology](docs/methodology.md) and [architecture](docs/architecture.md) for implementation details. Explore the intermediate image stages in [Streamlit — Processing](https://medical-instrument-segmentation.streamlit.app/?view=processing).
 
 ## Results
 
@@ -154,7 +156,7 @@ Frame 201 serves as the background reference, and the method comparison covers t
 
 Adding beam search to pixel classification improves mask overlap and centerline agreement. Compared with classical segmentation, the complete approach increases mean Dice by 37.57 percentage points.
 
-Explore the performance curves and individual frames in **Overview**, **Segmentation** and **Analytics** in the [Streamlit application](#application-demo).
+Explore the performance curves and individual frames in Streamlit: [Overview](https://medical-instrument-segmentation.streamlit.app/?view=overview), [Segmentation](https://medical-instrument-segmentation.streamlit.app/?view=segmentation) and [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics).
 
 [Detailed paired-method results](outputs/tables/paired_method_analysis.csv)
 
@@ -181,7 +183,7 @@ The complete feature configuration achieves the highest Dice score within the ev
 
 OpenCV improves the execution time of several individual image processing operations. However, the complete pipeline has comparable execution times with both backends.
 
-The reported times are from the recorded Windows run, not general hardware-independent speed estimates. Use **Benchmark** in the [Streamlit application](#application-demo) to measure operator execution times interactively.
+The reported times are from the recorded Windows run, not general hardware-independent speed estimates. Use [Streamlit — Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) to measure operator execution times interactively.
 
 [Recorded operator timings](outputs/benchmarks/operator_summary.csv) · [Full backend comparison](outputs/benchmarks/full_regression.json).
 
