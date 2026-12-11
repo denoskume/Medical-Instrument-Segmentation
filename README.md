@@ -20,7 +20,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 - **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Overview](#overview) · [Objective](#objective)
 - **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
 - **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
-- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Conclusion](#conclusion) · [Limitations and Future Work](#limitations-and-future-work) · [Authors](#authors)
+- **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Authors](#authors)
 
 ## Project Highlights
 
@@ -28,7 +28,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 |:---:|:---:|:---:|:---:|
 | **88.19%** | **79.05%** | **44** | **22/22 passed** |
 
-Recorded results on ten fluoroscopic frames from one acquisition. See [Results](#results) for the method comparison and [Validation](#validation) for the verification procedures.
+Recorded results on ten fluoroscopic frames from one acquisition, using the dilated reference mask described in [Dataset](#dataset). The test count refers to the recorded validation; see [Validation](#validation).
 
 ## Application Demo
 
@@ -43,7 +43,7 @@ Recorded results on ten fluoroscopic frames from one acquisition. See [Results](
 Explore the Streamlit workspace: dataset, processing, segmentation, analytics and benchmarking.
 
 <details>
-<summary>Application screenshots and local launch</summary>
+<summary>Application screenshots</summary>
 
 ![Streamlit overview — actual application screenshot](docs/images/streamlit-overview.png)
 
@@ -53,31 +53,19 @@ The following recorded output illustrates the segmentation review available with
 
 ![Recorded frame 221 segmentation review](outputs/review/frame_221_review.png)
 
-```bash
-python -m streamlit run streamlit_app.py
-```
-
-[Explore the recorded output figures](outputs/figures/) · [Application source](streamlit_app.py)
+[Explore the recorded output figures](outputs/figures/) · [Launch instructions](#launch-the-application)
 
 </details>
 
 ## Overview
 
-Guidewires and microcatheters appear as thin, low-contrast structures against anatomical tissue in fluoroscopic images. Their segmentation is challenging due to noise, low contrast and complex anatomical backgrounds.
-
-This project investigates classical image processing and machine learning methods for medical instrument segmentation and continuous path tracing.
-
-The project includes data preparation, image preprocessing, feature extraction, segmentation, quantitative evaluation, performance benchmarking and an interactive Streamlit application.
+Guidewires and microcatheters appear as thin, low-contrast structures against anatomical tissue in fluoroscopic images. Noise and complex backgrounds make reliable detection and continuous tracing difficult.
 
 ## Objective
 
-Design, implement and validate a medical instrument segmentation pipeline for fluoroscopic images, combining classical image processing and machine learning.
-
-The goal is to compare motion-based segmentation, supervised pixel classification and continuous path tracing in terms of segmentation accuracy and structural continuity, and to evaluate the computational performance of the OpenCV and SciPy/NumPy implementations within the studied acquisition.
+Design and validate a segmentation pipeline by comparing motion-based segmentation, supervised pixel classification and continuous path tracing for accuracy and structural continuity. Evaluate the computational performance of OpenCV and SciPy/NumPy implementations on the studied acquisition.
 
 ## Technical Challenges
-
-The segmentation of medical instruments in fluoroscopic images involves several technical challenges:
 
 | Challenge | Approach |
 |---|---|
@@ -108,7 +96,7 @@ Additional dependencies (SciPy, Scikit-image, Pillow, Matplotlib, Plotly, Rich, 
 
 ## Dataset
 
-The dataset consists of a single fluoroscopic acquisition with paired medical instrument annotations.
+A single fluoroscopic acquisition contains paired manual instrument annotations.
 
 | Property | Value |
 |---|---|
@@ -122,11 +110,9 @@ The dataset consists of a single fluoroscopic acquisition with paired medical in
 
 Both instrument annotations are combined into a single foreground class.
 
-The source acquisition is included in this public repository at [`data/raw/catheter.zip`](data/raw/catheter.zip). Selected derived results are also available for inspection and reproducibility. See the [dataset documentation](data/README.md) for the file structure and storage conventions.
+Source: [`data/raw/catheter.zip`](data/raw/catheter.zip). See the [dataset documentation](data/README.md) for file structure and storage conventions.
 
 ## Methodology
-
-The pipeline combines classical segmentation and supervised pixel classification with continuous path tracing.
 
 <div align="center">
   <img src="docs/images/pipeline-architecture.svg" alt="Simplified medical instrument segmentation pipeline" width="720">
@@ -138,38 +124,15 @@ The pipeline combines classical segmentation and supervised pixel classification
   <img src="docs/images/approach-comparison.svg" alt="Side-by-side workflows: Classical Approach and ML-based Approach with mean Dice on nine common frames" width="740">
 </div>
 
-| Aspect | Classical Approach | ML-based Approach |
-|---|---|---|
-| Principle | Rule-based image processing | Supervised pixel classification and path reconstruction |
-| Learning | No | Extra Trees classifier |
-| Reconstruction | Morphology and connected-component filtering | Beam search tracing |
-| Output | Binary segmentation mask | Binary segmentation mask |
-
-The processing pipeline is organised into the following stages:
-
-1. Dataset loading and validation
-2. Image preprocessing
-3. Classical background subtraction
-4. Pixel-level feature extraction
-5. Supervised pixel classification
-6. Probability map generation
-7. Continuous path tracing
-8. Quantitative evaluation
-9. Results visualisation and reporting
-
 ### Image Processing
 
-The preprocessing study evaluates methods for noise reduction, contrast enhancement, thresholding and morphological processing.
+Classical segmentation uses motion contrast relative to the background frame, followed by percentile stretching, Gaussian and Butterworth filtering, fixed thresholding and connected-component filtering. The selected minimum component span is 22 pixels.
 
 ### Feature Extraction
 
-The complete feature configuration contains 44 pixel-level features.
-
-Different feature subsets are evaluated through an ablation study to measure their contribution to segmentation performance.
+The 44 pixel-level features comprise 2 normalized coordinates, 23 appearance features and 19 temporal features.
 
 ### Machine Learning
-
-An Extra Trees classifier is used to estimate foreground probabilities at pixel level.
 
 Consecutive pairs of frames are held out during supervised classification, with their immediate neighbours excluded from training. The image-only temporal background uses the full acquisition retrospectively.
 
@@ -190,7 +153,7 @@ See the [scientific methodology](docs/methodology.md) and [architecture](docs/ar
 
 ### Method Comparison
 
-The overall results above cover ten frames. The following comparison uses the nine common frames (211–291). Frame 201 is excluded because it serves as the background for classical subtraction.
+Frame 201 serves as the background reference, and the method comparison covers the nine remaining frames (211–291).
 
 | Method | Dice | IoU | clDice |
 |---|---:|---:|---:|
@@ -198,7 +161,7 @@ The overall results above cover ten frames. The following comparison uses the ni
 | Extra Trees + thresholding | 0.8328 | 0.7173 | 0.8986 |
 | Extra Trees + beam search | 0.8764 | 0.7814 | 0.9782 |
 
-The combination of pixel classification and path tracing provides the highest segmentation accuracy and structural continuity among the evaluated methods. On the common frames, Dice increases by 0.3757 compared with classical segmentation.
+Adding beam search to pixel classification improves mask overlap and centerline agreement. Compared with classical segmentation, the complete approach increases mean Dice by 37.57 percentage points.
 
 ![Frame-level Dice comparison](docs/assets/paired_dice.png)
 
@@ -345,13 +308,11 @@ python scripts/verify_experiments.py
 python -m streamlit run streamlit_app.py
 ```
 
-The Streamlit application provides an interactive environment for exploring the processing methods, segmentation results and quantitative evaluations.
-
 ## Validation
 
 | Validation procedure | Result |
 |---|---:|
-| Automated tests | 22/22 passed |
+| Automated tests (recorded validation) | 22/22 passed |
 | Result equivalence checks | 17/17 passed |
 | Image processing operator checks | 60/60 passed |
 
@@ -363,31 +324,13 @@ python -m pytest -q -W error::RuntimeWarning
 
 ## Reproducibility
 
-The repository is organised to support independent reproduction of the experiments.
-
-It includes the original dataset archive, configuration files, processing pipeline, evaluation scripts, reference metrics and recorded experimental results.
-
-The principal directories used for reproducibility are:
-
-- `configs/`: processing and experimental parameters.
-- `reference/`: reference results.
-- `outputs/`: recorded results and reports.
-- `experiments/`: experimental procedures.
-- `tests/`: automated validation.
-- `scripts/`: execution and verification commands.
-
-## Conclusion
-
-The pipeline was implemented and evaluated on the studied acquisition. On the nine common frames, the learned method with continuous tracing improved Dice from 0.5007 to 0.8764 and clDice from 0.6396 to 0.9782 compared with classical segmentation. The complete feature configuration achieved a mean Dice of 0.8819 across ten frames.
-
-The OpenCV and SciPy/NumPy implementations produced equivalent recorded results, with comparable total execution times. The recorded validation checks and feature-ablation results support the stated objective within the scope of this retrospective study.
+The original acquisition, fixed study settings in [`configs/`](configs/), recorded metrics in [`reference/`](reference/) and experimental outputs in [`outputs/`](outputs/) are included. Follow [Installation](#installation), [Usage](#usage) and [Validation](#validation) to reproduce and verify the recorded results. The [scientific methodology](docs/methodology.md) documents the evaluation protocol.
 
 ## Limitations and Future Work
 
-- **Dataset size and diversity:** The current evaluation covers ten fluoroscopic frames from a single acquisition. Larger and more diverse datasets would enable a broader assessment of segmentation performance under varying acquisition conditions.
-- **Operational scope:** The pipeline currently processes recorded image sequences using acquisition-specific tracing assumptions. Extending it to other instrument trajectories and evaluating real-time processing would broaden its applicability.
-
-Future work will focus on extending the developed methods to larger operational datasets and real-world industrial applications, particularly in medical imaging and industrial inspection, with an emphasis on robustness, computational efficiency and workflow integration.
+- **Dataset diversity:** Evaluation is limited to one acquisition; test robustness on larger and more diverse datasets before generalising performance.
+- **Operational scope:** The retrospective background and acquisition-specific tracing assumptions require further evaluation on other instrument trajectories and real-time sequences.
+- **Future applications:** Assess workflow integration and computational efficiency in medical imaging and industrial inspection.
 
 ## Authors
 
