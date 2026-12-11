@@ -8,6 +8,8 @@ from app.views import analytics, benchmark, dataset, processing, segmentation
 from app_v2 import overview
 
 st.set_page_config(page_title="Medical Instrument Segmentation | V2 Preview", page_icon="🔬", layout="wide", initial_sidebar_state="expanded")
+# V2 keeps the scientific interpretations without repetitive labels.
+st.session_state["mis2_plain_observations"] = True
 st.html("<style>" + (ROOT / "app" / "workstation.css").read_text(encoding="utf-8") + "\n" + (ROOT / "app_v2" / "dashboard.css").read_text(encoding="utf-8") + "</style>")
 
 reference_tables = {
