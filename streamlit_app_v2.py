@@ -40,24 +40,34 @@ pages = {
 slugs = {page.lower(): page for page in pages}
 selected_page = slugs.get(st.query_params.get("view", "overview"), "Overview")
 # The stable views still own all scientific rendering. Only the shell is new.
-def icon(page):
-    """Render a CSS-backed icon that does not depend on inline SVG sanitization."""
-    return f'<span class="mis2-icon mis2-icon-{page.lower()}" aria-hidden="true"></span>'
+NAV_ICONS = {
+    "Overview": ":material/dashboard:",
+    "Dataset": ":material/database:",
+    "Processing": ":material/tune:",
+    "Segmentation": ":material/crop_free:",
+    "Analytics": ":material/monitoring:",
+    "Benchmark": ":material/speed:",
+}
 
-links = []
-for page in pages:
-    active = page == selected_page
-    state = ' class="mis2-active" aria-current="page"' if active else ""
-    href = f"?view={page.lower()}"
-    if arrays is not None and "frame" in st.query_params:
-        frame = st.query_params.get("frame", "")
-        if frame.isdigit():
-            href += f"&amp;frame={frame}"
-    links.append(f'<a href="{href}" target="_self"{state}>{icon(page)}<span>{escape(page)}</span></a>')
+
+def navigate(page):
+    """Update the view without opening a new tab or losing the selected frame."""
+    params = {"view": page.lower()}
+    frame = st.query_params.get("frame", "")
+    if arrays is not None and frame.isdigit():
+        params["frame"] = frame
+    st.query_params.from_dict(params)
+
 
 with st.sidebar:
     st.html('<div class="mis2-brand"><div class="mis2-mark">MIS</div><div><strong>Medical Instrument<br>Segmentation</strong><small>Research workstation</small></div></div>'
-            '<div class="mis2-nav-label">Workspace</div><nav class="mis2-nav" aria-label="Workspace">' + "".join(links) + '</nav>')
+            '<div class="mis2-nav-label">Workspace</div>')
+    with st.container(key="mis2_navigation", gap=None):
+        for page in pages:
+            st.button(page, key=f"mis2_nav_{page.lower()}",
+                      icon=NAV_ICONS[page], width="stretch",
+                      type="primary" if page == selected_page else "secondary",
+                      on_click=navigate, args=(page,))
     st.html('<div class="mis2-foot"><b>Retrospective study</b><div>Centrale Nantes · V2 preview</div>'
             '<a href="https://github.com/denoskume/Medical-Instrument-Segmentation" target="_blank" rel="noopener noreferrer">Project repository ↗</a></div>')
 
