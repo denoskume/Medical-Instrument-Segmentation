@@ -1,6 +1,5 @@
 """MIS V2 — isolated dashboard preview, using the stable scientific views."""
 import json
-from html import escape
 import pandas as pd
 import streamlit as st
 
@@ -60,35 +59,18 @@ def navigate(page):
 
 
 with st.sidebar:
-    st.html('<div class="mis2-brand"><div class="mis2-mark">MIS</div><div><strong>Medical Instrument<br>Segmentation</strong><small>Research workstation</small></div></div>'
-            '<div class="mis2-nav-label">Workspace</div>')
+    st.html('<div class="mis2-brand"><div class="mis2-mark">MIS</div><div><strong>Medical Instrument<br>Segmentation</strong></div></div>')
     with st.container(key="mis2_navigation", gap=None):
         for page in pages:
             st.button(page, key=f"mis2_nav_{page.lower()}",
                       icon=NAV_ICONS[page], width="stretch",
                       type="primary" if page == selected_page else "secondary",
                       on_click=navigate, args=(page,))
-    st.html('<div class="mis2-foot"><b>Retrospective study</b><div>Centrale Nantes · V2 preview</div>'
+    st.html('<div class="mis2-foot">'
             '<a href="https://github.com/denoskume/Medical-Instrument-Segmentation" target="_blank" rel="noopener noreferrer">Project repository ↗</a></div>')
-
-subtitles = {
-    "Overview": "Recorded segmentation performance and comparison of approaches.",
-    "Dataset": "Fluoroscopic images, reference masks and dataset quality.",
-    "Processing": "Preprocessing and classical segmentation experiments.",
-    "Segmentation": "Frame-by-frame comparison of both approaches.",
-    "Analytics": "Detailed metrics and method comparisons.",
-    "Benchmark": "Execution times and numerical equivalence.",
-}
-status = "Completed local acquisition" if arrays is not None else "Recorded acquisition"
-header = (
-    '<div class="mis2-topbar"><span>Workspace &nbsp;/&nbsp; <strong>' + escape(selected_page) + '</strong></span>'
-    '<span class="mis2-status"><i></i>' + escape(status) + ' <b>V2 preview</b></span></div>'
-    '<div class="mis2-page-head"><h1>' + escape(selected_page) + '</h1><p>' + escape(subtitles[selected_page]) + '</p></div>'
-)
 
 details = None
 with st.container(key="mis2_shell", gap=None):
-    st.html(header)
     with st.container(key="mis_exact_body", gap="medium"):
         if selected_page == "Overview" and st.query_params.get("demo") == "1":
             st.markdown("### Application Demo")
