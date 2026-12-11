@@ -14,7 +14,7 @@ Segmentation and continuous tracing of medical instruments in fluoroscopic image
 
 ## Table of Contents
 
-- **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Overview](#overview) · [Objective](#objective)
+- **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Streamlit Application](#streamlit-application) · [Overview](#overview) · [Objective](#objective)
 - **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
 - **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
 - **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [Authors](#authors)
@@ -35,9 +35,9 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
   </a>
 </div>
 
-**[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
+## Streamlit Application
 
-The interactive application contains all detailed figures, tables and observations, organised into six views:
+The interactive Streamlit application provides access to all detailed figures, tables and observations through six views:
 
 | View | What to explore |
 |---|---|
@@ -47,6 +47,8 @@ The interactive application contains all detailed figures, tables and observatio
 | [Segmentation](https://medical-instrument-segmentation.streamlit.app/?view=segmentation) | Frame-by-frame comparison of both approaches |
 | [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics) | Detailed metrics and method comparisons |
 | [Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) | Execution times and numerical equivalence |
+
+**[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
 
 ## Overview
 
