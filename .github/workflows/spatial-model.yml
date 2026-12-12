@@ -1,0 +1,46 @@
+name: Train spatial segmentation model
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/train_spatial_model.py'
+      - 'src/fluoroscopy/learning/spatial.py'
+      - '.github/workflows/spatial-model.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q tests/unit/test_spatial.py
+      - run: python scripts/train_spatial_model.py
+      - run: python scripts/check_spatial_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mis-spatial-model
+          path: models/spatial/
+          if-no-files-found: error
+      - name: Save trained model
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/spatial/model.joblib models/spatial/manifest.json models/spatial/evaluation.csv
+          git commit -m "Save trained spatial model"
+          git push origin HEAD:main

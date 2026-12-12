@@ -45,3 +45,14 @@ def test_new_image_prediction(tmp_path):
     assert np.isfinite(score).all() and score.min() >= 0 and score.max() <= 1
     assert (mask & truth).sum() > 0
     assert not predict_image(model,np.full(image.shape,100))[1].any()
+
+
+def test_appearance_equivalence():
+    from fluoroscopy.backends import use_backend
+    from fluoroscopy.learning.features import extract_pixel_features
+    from fluoroscopy.learning.spatial import normalize_image, INDICES
+    image, _ = sample(5,1)
+    normalized = normalize_image(image)
+    with use_backend("opencv"):
+        expected = extract_pixel_features(normalized,normalized)[...,INDICES]
+    np.testing.assert_array_equal(appearance_features(image),expected)

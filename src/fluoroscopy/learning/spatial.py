@@ -14,12 +14,13 @@ import json
 import cv2
 import joblib
 import numpy as np
+from scipy import ndimage
 from sklearn.ensemble import ExtraTreesClassifier
 import sklearn
 
-from fluoroscopy.backends import use_backend
-from fluoroscopy.config import PROJECT_ROOT
-from fluoroscopy.learning.features import extract_pixel_features
+from fluoroscopy.backends import backend, use_backend
+from fluoroscopy.config import PROJECT_ROOT, FEATURES
+from fluoroscopy.learning.features import dark_line_response
 from fluoroscopy.learning.feature_catalog import FEATURE_NAMES, FEATURE_GROUPS
 
 MODEL_DIR = PROJECT_ROOT / "models" / "spatial"
@@ -45,9 +46,26 @@ def normalize_image(image: np.ndarray) -> np.ndarray:
 def appearance_features(image: np.ndarray) -> np.ndarray:
     """Reuse the established appearance channels without temporal or position inputs."""
     image = normalize_image(image)
+    # Allocate only the appearance channels, in the established catalog order.
+    result = np.empty((*image.shape, len(CHANNELS)), dtype=np.float32)
     with use_backend("opencv"):
-        # The identical second input eliminates temporal evidence; only appearance channels survive.
-        return np.ascontiguousarray(extract_pixel_features(image, image)[..., INDICES])
+        ridge = dark_line_response(image)
+        result[..., 0] = image
+        result[..., 1] = ridge
+        result[..., 2] = backend().maximum_filter(ridge, FEATURES["ridge_max_window"])
+        result[..., 3] = ndimage.gaussian_filter(ridge, FEATURES["ridge_smoothing_scales"][0])
+        result[..., 4] = ndimage.gaussian_filter(ridge, FEATURES["ridge_smoothing_scales"][1])
+        index = 5
+        for scale in FEATURES["analysis_scales"]:
+            result[..., index] = image - ndimage.gaussian_filter(image, scale)
+            result[..., index+1] = -ndimage.gaussian_laplace(image, scale)*scale**2
+            index += 2
+        for scale in FEATURES["derivative_scales"]:
+            for order in FEATURES["derivative_orders"]:
+                result[..., index] = ndimage.gaussian_filter(image, scale, order=tuple(order))
+                index += 1
+    assert index == len(CHANNELS)
+    return result
 
 
 def fit_spatial_model(pairs, *, rotations=(0, 1, 2, 3)) -> ExtraTreesClassifier:
@@ -96,7 +114,7 @@ def predict_image(model: ExtraTreesClassifier, image: np.ndarray,
     data = appearance_features(image).reshape(-1, len(CHANNELS))
     probability = np.concatenate([model.predict_proba(data[i:i+32768])[:, 1]
                                   for i in range(0, len(data), 32768)]).reshape(image.shape)
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(
         (probability >= threshold).astype(np.uint8), connectivity=8)
     keep = stats[:, cv2.CC_STAT_AREA] >= MIN_COMPONENT
     keep[0] = False
