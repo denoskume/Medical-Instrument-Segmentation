@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from app.components import ROOT, read_run
-from app.views import analytics, benchmark, dataset, overview, processing, segmentation
+from app.views import analytics, benchmark, dataset, overview, processing, segmentation, live_segmentation
 
 st.set_page_config(page_title="Medical Instrument Segmentation", page_icon="🔬", layout="wide", initial_sidebar_state="expanded")
 st.html("<style>" + (ROOT / "app" / "dashboard.css").read_text(encoding="utf-8") + "</style>")
@@ -32,7 +32,7 @@ if run_complete and (local_results / "arrays" / "review_arrays.npz").is_file():
 
 pages = {
     "Overview": overview, "Dataset": dataset, "Processing": processing,
-    "Segmentation": segmentation, "Analytics": analytics, "Benchmark": benchmark,
+    "Live Segmentation": live_segmentation, "Segmentation": segmentation, "Analytics": analytics, "Benchmark": benchmark,
 }
 # URL-based navigation does not inherit obsolete widget state on deployment.
 slugs = {page.lower(): page for page in pages}
@@ -42,6 +42,7 @@ NAV_ICONS = {
     "Overview": ":material/dashboard:",
     "Dataset": ":material/database:",
     "Processing": ":material/tune:",
+    "Live Segmentation": ":material/play_circle:",
     "Segmentation": ":material/crop_free:",
     "Analytics": ":material/monitoring:",
     "Benchmark": ":material/speed:",

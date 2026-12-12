@@ -10,6 +10,7 @@ OUTPUT = Path("layout-checks")
 ROUTES = {
     "overview": "87.64%",
     "dataset": "Acquisition and annotation",
+    "live segmentation": "Live Segmentation",
     "processing": "Component span selection",
     "segmentation": "88.89%",
     "analytics": "Feature Ablation Study",
@@ -113,7 +114,7 @@ def main():
             for route, expected in ROUTES.items():
                 page = browser.new_page(viewport={"width": width, "height": height},
                                         device_scale_factor=1)
-                page.goto(URL + "/?view=" + route, wait_until="domcontentloaded")
+                page.goto(URL + "/?view=" + route.replace(" ", "%20"), wait_until="domcontentloaded")
                 page.get_by_text(expected, exact=True).first.wait_for(timeout=60000)
                 expect(page.get_by_test_id("stException")).to_have_count(0)
                 if route == "overview":
