@@ -17,3 +17,37 @@ The initial estimator uses the ten existing frames. A pilot check trains on the 
 Train with `python scripts/train_spatial_model.py` or supply `--manifest path/to/manifest.csv`. The output contains model.joblib, manifest.json and evaluation.csv. Only repository-controlled artifacts are loaded; model integrity, feature names and scikit-learn version are checked. Live Segmentation accepts new grayscale PNG, TIFF and JPEG images, optionally a matching binary ground truth mask for a single image. Prediction is independent of the reference mask. It is a research prototype and not intended for clinical use.
 
 CathAction: https://airvlab.github.io/cathaction/docs/segmentation/
+
+
+## External candidate training
+
+The pilot is kept unchanged. For an authorized dataset, prepare a CSV with
+`image,mask,acquisition,split,foreground`, with paths relative to the CSV.
+Use the same acquisition ID for all sequences from a subject when subject
+identity is available. The train, val and test groups must be disjoint.
+For masks encoded as 0=background, 1 and 2=instrument, use `labels_1_2`
+(PNG or NumPy .npy). This produces a combined binary instrument mask.
+
+```bash
+python scripts/train_external_spatial_model.py --manifest data/processed/external_manifest.csv --output models/external_candidate
+```
+
+The script audits all pairs without retaining full images in RAM, rejects
+exact decoded-image duplicates and acquisition overlap, and samples training
+frames across acquisition groups. Its default budget is 300 training images
+and 150,000 sampled pixels. It selects a threshold on validation only and
+evaluates the test set afterward, using equal acquisition weights. By default
+all validation and test images are evaluated; an explicit `--eval-images`
+cap produces a documented, deterministic subsample.
+
+Outputs include model.joblib, manifest.json, evaluation.csv,
+acquisition_metrics.csv, validation_thresholds.csv and selected_pairs.csv.
+Keep data, paths and candidate artifacts private until redistribution rights
+are checked. The manifest's acquisition IDs must come from verified metadata;
+the audit cannot infer patient identity or detect all near-duplicate frames.
+
+The candidate is not automatically deployed. Compare held-out metrics and
+inspect false positives, missed structures, and domain-specific failure
+cases before replacing the pilot. Never tune parameters on the test set.
+CathAction requires its download form and license agreement. No external
+training or performance claim is made by the code addition alone.
