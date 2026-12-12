@@ -1,0 +1,27 @@
+name: MIS live pipeline review
+on:
+  push:
+    paths:
+      - 'src/fluoroscopy/live.py'
+      - 'app/views/live_segmentation.py'
+      - 'scripts/check_live_pipeline.py'
+      - '.github/workflows/live-review.yml'
+  workflow_dispatch:
+jobs:
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/check_live_pipeline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mis-live-review
+          path: live-review/
+          if-no-files-found: ignore
