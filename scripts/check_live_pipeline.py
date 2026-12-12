@@ -15,6 +15,7 @@ def main() -> None:
     app.query_params["view"] = "live segmentation"
     app.run()
     assert not app.exception
+    app.radio(key="mis_live_workspace").set_value("Annotated acquisition study").run()
     app.button(key="mis_live_run").click().run()
     assert not app.exception, app.exception
     assert not app.error, [error.value for error in app.error]

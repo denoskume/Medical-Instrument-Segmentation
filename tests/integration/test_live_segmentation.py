@@ -15,6 +15,8 @@ def test_live_view():
     app.query_params["view"] = "live segmentation"
     app.run()
     assert not app.exception
+    app.radio(key="mis_live_workspace").set_value("Annotated acquisition study").run()
+    assert not app.exception
     assert app.button(key="mis_live_run").disabled is False
 
 

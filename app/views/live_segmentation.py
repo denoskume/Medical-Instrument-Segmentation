@@ -6,6 +6,7 @@ import cv2
 import streamlit as st
 
 from app.ui import cards
+from app.views import spatial_inference
 from fluoroscopy.config import DEFAULT_ARCHIVE
 from fluoroscopy.live import execute_acquisition, MAX_ARCHIVE_BYTES
 
@@ -19,6 +20,16 @@ def pipeline_lock():
 def render(arrays, tables) -> None:
     """Execute the existing scientific pipeline on an explicitly selected source."""
     st.title("Live Segmentation")
+    mode = st.radio("Workspace", ["New image inference", "Annotated acquisition study"],
+                    horizontal=True, key="mis_live_workspace")
+    if mode == "New image inference":
+        spatial_inference.render()
+        return
+    render_acquisition()
+
+
+def render_acquisition() -> None:
+    """Preserve the complete annotated acquisition workflow."""
     st.caption("On-demand annotated acquisition study · Extra Trees + beam search")
     source = st.selectbox("Data source", ["Reference acquisition", "Upload annotated acquisition"],
                           key="mis_live_source")
