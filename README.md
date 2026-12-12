@@ -39,21 +39,16 @@ Recorded results on ten fluoroscopic frames from one acquisition, using the dila
 
 ## Streamlit Application
 
-The Streamlit application presents figures, tables and frame-level results through seven views:
+The Streamlit application presents figures, tables and frame-level results through six views:
 
 | View | What to explore |
 |---|---|
 | [Overview](https://medical-instrument-segmentation.streamlit.app/?view=overview) | Overall segmentation performance and improvement |
 | [Dataset](https://medical-instrument-segmentation.streamlit.app/?view=dataset) | Fluoroscopic images, reference masks and dataset quality |
 | [Processing](https://medical-instrument-segmentation.streamlit.app/?view=processing) | Image preprocessing and classical segmentation experiments |
-| [Live Segmentation](https://medical-instrument-segmentation.streamlit.app/?view=live%20segmentation) | Predict masks on new single images or batches; optional reference-mask evaluation and annotated acquisition study |
 | [Segmentation](https://medical-instrument-segmentation.streamlit.app/?view=segmentation) | Frame-by-frame comparison of both approaches |
 | [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics) | Detailed metrics and method comparisons |
 | [Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) | Execution times and numerical equivalence |
-
-Live Segmentation now includes an experimental single-image model with 23 appearance features and no temporal or positional inputs. Inference uses a saved Extra Trees estimator, with an optional binary ground truth mask for evaluation. The initial model is trained on the ten frames from one acquisition; independent acquisition performance is not established. The model predicts a combined instrument class, not separate tool identities. It is not a clinical tool. See [spatial inference](docs/spatial-inference.md).
-
-The annotated acquisition study accepts 6–10 grayscale PNG frames with paired TIFF annotations up to 512 × 512 pixels (24 MiB ZIP). It runs the complete guarded temporal training and evaluation workflow in an isolated temporary directory. This is a retrospective annotated study, not a pretrained predictor for arbitrary unannotated images. Server resource limits apply.
 
 **[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
 
