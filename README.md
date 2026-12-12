@@ -51,7 +51,7 @@ The Streamlit application presents figures, tables and frame-level results throu
 | [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics) | Detailed metrics and method comparisons |
 | [Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) | Execution times and numerical equivalence |
 
-Live Segmentation accepts 6–10 paired grayscale frames up to 512 × 512 pixels (24 MiB ZIP). It runs the complete guarded temporal training and evaluation workflow in an isolated temporary directory. This is a retrospective annotated study, not a pretrained predictor for arbitrary unannotated images. Server resource limits apply.
+Live Segmentation accepts 6–10 grayscale PNG frames with paired TIFF annotations up to 512 × 512 pixels (24 MiB ZIP). It runs the complete guarded temporal training and evaluation workflow in an isolated temporary directory. This is a retrospective annotated study, not a pretrained predictor for arbitrary unannotated images. Server resource limits apply.
 
 **[Open the live Streamlit application](https://medical-instrument-segmentation.streamlit.app/)**
 

@@ -26,7 +26,7 @@ def render(arrays, tables) -> None:
     if source == "Upload annotated acquisition":
         st.warning("Use de-identified research data only. Do not upload patient identifiers or clinical records.")
         upload = st.file_uploader("Annotated acquisition ZIP", type=["zip"], key="mis_live_zip")
-        st.caption("6–10 frames, 32–512 pixels per axis, 8-bit grayscale; catheter/frame_N.png, N_GuideWire.tiff and N_MicroCath.tiff.")
+        st.caption("6–10 frames, 32–512 pixels per axis, 8-bit grayscale PNG frames with paired TIFF tracings; catheter/frame_N.png, N_GuideWire.tiff and N_MicroCath.tiff.")
     else:
         st.caption("Recompute the ten-frame reference acquisition from its source archive.")
     backend = st.selectbox("Processing backend", ["opencv", "reference"],

@@ -17,7 +17,7 @@ def main() -> None:
     assert not app.exception
     app.button(key="mis_live_run").click().run()
     assert not app.exception, app.exception
-    assert not app.error, app.error
+    assert not app.error, [error.value for error in app.error]
     result = app.session_state["mis_live_result"]
     actual = result["metrics"]
     recorded = pd.read_csv(ROOT / "outputs/tables/frame_metrics.csv")

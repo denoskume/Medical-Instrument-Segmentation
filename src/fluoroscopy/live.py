@@ -61,8 +61,14 @@ def validate_archive(path: Path) -> tuple[int, ...]:
                 with Image.open(BytesIO(archive.read(member))) as image:
                     if not all(32 <= dimension <= MAX_DIMENSION for dimension in image.size):
                         raise ValueError("Each image dimension must be between 32 and 512 pixels.")
-                    if image.mode != "L" or getattr(image, "n_frames", 1) != 1:
-                        raise ValueError("Use single-frame 8-bit grayscale PNG/TIFF inputs.")
+                    # Keep the existing decoder conventions: PNG intensity frames are
+                    # grayscale, while TIFF annotations may have palette, color or alpha channels.
+                    if name.endswith(".png") and image.mode != "L":
+                        raise ValueError(f"{member}: use 8-bit grayscale PNG frames.")
+                    if name.endswith(".tiff") and image.format != "TIFF":
+                        raise ValueError(f"{member}: expected a TIFF annotation.")
+                    # The scientific decoder reads the first TIFF image and its first channel.
+                    # Header checks do not replace the pipeline’s own decoding and validation.
                     if expected_shape is None:
                         expected_shape = image.size
                     if image.size != expected_shape:
