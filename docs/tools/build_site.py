@@ -67,7 +67,7 @@ def render(name):
     else:
         parent='approach' if name=='methodology' else 'developer-guide'
         related=f'<nav aria-label="Back"><a href="{parent}.html">← Back to {E(labels[parent])}</a></nav>'
-    return f'''<!doctype html>
+    page = f'''<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -93,6 +93,17 @@ def render(name):
 </body>
 </html>
 '''
+
+    # Leave documentation navigation and in-page anchors in the current tab.
+    # Open outbound links (including the live application and GitHub) separately.
+    def open_external(match):
+        tag = match.group(0)
+        href = re.search(r'\bhref="([^"]+)"', tag)
+        if href and urlsplit(html.unescape(href.group(1))).scheme in {'http', 'https'}:
+            return tag[:-1] + ' target="_blank" rel="noopener noreferrer">'
+        return tag
+
+    return re.sub(r'<a\b[^>]*>', open_external, page)
 
 if __name__ == '__main__':
     for page in sorted(PAGES):
