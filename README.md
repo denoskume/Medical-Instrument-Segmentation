@@ -15,14 +15,14 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-See the [getting started guide](docs/getting-started.md) for environment setup and experiment commands.
+See the [getting started guide](https://denoskume.github.io/Medical-Instrument-Segmentation/getting-started.html) for environment setup and experiment commands.
 
 ## Links
 
-- [Documentation](docs/index.md)
-- [Dataset](docs/dataset.md)
-- [Methodology](docs/approach.md)
-- [Results and limitations](docs/results.md)
-- [Developer guide](docs/developer-guide.md)
-- [Demo](docs/demo.md) · [Live application](https://medical-instrument-segmentation.streamlit.app/)
-- [References and credits](docs/references.md)
+- [Documentation](https://denoskume.github.io/Medical-Instrument-Segmentation/)
+- [Dataset](https://denoskume.github.io/Medical-Instrument-Segmentation/dataset.html)
+- [Methodology](https://denoskume.github.io/Medical-Instrument-Segmentation/approach.html)
+- [Results and limitations](https://denoskume.github.io/Medical-Instrument-Segmentation/results.html)
+- [Developer guide](https://denoskume.github.io/Medical-Instrument-Segmentation/developer-guide.html)
+- [Demo](https://denoskume.github.io/Medical-Instrument-Segmentation/demo.html) · [Live application](https://medical-instrument-segmentation.streamlit.app/)
+- [References and credits](https://denoskume.github.io/Medical-Instrument-Segmentation/references.html)

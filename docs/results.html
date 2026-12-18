@@ -18,7 +18,7 @@
   </header>
   <main id="main" class="article-grid">
     <article><h1 id="results">Results</h1>
-<h3 id="overall-segmentation-performance">Overall Segmentation Performance</h3>
+<h2 id="overall-segmentation-performance">Overall Segmentation Performance</h2>
 <p>Results of the complete ML-based approach across all ten frames, including frame 201.</p>
 <table>
 <thead>
@@ -46,7 +46,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="method-comparison">Method Comparison</h3>
+<h2 id="method-comparison">Method Comparison</h2>
 <p>Frame 201 serves as the background reference, and the method comparison covers the nine remaining frames (211–291).</p>
 <table>
 <thead>
@@ -81,7 +81,7 @@
 <p>Adding beam search to pixel classification improves mask overlap and centerline agreement. Compared with classical segmentation, the complete approach increases mean Dice by 37.57 percentage points.</p>
 <p>Explore the performance curves and individual frames in Streamlit: <a href="https://medical-instrument-segmentation.streamlit.app/?view=overview">Overview</a>, <a href="https://medical-instrument-segmentation.streamlit.app/?view=segmentation">Segmentation</a> and <a href="https://medical-instrument-segmentation.streamlit.app/?view=analytics">Analytics</a>.</p>
 <p><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/tables/paired_method_analysis.csv">Detailed paired-method results</a></p>
-<h3 id="feature-ablation-study">Feature Ablation Study</h3>
+<h2 id="feature-ablation-study">Feature Ablation Study</h2>
 <table>
 <thead>
 <tr class="header">
@@ -114,7 +114,7 @@
 </table>
 <p>The complete feature configuration achieves the highest Dice score within the evaluated acquisition. Its probabilities and masks match the main pipeline exactly across all ten frames.</p>
 <p><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/experiments/features/feature_summary.csv">Feature-family results</a> · <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/experiments/features/complete_feature_equivalence.csv">Equivalence checks</a></p>
-<h3 id="performance-benchmark">Performance Benchmark</h3>
+<h2 id="performance-benchmark">Performance Benchmark</h2>
 <table>
 <thead>
 <tr class="header">
@@ -144,7 +144,7 @@
 <li><strong>Evaluation:</strong> The reference masks use a two-pixel dilation tolerance, and geometric distances are measured in pixels. Further evaluation on independent acquisitions would help assess generalisation.</li>
 </ul>
 <nav aria-label="Adjacent pages" class="adjacent"><a href="approach.html"><small>Previous</small>Methodology</a><a href="developer-guide.html"><small>Next</small>Developer guide</a></nav></article>
-    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#limitations-and-future-work">Limitations and Future Work</a></li></ul></aside>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#overall-segmentation-performance">Overall Segmentation Performance</a></li><li><a href="#method-comparison">Method Comparison</a></li><li><a href="#feature-ablation-study">Feature Ablation Study</a></li><li><a href="#performance-benchmark">Performance Benchmark</a></li><li><a href="#limitations-and-future-work">Limitations and Future Work</a></li></ul></aside>
   </main>
   <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/results.md">View page source on GitHub ↗</a></footer>
 </body>

@@ -1,6 +1,6 @@
 # Results
 
-### Overall Segmentation Performance
+## Overall Segmentation Performance
 
 Results of the complete ML-based approach across all ten frames, including frame 201.
 
@@ -11,7 +11,7 @@ Results of the complete ML-based approach across all ten frames, including frame
 | Mean IoU | 0.7905 |
 | Mean PSNR | 27.07 dB |
 
-### Method Comparison
+## Method Comparison
 
 Frame 201 serves as the background reference, and the method comparison covers the nine remaining frames (211–291).
 
@@ -27,7 +27,7 @@ Explore the performance curves and individual frames in Streamlit: [Overview](ht
 
 [Detailed paired-method results](../outputs/tables/paired_method_analysis.csv)
 
-### Feature Ablation Study
+## Feature Ablation Study
 
 | Feature configuration | Mean Dice |
 |---|---:|
@@ -41,7 +41,7 @@ The complete feature configuration achieves the highest Dice score within the ev
 
 [Feature-family results](../outputs/experiments/features/feature_summary.csv) · [Equivalence checks](../outputs/experiments/features/complete_feature_equivalence.csv)
 
-### Performance Benchmark
+## Performance Benchmark
 
 | Backend | Total execution time |
 |---|---:|
