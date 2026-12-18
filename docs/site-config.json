@@ -53,12 +53,21 @@
   ],
   "accent": "#176e80",
   "nav_descriptions": {
-    "getting-started": "Set up Python and run the pipeline or dashboard.",
-    "dataset": "Explore the source recordings, annotations and data conventions.",
-    "approach": "Understand the experimental design and processing stages.",
-    "results": "Review recorded metrics, comparisons and limitations.",
-    "developer-guide": "Inspect architecture, dependencies and verification procedures.",
-    "demo": "Explore the live application and its views.",
-    "references": "Find research sources and project credits."
+    "getting-started": "Prepare your Python environment and follow the steps to reproduce the pipeline or launch the dashboard.",
+    "dataset": "Understand the fluoroscopic acquisition, the manual instrument annotations and the conventions used to prepare the images.",
+    "approach": "Learn how classical image processing, supervised pixel classification and continuous path tracing work together.",
+    "results": "Compare segmentation performance, feature ablations and backend timings, and understand the limits of the evaluation.",
+    "developer-guide": "Review the source architecture, dependencies, execution commands and validation procedures for reproducing the experiments.",
+    "demo": "Discover the interactive dashboard, view segmentation results and explore individual frames and benchmarks.",
+    "references": "Consult the supporting scientific publications, project credits and relevant research references."
+  },
+  "nav_actions": {
+    "getting-started": "Getting started guide",
+    "dataset": "Explore the dataset",
+    "approach": "View the methodology",
+    "results": "View the results",
+    "developer-guide": "Developer guide",
+    "demo": "Explore the application",
+    "references": "References and credits"
   }
 }

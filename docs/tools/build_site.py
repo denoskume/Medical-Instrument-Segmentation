@@ -50,8 +50,19 @@ def render(name):
     result=subprocess.run(['pandoc','--from=gfm','--to=html5','--wrap=none'],input=source,text=True,capture_output=True,check=True)
     body=re.sub(r'\b(href|src)="([^"]+)"',lambda m:f'{m[1]}="{E(url_for(m[2],m[1]),quote=True)}"',result.stdout)
     if name=='index':
-        cards=''.join(f'<a class="doc-card" href="{key}.html"><h3>{E(label)} <span aria-hidden="true">→</span></h3><p>{E(CONFIG["nav_descriptions"][key])}</p></a>' for key,label in NAV if key!='index')
-        body+=f'<section class="start"><h2>Explore the documentation</h2><div class="cards">{cards}</div></section>'
+        cards=''.join(
+            f'<section class="doc-card">'
+            f'<span class="doc-card-icon icon-{key}" aria-hidden="true"></span>'
+            f'<h3>{E(label)}</h3>'
+            f'<p>{E(CONFIG["nav_descriptions"][key])}</p>'
+            f'<a class="doc-card-link" href="{key}.html">{E(CONFIG["nav_actions"][key])}</a>'
+            f'</section>'
+            for key,label in NAV if key!='index'
+        )
+        directory=f'<section class="start" aria-label="Documentation sections"><h2>Explore the documentation</h2><div class="cards">{cards}</div></section>'
+        # Show the documentation navigation directly after the introduction.
+        intro, separator, remainder = body.partition('</p>')
+        body = intro + separator + directory + remainder if separator else directory + body
     toc=re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',body,re.S)
     toc_links=''.join(f'<li><a href="#{E(i)}">{re.sub("<[^>]+>","",t)}</a></li>' for i,t in toc)
     sidebar=(f'<aside class="outline" aria-label="On this page"><div>On this page</div><ul>{toc_links}</ul></aside>' if name!='index' and toc else '')
