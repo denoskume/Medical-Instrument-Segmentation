@@ -19,10 +19,10 @@ See the [getting started guide](https://denoskume.github.io/Medical-Instrument-S
 
 ## Links
 
-- [Documentation](https://denoskume.github.io/Medical-Instrument-Segmentation/)
-- [Dataset](https://denoskume.github.io/Medical-Instrument-Segmentation/dataset.html)
-- [Methodology](https://denoskume.github.io/Medical-Instrument-Segmentation/approach.html)
-- [Results and limitations](https://denoskume.github.io/Medical-Instrument-Segmentation/results.html)
-- [Developer guide](https://denoskume.github.io/Medical-Instrument-Segmentation/developer-guide.html)
-- [Demo](https://denoskume.github.io/Medical-Instrument-Segmentation/demo.html) · [Live application](https://medical-instrument-segmentation.streamlit.app/)
-- [References and credits](https://denoskume.github.io/Medical-Instrument-Segmentation/references.html)
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/" target="_blank" rel="noopener noreferrer">Documentation</a>
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/dataset.html" target="_blank" rel="noopener noreferrer">Dataset</a>
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/approach.html" target="_blank" rel="noopener noreferrer">Methodology</a>
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/results.html" target="_blank" rel="noopener noreferrer">Results and limitations</a>
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/developer-guide.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/demo.html" target="_blank" rel="noopener noreferrer">Demo</a> · <a href="https://medical-instrument-segmentation.streamlit.app/" target="_blank" rel="noopener noreferrer">Live application</a>
+- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/references.html" target="_blank" rel="noopener noreferrer">References and credits</a>
