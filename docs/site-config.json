@@ -1,0 +1,64 @@
+{
+  "title": "Medical Instrument Segmentation (MIS)",
+  "short": "MIS",
+  "summary": "An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.",
+  "repository": "https://github.com/denoskume/Medical-Instrument-Segmentation",
+  "app": "https://medical-instrument-segmentation.streamlit.app/",
+  "nav": [
+    [
+      "index",
+      "Documentation"
+    ],
+    [
+      "getting-started",
+      "Getting started"
+    ],
+    [
+      "dataset",
+      "Dataset"
+    ],
+    [
+      "approach",
+      "Methodology"
+    ],
+    [
+      "results",
+      "Results"
+    ],
+    [
+      "developer-guide",
+      "Developer guide"
+    ],
+    [
+      "demo",
+      "Demo"
+    ],
+    [
+      "references",
+      "References"
+    ]
+  ],
+  "pages": [
+    "approach",
+    "architecture",
+    "dataset",
+    "demo",
+    "developer-guide",
+    "getting-started",
+    "index",
+    "methodology",
+    "references",
+    "results",
+    "validation"
+  ],
+  "accent": "#176e80",
+  "nav_descriptions": {
+    "getting-started": "Set up Python and run the pipeline or dashboard.",
+    "dataset": "Explore the source recordings, annotations and data conventions.",
+    "approach": "Understand the experimental design and processing stages.",
+    "results": "Review recorded metrics, comparisons and limitations.",
+    "developer-guide": "Inspect architecture, dependencies and verification procedures.",
+    "demo": "Explore the live application and its views.",
+    "references": "Find research sources and project credits."
+  }
+}

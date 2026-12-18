@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.">
+  <title>Developer guide | MIS Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="mis">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">MIS</span><span>Medical Instrument Segmentation<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation">GitHub repository ↗</a><a href="https://medical-instrument-segmentation.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html" aria-current="page">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-grid">
+    <article><h1 id="developer-guide">Developer guide</h1>
+<h2 id="technology-stack">Technology Stack</h2>
+<p>
+  <img src="images/stack/python.svg" alt="Python">
+  &nbsp;
+  <img src="images/stack/opencv.svg" alt="OpenCV">
+  &nbsp;
+  <img src="images/stack/scikitlearn.svg" alt="Scikit-learn">
+  &nbsp;
+  <img src="images/stack/pandas.svg" alt="Pandas">
+  &nbsp;
+  <img src="images/stack/numpy.svg" alt="NumPy">
+  &nbsp;
+  <img src="images/stack/streamlit.svg" alt="Streamlit">
+</p>
+
+<p>Additional dependencies (SciPy, Scikit-image, Pillow, Matplotlib, Plotly, Rich, Pytest and PyYAML) are documented in <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/requirements.txt">requirements.txt</a>.</p>
+<h2 id="project-structure">Project Structure</h2>
+<pre class="text"><code>Medical-Instrument-Segmentation/
+├── .github/
+├── .streamlit/
+├── app/
+├── configs/
+├── data/
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+├── docs/
+├── experiments/
+├── outputs/
+│   ├── arrays/
+│   ├── benchmarks/
+│   ├── diagnostics/
+│   ├── experiments/
+│   ├── figures/
+│   ├── logs/
+│   ├── masks/
+│   ├── reports/
+│   ├── review/
+│   ├── tables/
+│   └── video/
+├── reference/
+├── scripts/
+├── src/
+│   └── fluoroscopy/
+├── tests/
+├── streamlit_app.py
+├── pyproject.toml
+├── requirements.txt
+├── .gitignore
+└── README.md</code></pre>
+<h2 id="validation">Validation</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Validation procedure</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Automated software regression tests</td>
+<td style="text-align: right;"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml">GitHub Actions</a></td>
+</tr>
+<tr class="even">
+<td>Browser and responsive layout checks</td>
+<td style="text-align: right;"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/capture-demo.yml">GitHub Actions</a></td>
+</tr>
+<tr class="odd">
+<td>Result equivalence checks</td>
+<td style="text-align: right;">17/17 passed</td>
+</tr>
+<tr class="even">
+<td>Image processing operator checks</td>
+<td style="text-align: right;">60/60 passed</td>
+</tr>
+</tbody>
+</table>
+<p>The equivalence counts are based on the fluoroscopic acquisition. The automated regression workflow runs backend and feature-ablation checks using a controlled test fixture.</p>
+<p>Run the automated tests:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pytest <span class="at">-q</span> <span class="at">-W</span> error::RuntimeWarning</span></code></pre></div>
+<h2 id="reproducibility">Reproducibility</h2>
+<p>The dataset is available in <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/tree/main/data/raw"><code>data/raw/</code></a>, the configuration in <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/tree/main/configs"><code>configs/</code></a>, the evaluation metrics in <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/tree/main/reference"><code>reference/</code></a> and the experimental results in <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/tree/main/outputs"><code>outputs/</code></a>. Follow <a href="getting-started.html#installation">Installation</a>, <a href="getting-started.html#usage">Usage</a> and <a href="#validation">Validation</a> to run the pipeline and verify its results. The <a href="methodology.html">scientific methodology</a> describes the evaluation protocol.</p>
+<h2 id="detailed-technical-documentation">Detailed technical documentation</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="validation.html">Validation protocol</a></li>
+<li><a href="methodology.html">Scientific methodology</a></li>
+</ul>
+<h2 id="maintaining-the-documentation-site">Maintaining the documentation site</h2>
+<p>Edit the Markdown pages in <code>docs/</code>. With Pandoc 3.x installed, regenerate the static HTML from the repository root:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> docs/tools/build_site.py</span></code></pre></div>
+<p>The generated pages and shared stylesheet live in <code>docs/</code>. Commit them together with the Markdown changes. The site requires no JavaScript framework or runtime service; it can be served directly by GitHub Pages from the <code>main</code> branch, <code>/docs</code> folder.</p>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="results.html"><small>Previous</small>Results</a><a href="demo.html"><small>Next</small>Demo</a></nav></article>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#technology-stack">Technology Stack</a></li><li><a href="#project-structure">Project Structure</a></li><li><a href="#validation">Validation</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#detailed-technical-documentation">Detailed technical documentation</a></li><li><a href="#maintaining-the-documentation-site">Maintaining the documentation site</a></li></ul></aside>
+  </main>
+  <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/developer-guide.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

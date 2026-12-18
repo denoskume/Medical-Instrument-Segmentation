@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.">
+  <title>Results | MIS Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="mis">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">MIS</span><span>Medical Instrument Segmentation<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation">GitHub repository ↗</a><a href="https://medical-instrument-segmentation.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html">Methodology</a><a href="results.html" aria-current="page">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-grid">
+    <article><h1 id="results">Results</h1>
+<h3 id="overall-segmentation-performance">Overall Segmentation Performance</h3>
+<p>Results of the complete ML-based approach across all ten frames, including frame 201.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean Dice</td>
+<td style="text-align: right;">0.8819</td>
+</tr>
+<tr class="even">
+<td>Dice standard deviation</td>
+<td style="text-align: right;">0.0348</td>
+</tr>
+<tr class="odd">
+<td>Mean IoU</td>
+<td style="text-align: right;">0.7905</td>
+</tr>
+<tr class="even">
+<td>Mean PSNR</td>
+<td style="text-align: right;">27.07 dB</td>
+</tr>
+</tbody>
+</table>
+<h3 id="method-comparison">Method Comparison</h3>
+<p>Frame 201 serves as the background reference, and the method comparison covers the nine remaining frames (211–291).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Dice</th>
+<th style="text-align: right;">IoU</th>
+<th style="text-align: right;">clDice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Classical segmentation</td>
+<td style="text-align: right;">0.5007</td>
+<td style="text-align: right;">0.3522</td>
+<td style="text-align: right;">0.6396</td>
+</tr>
+<tr class="even">
+<td>Extra Trees + thresholding</td>
+<td style="text-align: right;">0.8328</td>
+<td style="text-align: right;">0.7173</td>
+<td style="text-align: right;">0.8986</td>
+</tr>
+<tr class="odd">
+<td>Extra Trees + beam search</td>
+<td style="text-align: right;">0.8764</td>
+<td style="text-align: right;">0.7814</td>
+<td style="text-align: right;">0.9782</td>
+</tr>
+</tbody>
+</table>
+<p>Adding beam search to pixel classification improves mask overlap and centerline agreement. Compared with classical segmentation, the complete approach increases mean Dice by 37.57 percentage points.</p>
+<p>Explore the performance curves and individual frames in Streamlit: <a href="https://medical-instrument-segmentation.streamlit.app/?view=overview">Overview</a>, <a href="https://medical-instrument-segmentation.streamlit.app/?view=segmentation">Segmentation</a> and <a href="https://medical-instrument-segmentation.streamlit.app/?view=analytics">Analytics</a>.</p>
+<p><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/tables/paired_method_analysis.csv">Detailed paired-method results</a></p>
+<h3 id="feature-ablation-study">Feature Ablation Study</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Feature configuration</th>
+<th style="text-align: right;">Mean Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 feature</td>
+<td style="text-align: right;">0.0000</td>
+</tr>
+<tr class="even">
+<td>23 features</td>
+<td style="text-align: right;">0.4809</td>
+</tr>
+<tr class="odd">
+<td>25 features</td>
+<td style="text-align: right;">0.7115</td>
+</tr>
+<tr class="even">
+<td>42 features without coordinates</td>
+<td style="text-align: right;">0.8255</td>
+</tr>
+<tr class="odd">
+<td>All 44 features</td>
+<td style="text-align: right;">0.8819</td>
+</tr>
+</tbody>
+</table>
+<p>The complete feature configuration achieves the highest Dice score within the evaluated acquisition. Its probabilities and masks match the main pipeline exactly across all ten frames.</p>
+<p><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/experiments/features/feature_summary.csv">Feature-family results</a> · <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/experiments/features/complete_feature_equivalence.csv">Equivalence checks</a></p>
+<h3 id="performance-benchmark">Performance Benchmark</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Backend</th>
+<th style="text-align: right;">Total execution time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SciPy / NumPy</td>
+<td style="text-align: right;">99.05 s</td>
+</tr>
+<tr class="even">
+<td>OpenCV</td>
+<td style="text-align: right;">99.45 s</td>
+</tr>
+</tbody>
+</table>
+<p>OpenCV improves the execution time of several individual image processing operations. However, the complete pipeline has comparable execution times with both backends.</p>
+<p>Execution times were measured on Windows and depend on the hardware and execution environment. Use <a href="https://medical-instrument-segmentation.streamlit.app/?view=benchmark">Streamlit — Benchmark</a> to measure operator execution times interactively.</p>
+<p><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/benchmarks/operator_summary.csv">Recorded operator timings</a> · <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/benchmarks/full_regression.json">Full backend comparison</a>.</p>
+<h2 id="limitations-and-future-work">Limitations and Future Work</h2>
+<ul>
+<li><strong>Dataset size and diversity:</strong> The dataset contains ten frames from a single acquisition. Future work could extend the evaluation to larger fluoroscopic datasets with varied anatomy, acquisition conditions and instrument trajectories.</li>
+<li><strong>Temporal processing:</strong> Background estimation uses the complete image sequence. Adaptation to real-time processing would require a sequential background estimation method.</li>
+<li><strong>Path reconstruction:</strong> Tracing assumes an instrument entry near the lower image edge. Additional evaluation is needed for different entry positions and multiple independent instrument paths.</li>
+<li><strong>Evaluation:</strong> The reference masks use a two-pixel dilation tolerance, and geometric distances are measured in pixels. Further evaluation on independent acquisitions would help assess generalisation.</li>
+</ul>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="approach.html"><small>Previous</small>Methodology</a><a href="developer-guide.html"><small>Next</small>Developer guide</a></nav></article>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#limitations-and-future-work">Limitations and Future Work</a></li></ul></aside>
+  </main>
+  <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/results.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

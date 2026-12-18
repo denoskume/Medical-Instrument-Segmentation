@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Render the documentation Markdown to static HTML using Pandoc 3.x.
+
+Run from the repository root: python docs/tools/build_site.py
+Commit the generated HTML alongside any source Markdown changes.
+"""
+from pathlib import Path
+import html
+import json
+import posixpath
+import re
+import subprocess
+from urllib.parse import urlsplit, quote
+
+DOCS = Path(__file__).resolve().parents[1]
+CONFIG = json.loads((DOCS / 'site-config.json').read_text(encoding='utf-8'))
+NAV = CONFIG['nav']
+PAGES = set(CONFIG['pages'])
+REPO = CONFIG['repository']
+E = html.escape
+
+def url_for(url, attribute):
+    part = urlsplit(html.unescape(url))
+    if part.scheme or part.netloc or not part.path:
+        return url
+    path = posixpath.normpath(part.path)
+    fragment = '#' + part.fragment if part.fragment else ''
+    query = '?' + part.query if part.query else ''
+    if path.endswith('.md') and path[:-3] in PAGES:
+        return path[:-3]+'.html'+query+fragment
+    if path.startswith('../'):
+        target=path[3:]
+        if attribute == 'src':
+            target_url=REPO.replace('github.com','raw.githubusercontent.com')+'/main/'+quote(target)
+        else:
+            directory = (DOCS.parent / target).is_dir() or part.path.endswith('/')
+            target_url=REPO+('/tree/main/' if directory else '/blob/main/')+quote(target)
+        return target_url+query+fragment
+    return url
+
+def navigation(current):
+    active = 'approach' if current=='methodology' else 'developer-guide' if current in {'architecture','validation'} else current
+    return ''.join(f'<a href="{key}.html"'+(' aria-current="page"' if key==active else '')+f'>{E(label)}</a>' for key,label in NAV)
+
+def render(name):
+    source=(DOCS/f'{name}.md').read_text(encoding='utf-8')
+    title=source.splitlines()[0].removeprefix('# ')
+    if name=='index':
+        source=source.split('\n## Documentation\n')[0]
+    result=subprocess.run(['pandoc','--from=gfm','--to=html5','--wrap=none'],input=source,text=True,capture_output=True,check=True)
+    body=re.sub(r'\b(href|src)="([^"]+)"',lambda m:f'{m[1]}="{E(url_for(m[2],m[1]),quote=True)}"',result.stdout)
+    if name=='index':
+        cards=''.join(f'<a class="doc-card" href="{key}.html"><h3>{E(label)} <span aria-hidden="true">→</span></h3><p>{E(CONFIG["nav_descriptions"][key])}</p></a>' for key,label in NAV if key!='index')
+        body+=f'<section class="start"><h2>Explore the documentation</h2><div class="cards">{cards}</div></section>'
+    toc=re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',body,re.S)
+    toc_links=''.join(f'<li><a href="#{E(i)}">{re.sub("<[^>]+>","",t)}</a></li>' for i,t in toc)
+    sidebar=(f'<aside class="outline" aria-label="On this page"><div>On this page</div><ul>{toc_links}</ul></aside>' if name!='index' and toc else '')
+    layout='article-grid' if sidebar else 'article-single'
+    labels=dict(NAV)
+    order=[k for k,_ in NAV]
+    related=''
+    if name in order:
+        i=order.index(name)
+        previous=f'<a href="{order[i-1]}.html"><small>Previous</small>{E(labels[order[i-1]])}</a>' if i>0 else '<span></span>'
+        nxt=f'<a href="{order[i+1]}.html"><small>Next</small>{E(labels[order[i+1]])}</a>' if i+1<len(order) else '<span></span>'
+        related=f'<nav aria-label="Adjacent pages" class="adjacent">{previous}{nxt}</nav>'
+    else:
+        parent='approach' if name=='methodology' else 'developer-guide'
+        related=f'<nav aria-label="Back"><a href="{parent}.html">← Back to {E(labels[parent])}</a></nav>'
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{E(CONFIG['summary'],quote=True)}">
+  <title>{E(title)} | {E(CONFIG['short'])} Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="{E(CONFIG['short'].lower())}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">{E(CONFIG['short'])}</span><span>{E(CONFIG['title'].split(' (')[0])}<small>Documentation</small></span></a>
+      <div class="external"><a href="{E(REPO)}">GitHub repository ↗</a><a href="{E(CONFIG['app'])}">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation">{navigation(name)}</nav>
+  </header>
+  <main id="main" class="{layout}">
+    <article>{body}{related}</article>
+    {sidebar}
+  </main>
+  <footer><span>{E(CONFIG['title'])}</span><a href="{E(REPO)}/blob/main/docs/{name}.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>
+'''
+
+if __name__ == '__main__':
+    for page in sorted(PAGES):
+        (DOCS/f'{page}.html').write_text(render(page),encoding='utf-8')
+    print(f'Rendered {len(PAGES)} documentation pages.')

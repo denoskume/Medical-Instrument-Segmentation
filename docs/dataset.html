@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.">
+  <title>Dataset | MIS Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="mis">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">MIS</span><span>Medical Instrument Segmentation<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation">GitHub repository ↗</a><a href="https://medical-instrument-segmentation.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html" aria-current="page">Dataset</a><a href="approach.html">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-single">
+    <article><h1 id="dataset">Dataset</h1>
+<p>A single fluoroscopic acquisition contains paired manual instrument annotations.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number of images</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>Image resolution</td>
+<td>512 × 512 pixels</td>
+</tr>
+<tr class="odd">
+<td>Frame numbers</td>
+<td>201–291</td>
+</tr>
+<tr class="even">
+<td>Frame interval</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>Instruments</td>
+<td>Guidewire and microcatheter</td>
+</tr>
+<tr class="even">
+<td>Segmentation type</td>
+<td>Binary</td>
+</tr>
+<tr class="odd">
+<td>Annotation tolerance</td>
+<td>2-pixel radius dilation</td>
+</tr>
+</tbody>
+</table>
+<p>Both instrument annotations are combined into a single foreground class.</p>
+<p>Source: <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/data/raw/catheter.zip"><code>data/raw/catheter.zip</code></a>. See the <a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/data/README.md">dataset documentation</a> for file structure and storage conventions.</p>
+<p>Explore the images and reference masks in <a href="https://medical-instrument-segmentation.streamlit.app/?view=dataset">Streamlit — Dataset</a>.</p>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="getting-started.html"><small>Previous</small>Getting started</a><a href="approach.html"><small>Next</small>Methodology</a></nav></article>
+    
+  </main>
+  <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/dataset.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

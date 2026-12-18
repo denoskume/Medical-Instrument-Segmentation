@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.">
+  <title>Methodology | MIS Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="mis">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">MIS</span><span>Medical Instrument Segmentation<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation">GitHub repository ↗</a><a href="https://medical-instrument-segmentation.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html" aria-current="page">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-grid">
+    <article><h1 id="methodology">Methodology</h1>
+<h2 id="technical-challenges">Technical Challenges</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Challenge</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Low contrast between instruments and anatomical tissue</td>
+<td>Contrast stretching, Gaussian smoothing and Butterworth filtering to enhance motion responses</td>
+</tr>
+<tr class="even">
+<td>False detections in the background</td>
+<td>Comparison of fixed thresholding, Otsu and Gaussian mixture segmentation; connected-component filtering</td>
+</tr>
+<tr class="odd">
+<td>Loss of thin instrument segments during filtering</td>
+<td>Selection of a 22-pixel minimum component span to balance false detections and missed instruments</td>
+</tr>
+<tr class="even">
+<td>Foreground sparsity</td>
+<td>Targeted sampling of instrument pixels, hard negatives and background pixels</td>
+</tr>
+<tr class="odd">
+<td>Weak or fragmented instrument predictions</td>
+<td>Beam search to reconstruct a continuous instrument path from pixel-level probabilities</td>
+</tr>
+<tr class="even">
+<td>Temporal dependence between frames</td>
+<td>Two-frame test folds with neighbouring frames excluded from training</td>
+</tr>
+<tr class="odd">
+<td>Numerical consistency across implementations</td>
+<td>Comparison of OpenCV and SciPy/NumPy outputs, with exact checks of probability maps and segmentation masks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="methodology-1">Methodology</h2>
+<h3 id="segmentation-approaches">Segmentation Approaches</h3>
+<div align="center">
+  <img src="images/approach-comparison.svg" alt="Side-by-side workflows: Classical Approach and ML-based Approach with mean Dice on nine common frames" width="740">
+</div>
+
+<h3 id="image-processing">Image Processing</h3>
+<p>Classical segmentation uses motion contrast relative to the background frame, followed by percentile stretching, Gaussian and Butterworth filtering, fixed thresholding and connected-component filtering. The selected minimum component span is 22 pixels.</p>
+<h3 id="feature-extraction">Feature Extraction</h3>
+<p>The 44 pixel-level features comprise 2 normalized coordinates, 23 appearance features and 19 temporal features.</p>
+<h3 id="machine-learning">Machine Learning</h3>
+<p>The Extra Trees classifier uses 32 trees and a minimum leaf size of 3. Five consecutive two-frame test folds hold out the evaluated pair and exclude its immediate neighbours from supervised training. The image-only temporal background uses the full acquisition retrospectively.</p>
+<p>The held-out probability maps are evaluated using a fixed threshold of 0.5 and a beam search path tracing method with a lower-edge entry prior. This isolates the contribution of tracing without additional training.</p>
+<p>See the <a href="methodology.html">scientific methodology</a> and <a href="architecture.html">architecture</a> for implementation details. Explore the intermediate image stages in <a href="https://medical-instrument-segmentation.streamlit.app/?view=processing">Streamlit — Processing</a>.</p>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="dataset.html"><small>Previous</small>Dataset</a><a href="results.html"><small>Next</small>Results</a></nav></article>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#technical-challenges">Technical Challenges</a></li><li><a href="#methodology-1">Methodology</a></li></ul></aside>
+  </main>
+  <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/approach.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

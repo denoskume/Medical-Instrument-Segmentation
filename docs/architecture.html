@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.">
+  <title>Architecture and dependency boundaries | MIS Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="mis">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">MIS</span><span>Medical Instrument Segmentation<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation">GitHub repository ↗</a><a href="https://medical-instrument-segmentation.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html" aria-current="page">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-grid">
+    <article><h1 id="architecture-and-dependency-boundaries">Architecture and dependency boundaries</h1>
+<p>The command-line workflow is responsible for data ingestion, training, decoding and durable artifacts. Streamlit reads completed runs and invokes reusable processing and analysis operators; it does not duplicate model training.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Package</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Acquisition</td>
+<td><code>fluoroscopy.data</code></td>
+<td>Ordered source decoding, pair validation, quality audit and data snapshots</td>
+</tr>
+<tr class="even">
+<td>Processing</td>
+<td><code>fluoroscopy.processing</code></td>
+<td>Contrast, spatial filtering and frequency transforms</td>
+</tr>
+<tr class="odd">
+<td>Segmentation</td>
+<td><code>fluoroscopy.segmentation</code></td>
+<td>Motion baseline, thresholding, morphology, continuous path search</td>
+</tr>
+<tr class="even">
+<td>Learning</td>
+<td><code>fluoroscopy.learning</code></td>
+<td>Named feature channels, deterministic pixel sampling and guarded temporal folds</td>
+</tr>
+<tr class="odd">
+<td>Evaluation</td>
+<td><code>fluoroscopy.evaluation</code></td>
+<td>Metrics, paired studies, statistics, geometry and operator comparison</td>
+</tr>
+<tr class="even">
+<td>Reporting</td>
+<td><code>fluoroscopy.reporting</code></td>
+<td>Pandas table access, Rich presentation, figures, exact PNG export and HTML review</td>
+</tr>
+<tr class="odd">
+<td>Orchestration</td>
+<td><code>fluoroscopy.pipeline</code></td>
+<td>Coordinate the numerical stages and artifact lifecycle</td>
+</tr>
+<tr class="even">
+<td>Entry points</td>
+<td><code>scripts/</code>, <code>experiments/</code>, <code>streamlit_app.py</code></td>
+<td>Execute workflows without embedding their implementation</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid"><code>flowchart LR
+    R[data/raw] --&gt; A[Decode and validate]
+    A --&gt; I[data/interim]
+    A --&gt; P[data/processed]
+    P --&gt; C[Classical experiments]
+    P --&gt; F[Feature maps]
+    F --&gt; M[Guarded classifier]
+    M --&gt; T[Continuous tracing]
+    C --&gt; E[Paired evaluation]
+    T --&gt; E
+    E --&gt; O[outputs/tables and masks]
+    O --&gt; S[Streamlit review]
+    E --&gt; L[Rich reporting and logs]</code></pre>
+<h2 id="design-decisions">Design decisions</h2>
+<ul>
+<li><strong>Editable src-layout:</strong> the CLI, experiments and application import one package. The root contains configuration, documentation and application entry points, not algorithm scripts.</li>
+<li><strong>Data boundaries:</strong> the source archive remains immutable. Interim arrays retain decoded intensity and separate tracings. Processed data records the actual normalized inputs, expanded labels and parameter digest. Data artifacts do not silently become cached training inputs.</li>
+<li><strong>Configuration:</strong> <code>configs/pipeline.yaml</code>, <code>configs/model.yaml</code> and <code>configs/experiments.yaml</code> are read at startup; the manifest records their values. Changes are explicit experimental decisions. The default 44-channel schema and deterministic prediction reduction are enforced.</li>
+<li><strong>Backend scope:</strong> a context variable restores the operator selection even after an error. OpenCV uses explicit footprints, border modes and connectivity. SciPy supplies specialized Gaussian derivatives and convolutions. NumPy performs the simple fixed threshold.</li>
+<li><strong>Presentation boundary:</strong> Pandas holds full-precision values. Rich renders selected tables while a separate numerical transcript supports recorded-result regression. The HTML reader embeds maintainable CSS/JavaScript templates for offline operation.</li>
+<li><strong>Completion:</strong> the run status distinguishes running, failed and complete states. Streamlit automatically loads acquisition arrays and associated tables when a completed run is available, falling back to recorded numerical tables only if completed-run artifacts are absent. The source archive and recorded derived outputs are included in the repository.</li>
+</ul>
+<h2 id="dependency-direction">Dependency direction</h2>
+<p>Numerical modules depend on settings and image operators, not on Streamlit. The pipeline composes numerical and reporting modules. CLI and web entry points use the installed package. The repository is the workspace for YAML settings and editable deployment.</p>
+<nav aria-label="Back"><a href="developer-guide.html">← Back to Developer guide</a></nav></article>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#design-decisions">Design decisions</a></li><li><a href="#dependency-direction">Dependency direction</a></li></ul></aside>
+  </main>
+  <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/architecture.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

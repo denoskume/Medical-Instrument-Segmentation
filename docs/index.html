@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.">
+  <title>Medical Instrument Segmentation (MIS) | MIS Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="mis">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">MIS</span><span>Medical Instrument Segmentation<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation">GitHub repository ↗</a><a href="https://medical-instrument-segmentation.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html" aria-current="page">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-single">
+    <article><h1 id="medical-instrument-segmentation-mis">Medical Instrument Segmentation (MIS)</h1>
+<p>An experimental pipeline for segmentation and continuous tracing of guidewires and microcatheters in fluoroscopic images, comparing motion-based processing, Extra Trees pixel classification and beam search.</p>
+<h2 id="overview">Overview</h2>
+<p>Guidewires and microcatheters appear as thin, low-contrast structures against anatomical tissue in fluoroscopic images. Noise and complex backgrounds make reliable detection and continuous tracing difficult.</p>
+<h2 id="objective">Objective</h2>
+<p>Design and validate a segmentation pipeline by comparing motion-based segmentation, supervised pixel classification and continuous path tracing for accuracy and structural continuity. Evaluate the computational performance of OpenCV and SciPy/NumPy implementations on the studied acquisition.</p>
+<h2 id="project-highlights">Project Highlights</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Mean Dice (10 frames)</th>
+<th style="text-align: center;">Mean IoU (10 frames)</th>
+<th style="text-align: center;">Pixel-level features</th>
+<th style="text-align: center;">Automated tests</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><strong>88.19%</strong></td>
+<td style="text-align: center;"><strong>79.05%</strong></td>
+<td style="text-align: center;"><strong>44</strong></td>
+<td style="text-align: center;"><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml"><strong>CI status</strong></a></td>
+</tr>
+</tbody>
+</table>
+<p>Recorded results on ten fluoroscopic frames from one acquisition, using the dilated reference mask described in <a href="dataset.html#dataset">Dataset</a>. The automated test status is tracked by GitHub Actions; see <a href="developer-guide.html#validation">Validation</a>.</p>
+<section class="start"><h2>Explore the documentation</h2><div class="cards"><a class="doc-card" href="getting-started.html"><h3>Getting started <span aria-hidden="true">→</span></h3><p>Set up Python and run the pipeline or dashboard.</p></a><a class="doc-card" href="dataset.html"><h3>Dataset <span aria-hidden="true">→</span></h3><p>Explore the source recordings, annotations and data conventions.</p></a><a class="doc-card" href="approach.html"><h3>Methodology <span aria-hidden="true">→</span></h3><p>Understand the experimental design and processing stages.</p></a><a class="doc-card" href="results.html"><h3>Results <span aria-hidden="true">→</span></h3><p>Review recorded metrics, comparisons and limitations.</p></a><a class="doc-card" href="developer-guide.html"><h3>Developer guide <span aria-hidden="true">→</span></h3><p>Inspect architecture, dependencies and verification procedures.</p></a><a class="doc-card" href="demo.html"><h3>Demo <span aria-hidden="true">→</span></h3><p>Explore the live application and its views.</p></a><a class="doc-card" href="references.html"><h3>References <span aria-hidden="true">→</span></h3><p>Find research sources and project credits.</p></a></div></section><nav aria-label="Adjacent pages" class="adjacent"><span></span><a href="getting-started.html"><small>Next</small>Getting started</a></nav></article>
+    
+  </main>
+  <footer><span>Medical Instrument Segmentation (MIS)</span><a href="https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/docs/index.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>
