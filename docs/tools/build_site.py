@@ -6,6 +6,7 @@ Commit the generated HTML alongside any source Markdown changes.
 """
 from pathlib import Path
 import html
+import hashlib
 import json
 import posixpath
 import re
@@ -18,6 +19,8 @@ NAV = CONFIG['nav']
 PAGES = set(CONFIG['pages'])
 REPO = CONFIG['repository']
 E = html.escape
+STYLE_BYTES = (DOCS / 'site.css').read_bytes()
+STYLE_FILE = f'site-{hashlib.sha256(STYLE_BYTES).hexdigest()[:12]}.css'
 
 def url_for(url, attribute):
     part = urlsplit(html.unescape(url))
@@ -85,7 +88,7 @@ def render(name):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{E(CONFIG['summary'],quote=True)}">
   <title>{E(title)} | {E(CONFIG['short'])} Documentation</title>
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="{STYLE_FILE}">
 </head>
 <body class="{E(CONFIG['short'].lower())}">
   <a class="skip" href="#main">Skip to content</a>
@@ -117,6 +120,8 @@ def render(name):
     return re.sub(r'<a\b[^>]*>', open_external, page)
 
 if __name__ == '__main__':
+    # Content-addressed CSS prevents stale styles after a Pages deployment.
+    (DOCS / STYLE_FILE).write_bytes(STYLE_BYTES)
     for page in sorted(PAGES):
         (DOCS/f'{page}.html').write_text(render(page),encoding='utf-8')
     print(f'Rendered {len(PAGES)} documentation pages.')
