@@ -6,6 +6,8 @@ An experimental pipeline for segmentation and continuous tracing of guidewires a
 
 Recorded mean Dice: **0.8819** on ten frames from one acquisition with a two-pixel-dilated reference mask. These are experimental results, not clinical validation.
 
+<a href="https://denoskume.github.io/portfolio/#/mis" target="_blank" rel="noopener noreferrer">Read the project report</a>
+
 ## Quick start
 
 ```bash
@@ -15,14 +17,10 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-See the [getting started guide](https://denoskume.github.io/Medical-Instrument-Segmentation/getting-started.html) for environment setup and experiment commands.
+<a href="https://denoskume.github.io/portfolio/#/mis/methodology/implementation" target="_blank" rel="noopener noreferrer">Reproduction steps</a>
 
-## Links
+## Project documentation
 
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/" target="_blank" rel="noopener noreferrer">Documentation</a>
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/dataset.html" target="_blank" rel="noopener noreferrer">Dataset</a>
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/approach.html" target="_blank" rel="noopener noreferrer">Methodology</a>
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/results.html" target="_blank" rel="noopener noreferrer">Results and limitations</a>
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/developer-guide.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/demo.html" target="_blank" rel="noopener noreferrer">Demo</a> · <a href="https://medical-instrument-segmentation.streamlit.app/" target="_blank" rel="noopener noreferrer">Live application</a>
-- <a href="https://denoskume.github.io/Medical-Instrument-Segmentation/references.html" target="_blank" rel="noopener noreferrer">References and credits</a>
+<a href="https://denoskume.github.io/portfolio/#/mis/overview" target="_blank" rel="noopener noreferrer">Overview</a> · <a href="https://denoskume.github.io/portfolio/#/mis/data" target="_blank" rel="noopener noreferrer">Data</a> · <a href="https://denoskume.github.io/portfolio/#/mis/methodology" target="_blank" rel="noopener noreferrer">Methodology</a> · <a href="https://denoskume.github.io/portfolio/#/mis/results" target="_blank" rel="noopener noreferrer">Results</a> · <a href="https://denoskume.github.io/portfolio/#/mis/discussion" target="_blank" rel="noopener noreferrer">Discussion</a>
+
+<a href="https://medical-instrument-segmentation.streamlit.app/" target="_blank" rel="noopener noreferrer">Live application</a> · <a href="https://denoskume.github.io/portfolio/#/mis/discussion/references" target="_blank" rel="noopener noreferrer">References and credits</a>
