@@ -92,7 +92,7 @@
   "display_local_contrast_gain": 0.7,
   "display_local_sigma_px": 10,
   "task": "Offline retrospective technical evaluation",
-  "input_sha256": "c291eea30db60c96b8d6cea49ea0d1ff2630ca13be302cc134f8238ec865742e",
+  "input_sha256": "d6d2f0de2ea9c57702ab6f2d194d403d2775e1ddc241e38b60feb45874a59551",
   "frame_numbers": [
     201,
     211,
@@ -284,6 +284,6 @@
     "pandas": "2.2.3",
     "scikit-image": "0.26.0"
   },
-  "python_version": "3.12.9",
+  "python_version": "3.12.16",
   "opencv_version": "4.13.0"
 }

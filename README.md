@@ -787,3 +787,7 @@ Data Science, Signal and Image Processing
 **Academic supervisor** · [Prof. Diana Mateus](https://research.ec-nantes.fr/fr/annuaire/diana-mateus-lamus), Centrale Nantes / LS2N
 
 [GitHub](https://github.com/denoskume) · [LinkedIn](https://www.linkedin.com/in/denoskume)
+
+### License
+
+The [MIT License](LICENSE) covers the original code by Denos Kume. It excludes other contributors’ work and third-party material. The fluoroscopy images, tracings and derived visuals are shared with permission for this project and are excluded from the software license.

@@ -1,6 +1,6 @@
 Loaded 10 frames of 512 × 512 pixels.
 Background reference: 201 | Subsequent frames: 9
-Paired inputs verified for 10 frames. Source SHA-256: c291eea30db60c96b8d6cea49ea0d1ff2630ca13be302cc134f8238ec865742e
+Paired inputs verified for 10 frames. Source SHA-256: d6d2f0de2ea9c57702ab6f2d194d403d2775e1ddc241e38b60feb45874a59551
 Difference only | nine-frame means
 SAD: 2645.889   MSE: 0.010   PSNR (dB): 20.350   SNR (dB): 20.306   Dice: 0.001   IoU: 0.000
 Contrast stretching | nine-frame means

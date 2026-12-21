@@ -14,6 +14,10 @@ The source archive and selected derived research results are publicly accessible
 
 The repository includes the acquisition and recorded results for research and educational use.
 
+## Image metadata
+
+The distributed ZIP contains only the 10 PNG frames and 20 TIFF tracings. The images were re-encoded without source file paths or embedded editing metadata. Decoded pixels were checked against the acquisition using Pillow and OpenCV. Use the current ZIP with the corresponding reference transcript for strict verification.
+
 ## Storage contract
 
 - `raw/`: source ZIP; immutable.
