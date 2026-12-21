@@ -1,4 +1,15 @@
-"""Medical Instrument Segmentation — official research dashboard."""
+"""Medical Instrument Segmentation — official research dashboard.
+
+Usage
+-----
+    streamlit run streamlit_app.py
+
+Workflow
+--------
+Load recorded tables and available review arrays. Route the selected view
+while retaining a valid frame selection. The dashboard reads completed runs
+without training the model.
+"""
 import json
 import pandas as pd
 import streamlit as st
@@ -49,7 +60,13 @@ NAV_ICONS = {
 
 
 def navigate(page):
-    """Update the view without opening a new tab or losing the selected frame."""
+    """Update the view without opening a new tab or losing the selected frame.
+
+    Parameters
+    ----------
+    page : str
+        Dashboard view selected in the navigation panel.
+    """
     params = {"view": page.lower()}
     frame = st.query_params.get("frame", "")
     if arrays is not None and frame.isdigit():

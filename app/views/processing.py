@@ -13,7 +13,16 @@ from app.chart_layout import show_paired_chart
 
 
 def render(arrays, tables):
-    """Show intermediate processing stages and the measured effect of filtering choices."""
+    """Show intermediate processing stages and the measured effect of filtering
+    choices.
+
+    Parameters
+    ----------
+    arrays : dict, optional
+        Review arrays indexed in acquisition order, if available.
+    tables : dict
+        Named result tables for the current acquisition.
+    """
     trials = tables.get("trial_metrics")
     spans = tables.get("span_analysis")
     with st.container(key="mis2_processing_pair", gap="small"):

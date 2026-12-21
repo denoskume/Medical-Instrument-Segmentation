@@ -4,12 +4,29 @@ import streamlit as st
 
 
 def observation(text):
-    """Keep interpretations visually secondary to the figure."""
+    """Keep interpretations visually secondary to the figure.
+
+    Parameters
+    ----------
+    text : str
+        Text displayed below the associated figure or table.
+    """
     st.markdown(text)
 
 
 def approach_observation(paired):
-    """Compare mean Dice and count learned wins on the same frames."""
+    """Compare mean Dice and count learned wins on the same frames.
+
+    Parameters
+    ----------
+    paired : DataFrame
+        Results on frames shared by the compared methods.
+
+    Returns
+    -------
+    str
+        Mean overlap and the number of frames won by the learned approach.
+    """
     classical = paired["Classical Approach"]
     learned = paired["Dice"]
     gain = (learned.mean() - classical.mean()) * 100
@@ -23,7 +40,20 @@ def approach_observation(paired):
 
 
 def trial_observation(trials, method_column):
-    """Summarize valid trial Dice scores using the supplied method column."""
+    """Summarize valid trial Dice scores using the supplied method column.
+
+    Parameters
+    ----------
+    trials : DataFrame
+        One row per preprocessing or segmentation trial.
+    method_column : str
+        Column identifying the trial method.
+
+    Returns
+    -------
+    str
+        Best and worst valid Dice results or a missing-data message.
+    """
     valid = trials.dropna(subset=["Dice"])
     if valid.empty:
         return "No valid Dice scores are available for this comparison."
@@ -37,7 +67,20 @@ def trial_observation(trials, method_column):
 
 
 def span_observation(spans, selected_span):
-    """Explain the selected span using measured overlap and false positive counts."""
+    """Explain the selected span using measured overlap and false positive counts.
+
+    Parameters
+    ----------
+    spans : DataFrame
+        Measured overlap and error counts by component span.
+    selected_span : int
+        Minimum retained width or height in pixels.
+
+    Returns
+    -------
+    str
+        Comparison of the selected span with the highest mean Dice.
+    """
     valid = spans.dropna(subset=["mean_dice", "minimum_dice"])
     if valid.empty:
         return "No valid Dice scores are available for this comparison."
@@ -55,7 +98,20 @@ def span_observation(spans, selected_span):
 
 
 def metric_observation(data, metric):
-    """Describe finite per-frame measurements in the units of the selected metric."""
+    """Describe finite per-frame measurements in the units of the selected metric.
+
+    Parameters
+    ----------
+    data : DataFrame
+        Observations for the displayed metric.
+    metric : str
+        Column to summarize across frames.
+
+    Returns
+    -------
+    str
+        Finite measurement range with frame IDs or a missing-data message.
+    """
     valid = data[["frame", metric]].replace([np.inf, -np.inf], np.nan).dropna()
     if valid.empty:
         return "No finite values are available."
@@ -84,7 +140,19 @@ def metric_observation(data, metric):
 
 
 def paired_observation(paired):
-    """Interpret overlap and centerline scores for methods evaluated on shared frames."""
+    """Interpret overlap and centerline scores for methods evaluated on shared
+    frames.
+
+    Parameters
+    ----------
+    paired : DataFrame
+        Results on frames shared by the compared methods.
+
+    Returns
+    -------
+    str
+        Methods leading on overlap and centerline agreement.
+    """
     valid = paired.dropna(subset=["mean_dice", "mean_cldice"])
     if valid.empty:
         return "No valid overlap and centerline scores are available."
@@ -106,7 +174,18 @@ def paired_observation(paired):
 
 
 def benchmark_observation(results):
-    """Compare positive paired runtimes without assuming which backend is faster."""
+    """Compare positive paired runtimes without assuming which backend is faster.
+
+    Parameters
+    ----------
+    results : DataFrame
+        Paired reference and OpenCV timings.
+
+    Returns
+    -------
+    str
+        Observed timing comparison restricted to positive paired durations.
+    """
     valid = results.loc[(results["reference_ms"] > 0) & (results["opencv_ms"] > 0)].copy()
     if valid.empty:
         return "No positive paired execution times are available."
@@ -128,7 +207,23 @@ def benchmark_observation(results):
 
 
 def segmentation_observation(tables, frame, reference):
-    """Explain the selected frame comparison or its role as the background reference."""
+    """Explain the selected frame comparison or its role as the background
+    reference.
+
+    Parameters
+    ----------
+    tables : dict
+        Named result tables for the current acquisition.
+    frame : int
+        Acquisition ID, distinct from its array offset.
+    reference : bool
+        True when displaying the background frame without a paired comparison.
+
+    Returns
+    -------
+    str
+        Frame-specific comparison or an explanation of the reference frame.
+    """
     if reference:
         return "This image is the background used by the Classical Approach. It is not included in the comparison between the two methods."
     comparison = tables.get("frame_comparison")
@@ -146,7 +241,18 @@ def segmentation_observation(tables, frame, reference):
 
 
 def dataset_observation(mask):
-    """Describe the instrument region visible in the selected annotation."""
+    """Describe the instrument region visible in the selected annotation.
+
+    Parameters
+    ----------
+    mask : ndarray
+        Selected instrument annotation in display coordinates.
+
+    Returns
+    -------
+    str
+        Description of the foreground shown in the annotation.
+    """
     count = int(np.count_nonzero(mask == 0))
     fraction = count / mask.size
     text = f"The white reference mask marks {count:,} instrument pixels out of {mask.size:,} ({fraction:.2%})."

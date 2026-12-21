@@ -9,7 +9,18 @@ import streamlit as st
 
 @st.cache_data(show_spinner=False)
 def image_uri(view):
-    """Encode the displayed grayscale array without cropping or distortion."""
+    """Encode the displayed grayscale array without cropping or distortion.
+
+    Parameters
+    ----------
+    view : ndarray
+        Grayscale values clipped to [0, 1] before conversion to PNG.
+
+    Returns
+    -------
+    str
+        Base64 PNG data URI suitable for an HTML image source.
+    """
     output = BytesIO()
     pixels = np.rint(np.clip(view, 0, 1) * 255).astype(np.uint8)
     Image.fromarray(pixels).save(output, format="PNG")
@@ -17,7 +28,24 @@ def image_uri(view):
 
 
 def frame_metrics(tables, frame, reference):
-    """Format classical Dice, learned Dice and point gain, marking reference comparisons unavailable."""
+    """Format classical Dice, learned Dice and point gain, marking reference
+    comparisons unavailable.
+
+    Parameters
+    ----------
+    tables : dict
+        Named result tables for the current acquisition.
+    frame : int
+        Acquisition ID, distinct from its array offset.
+    reference : bool
+        True when displaying the background frame without a paired comparison.
+
+    Returns
+    -------
+    tuple
+        Formatted classical Dice, traced Dice and point gain, with N/A for
+        unavailable comparisons.
+    """
     comparison = tables.get("frame_comparison")
     rows = comparison.loc[comparison["frame"] == frame] if comparison is not None else []
     if len(rows) == 0:

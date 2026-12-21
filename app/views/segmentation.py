@@ -10,7 +10,20 @@ from app.ui import cards, facts, frames_grid, frame_selector, panel_title, note,
 
 
 def render(arrays, tables):
-    """Show aligned masks, per-frame scores and the prediction download."""
+    """Show aligned masks, per-frame scores and the prediction download.
+
+    Parameters
+    ----------
+    arrays : dict, optional
+        Review arrays indexed in acquisition order, if available.
+    tables : dict
+        Named result tables for the current acquisition.
+
+    Returns
+    -------
+    tuple or None
+        Image, reference, prediction and frame ID when review data exists.
+    """
     if arrays is None:
         st.info("Processed acquisition unavailable. Recorded metrics are available below.")
         if "frame_comparison" in tables:
@@ -69,7 +82,16 @@ def render(arrays, tables):
 
 
 def render_details(details, tables):
-    """Preserve the error overlay and exact metrics; export lives in Frame controls."""
+    """Preserve the error overlay and exact metrics; export lives in Frame
+    controls.
+
+    Parameters
+    ----------
+    details : tuple
+        Selected image, target, prediction and frame number.
+    tables : dict
+        Named result tables for the current acquisition.
+    """
     image, target, prediction, number = details
     st.image(error_overlay(image, target, prediction), width=400,
              caption="Green: correct · Orange: false positives · Blue: missed foreground")

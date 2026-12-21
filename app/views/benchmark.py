@@ -12,7 +12,18 @@ from app.ui import cards, facts, panel_title, note, frame_selector
 
 
 def benchmark_chart(results):
-    """Compare actual milliseconds on a zero-based, readable linear scale."""
+    """Compare actual milliseconds on a zero-based, readable linear scale.
+
+    Parameters
+    ----------
+    results : DataFrame
+        Paired reference and OpenCV timings.
+
+    Returns
+    -------
+    Figure
+        Paired operator times on a common scale in milliseconds.
+    """
     labels = {"reference_ms": "SciPy / NumPy", "opencv_ms": "OpenCV"}
     display = results.rename(columns=labels)
     display["operation"] = display["operation"].replace({"Fixed threshold (NumPy)": "Fixed threshold"})
@@ -41,7 +52,15 @@ def benchmark_chart(results):
 
 
 def render(arrays, tables):
-    """Compare backend timings alongside numerical agreement checks."""
+    """Compare backend timings alongside numerical agreement checks.
+
+    Parameters
+    ----------
+    arrays : dict, optional
+        Review arrays indexed in acquisition order, if available.
+    tables : dict
+        Named result tables for the current acquisition.
+    """
     root = ROOT / "outputs" / "benchmarks"
     summary_file, regression_file = root / "operator_summary.csv", root / "full_regression.json"
     recorded = pd.read_csv(summary_file) if summary_file.is_file() else None

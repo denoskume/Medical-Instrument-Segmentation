@@ -14,7 +14,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @st.cache_data
 def read_run(path, modified_at):
-    """Read lossless arrays and associated tables once per completed run. The file timestamps participate in cache invalidation."""
+    """Load the arrays and tables for one completed acquisition.
+
+    Parameters
+    ----------
+    path : Path
+        Completed run root containing arrays and tables.
+    modified_at : object
+        File modification marker included in the Streamlit cache key.
+
+    Returns
+    -------
+    tuple
+        Review arrays and named result tables from the same run.
+    """
     # The modification timestamp invalidates the cache after a new local run.
     root = Path(path)
     with np.load(root / "arrays" / "review_arrays.npz", allow_pickle=False) as archive:
@@ -30,14 +43,35 @@ METHOD_LABELS = {
 
 
 def display_methods(table):
-    """Use public method names without modifying persisted results."""
+    """Use public method names without modifying persisted results.
+
+    Parameters
+    ----------
+    table : DataFrame
+        Scientific results to display.
+
+    Returns
+    -------
+    DataFrame
+        Display labels applied to the method column when present.
+    """
     if "method" not in table.columns:
         return table
     return table.assign(method=table["method"].replace(METHOD_LABELS))
 
 
 def display_table(table, name, *, show_title=True):
-    """A titled table block with an optional, non-redundant interpretation."""
+    """A titled table block with an optional, non-redundant interpretation.
+
+    Parameters
+    ----------
+    table : DataFrame
+        Scientific results to display.
+    name : str
+        Table identifier used for labels and downloads.
+    show_title : bool
+        Include the standard heading when True.
+    """
     with st.container(key=f"mis_table_{name}", gap="small"):
         if show_title:
             st.html(f'<h3 class="mis-table-title">{escape(table_title(name))}</h3>')
@@ -52,7 +86,20 @@ def display_table(table, name, *, show_title=True):
 
 
 def kpi_value_class(label, value):
-    """Use semantic colors only for gains, never for absolute scores."""
+    """Use semantic colors only for gains, never for absolute scores.
+
+    Parameters
+    ----------
+    label : str
+        Display label for the selected indicator.
+    value : object
+        Value to format for display.
+
+    Returns
+    -------
+    str
+        CSS class suffix for the direction of a gain, otherwise an empty string.
+    """
     if label.casefold() not in {"improvement", "dice gain"}:
         return ""
     try:

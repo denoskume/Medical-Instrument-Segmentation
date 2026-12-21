@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Render the documentation Markdown to static HTML using Pandoc 3.x.
+"""Render the project documentation with Pandoc 3.x.
 
-Run from the repository root: python docs/tools/build_site.py
-Commit the generated HTML alongside any source Markdown changes.
+Usage
+-----
+    python docs/tools/build_site.py
+
+Workflow
+--------
+Read docs/site-config.json and the site stylesheet. Convert each listed
+Markdown source, rewrite its links and write the corresponding HTML in
+docs. Keep generated pages together with their source changes.
 """
 from pathlib import Path
 import html
@@ -23,7 +30,21 @@ STYLE_BYTES = (DOCS / 'site.css').read_bytes()
 STYLE_FILE = f'site-{hashlib.sha256(STYLE_BYTES).hexdigest()[:12]}.css'
 
 def url_for(url, attribute):
-    """Resolve a documentation link relative to the generated site or source repository."""
+    """Resolve a documentation link relative to the generated site or source
+    repository.
+
+    Parameters
+    ----------
+    url : str
+        Link or asset address emitted by Pandoc.
+    attribute : str
+        HTML attribute holding the address, such as href or src.
+
+    Returns
+    -------
+    str
+        Rewritten page or resource link with query and fragment preserved.
+    """
     part = urlsplit(html.unescape(url))
     if part.scheme or part.netloc or not part.path:
         return url
@@ -43,12 +64,34 @@ def url_for(url, attribute):
     return url
 
 def navigation(current):
-    """Build site links with the current page marked active."""
+    """Build site links with the current page marked active.
+
+    Parameters
+    ----------
+    current : str
+        Page key used to mark the active navigation item.
+
+    Returns
+    -------
+    str
+        Navigation markup with an active page marker.
+    """
     active = 'approach' if current=='methodology' else 'developer-guide' if current in {'architecture','validation'} else current
     return ''.join(f'<a href="{key}.html"'+(' aria-current="page"' if key==active else '')+f'>{E(label)}</a>' for key,label in NAV)
 
 def render(name):
-    """Convert a Markdown page to HTML and apply the shared navigation and styles."""
+    """Convert a Markdown page to HTML and apply the shared navigation and styles.
+
+    Parameters
+    ----------
+    name : str
+        Markdown page stem from the site configuration.
+
+    Returns
+    -------
+    str
+        Standalone page markup with local navigation and rewritten links.
+    """
     source=(DOCS/f'{name}.md').read_text(encoding='utf-8')
     title=source.splitlines()[0].removeprefix('# ')
     if name=='index':
@@ -114,7 +157,7 @@ def render(name):
     # Leave documentation navigation and in-page anchors in the current tab.
     # Open outbound links (including the live application and GitHub) separately.
     def open_external(match):
-        """Apply external link attributes to HTTP and HTTPS anchors."""
+        """Open HTTP links separately while preserving local navigation."""
         tag = match.group(0)
         href = re.search(r'\bhref="([^"]+)"', tag)
         if href and urlsplit(html.unescape(href.group(1))).scheme in {'http', 'https'}:

@@ -7,7 +7,22 @@ PAIR_HEIGHT = 460
 
 
 def paired_chart(fig, *, label_width=13, frame_ticks=None):
-    """Match plot heights and plotting margins without modifying trace values."""
+    """Match plot heights and plotting margins without modifying trace values.
+
+    Parameters
+    ----------
+    fig : Figure
+        Plotly figure to style or display.
+    label_width : int
+        Maximum characters per wrapped category line.
+    frame_ticks : sequence, optional
+        Explicit acquisition IDs to use as axis ticks.
+
+    Returns
+    -------
+    Figure
+        The same figure with aligned axes and margins.
+    """
     fig.update_layout(
         autosize=True, width=None, height=PAIR_HEIGHT,
         margin=dict(l=58, r=18, t=85, b=125),
@@ -35,6 +50,14 @@ def paired_chart(fig, *, label_width=13, frame_ticks=None):
 
 
 def show_paired_chart(fig, **kwargs):
-    """Apply the shared comparison layout before displaying the Plotly figure."""
+    """Apply the shared comparison layout before displaying the Plotly figure.
+
+    Parameters
+    ----------
+    fig : Figure
+        Plotly figure to style or display.
+    **kwargs : dict
+        Label width and frame tick options forwarded to paired_chart.
+    """
     st.plotly_chart(paired_chart(fig, **kwargs), width="stretch", theme=None,
                     config={"responsive": True, "displayModeBar": False})

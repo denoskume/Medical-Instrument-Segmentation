@@ -1,4 +1,25 @@
-"""Locate numerical discrepancies in saved segmentation experiments."""
+"""Locate disagreements between existing segmentation runs.
+
+Usage
+-----
+    python scripts/diagnose_results.py --outputs outputs
+
+Inputs
+------
+Point --outputs to the parent of the tables, benchmarks and experiments
+directories. Missing pairs are skipped.
+
+Workflow
+--------
+Join corresponding reference and OpenCV tables by observation keys. When
+feature results are available, align the all_44 subset with main-run metrics
+by frame.
+
+Outputs
+-------
+Write difference tables under diagnostics. Inspect the reported comparisons
+before interpreting an empty directory as agreement.
+"""
 
 from pathlib import Path
 import argparse
@@ -8,7 +29,33 @@ from fluoroscopy.reporting.console import render_table
 
 
 def compare_tables(reference, candidate, keys):
-    """Align observations by their identity, not their CSV row position."""
+    """Locate changed cells after aligning rows by observation key.
+
+    Parameters
+    ----------
+    reference : Path
+        Expected CSV file.
+    candidate : Path
+        Observed CSV with the same keys and measurement columns.
+    keys : list of str
+        Columns that jointly identify a unique observation.
+
+    Returns
+    -------
+    DataFrame
+        One row per changed metric with its key, expected value and observed value.
+        Empty when all cells match.
+
+    Raises
+    ------
+    ValueError
+        Keys repeat or the two tables have different observations or columns.
+
+    Notes
+    -----
+    Numeric values use relative and absolute tolerances of 1e-12. Matching
+    missing values are treated as equal.
+    """
     left = pd.read_csv(reference).set_index(keys)
     right = pd.read_csv(candidate).set_index(keys)
     if not left.index.is_unique or not right.index.is_unique:
@@ -33,9 +80,12 @@ def compare_tables(reference, candidate, keys):
 
 
 def main():
-    """Inspect run artifacts for discrepancies with the recorded results."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--outputs", type=Path, default=Path("outputs"))
+    """Export available backend and feature comparisons without rerunning training."""
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/diagnose_results.py --outputs outputs",
+    )
+    parser.add_argument("--outputs", type=Path, default=Path("outputs"), help="Root containing benchmark and experiment outputs.")
     args = parser.parse_args()
     root = args.outputs
     benchmark = root / "benchmarks"

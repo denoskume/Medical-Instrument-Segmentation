@@ -10,7 +10,15 @@ from app.chart_layout import show_paired_chart
 
 
 def render(arrays, tables):
-    """Display evaluation tables and interpret the selected metrics across frames."""
+    """Display evaluation tables and interpret the selected metrics across frames.
+
+    Parameters
+    ----------
+    arrays : dict, optional
+        Review arrays indexed in acquisition order, if available.
+    tables : dict
+        Named result tables for the current acquisition.
+    """
     if not tables:
         st.warning("No completed run available.")
         return

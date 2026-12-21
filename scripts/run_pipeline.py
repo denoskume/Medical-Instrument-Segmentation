@@ -1,7 +1,26 @@
-"""Execute the acquisition workflow and preserve an auditable run transcript.
+"""Reproduce segmentation from one acquisition ZIP.
 
-The console provides a stage-by-stage summary; the full numerical transcript
-is written separately so presentation changes cannot affect regression checks.
+Usage
+-----
+    python scripts/run_pipeline.py --backend opencv
+
+Inputs
+------
+Use --data for the ZIP, --data-root for prepared data and --output for run
+artifacts. The default backend comes from pipeline.yaml. Add --show for
+interactive figures.
+
+Workflow
+--------
+Choose the reference or OpenCV operators, process the paired images and
+annotations, then save the predictions and scores. The detailed transcript
+stays separate from the timestamped progress log so timings cannot affect
+numerical regression.
+
+Outputs
+-------
+Review outputs/logs/run_log.txt and the arrays, tables and figures under the
+selected output root. A missing archive stops the run before processing.
 """
 import argparse
 from contextlib import redirect_stdout
@@ -18,12 +37,23 @@ from fluoroscopy.reporting.console import RunReporter
 
 
 def main() -> None:
-    """Resolve acquisition and output paths, then run segmentation with a saved log."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE)
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "outputs")
-    parser.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data")
-    parser.add_argument("--backend", choices=["reference", "opencv"], default=PIPELINE_SETTINGS["backend"])
+    """Run the acquisition with the parsed paths and close the log handler on exit.
+
+    Notes
+    -----
+    Choose the reference or OpenCV operators, process the paired images and
+    annotations, then save the predictions and scores. The detailed transcript
+    stays separate from the timestamped progress log so timings cannot affect
+    numerical regression.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/run_pipeline.py --backend opencv",
+    )
+    parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE, help="Acquisition ZIP containing images and annotations.")
+    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "outputs", help="Destination for run artifacts.")
+    parser.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data", help="Directory for decoded and normalized acquisition data.")
+    parser.add_argument("--backend", choices=["reference", "opencv"], default=PIPELINE_SETTINGS["backend"], help="Image processing implementation.")
     parser.add_argument("--show", action="store_true", help="Also display plots interactively.")
     args = parser.parse_args()
     if not args.data.is_file():

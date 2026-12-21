@@ -1,4 +1,25 @@
-"""Verify that the complete-feature experiment reproduces the acquisition run."""
+"""Check that all 44 features reproduce the main segmentation run.
+
+Usage
+-----
+    python scripts/verify_experiments.py --run outputs --experiment outputs/experiments/features
+
+Inputs
+------
+Use --run for the acquisition output root and --experiment for a completed
+feature study containing all_44_predictions.npz.
+
+Workflow
+--------
+Check the archive digest and ordered frame IDs before comparing
+probabilities, thresholded masks and traced masks pixel by pixel. A matching
+mean Dice alone could hide changed pixels.
+
+Outputs
+-------
+Write complete_feature_equivalence.csv in the experiment directory. Every
+difference count and maximum absolute error must be zero.
+"""
 
 import argparse
 from fluoroscopy.reporting.console import render_table
@@ -11,7 +32,28 @@ import pandas as pd
 
 
 def compare_complete_features(run_directory, experiment_directory):
-    """Return per-frame probability, threshold and tracing differences for matching archives."""
+    """Measure prediction drift between the main run and the all_44 study.
+
+    Parameters
+    ----------
+    run_directory : Path
+        Completed run containing the review manifest and saved arrays.
+    experiment_directory : Path
+        Feature study containing the summary and full prediction archive.
+
+    Returns
+    -------
+    DataFrame
+        One row per frame with probability mismatch counts, maximum absolute error
+        and changed pixels before and after tracing.
+
+    Raises
+    ------
+    ValueError
+        The source digests or sequence lengths differ.
+    AssertionError
+        Frame identifiers differ in value or order.
+    """
     manifest = json.loads((run_directory / 'review/run_manifest.json').read_text(encoding='utf-8'))
     summary = pd.read_csv(experiment_directory / 'feature_summary.csv')
     if not summary['archive_sha256'].eq(manifest['input_sha256']).all():
@@ -37,10 +79,19 @@ def compare_complete_features(run_directory, experiment_directory):
 
 
 def main():
-    """Save per-frame differences and return a nonzero status on mismatch."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--run', type=Path, default=Path('outputs'))
-    parser.add_argument('--experiment', type=Path, default=Path('outputs/experiments/features'))
+    """Save per-frame differences and report exact agreement.
+
+    Returns
+    -------
+    int
+        Zero only for exact agreement. Invalid or different inputs return one.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/verify_experiments.py --run outputs --experiment outputs/experiments/features",
+    )
+    parser.add_argument('--run', type=Path, default=Path('outputs'), help="Run directory containing the acquisition arrays.")
+    parser.add_argument('--experiment', type=Path, default=Path('outputs/experiments/features'), help="Feature study directory containing all_44_predictions.npz.")
     args = parser.parse_args()
     try:
         differences = compare_complete_features(args.run, args.experiment)

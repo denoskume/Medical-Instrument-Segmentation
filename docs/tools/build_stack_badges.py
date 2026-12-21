@@ -1,4 +1,15 @@
-"""Create self-contained technology badges for the MIS README."""
+"""Build standalone SVG badges for the README.
+
+Usage
+-----
+    python docs/tools/build_stack_badges.py
+
+Workflow
+--------
+Run from the repository root with network access to Devicon. Validate
+each SVG and embed the artwork in docs/images/stack. The resulting
+badges require no remote image requests when viewed.
+"""
 from pathlib import Path
 from urllib.request import urlopen
 from xml.etree import ElementTree as ET
@@ -19,7 +30,26 @@ TECHNOLOGIES = [
 
 
 def make_badge(slug, label, width):
-    """Embed the original Devicon SVG in a white, bordered badge."""
+    """Embed the original Devicon SVG in a white, bordered badge.
+
+    Parameters
+    ----------
+    slug : str
+        Devicon identifier used in the source URL and output filename.
+    label : str
+        Technology name used for visible and accessible text.
+    width : int
+        Badge width in SVG pixels.
+
+    Raises
+    ------
+    ValueError
+        The downloaded icon is missing its SVG root or viewBox.
+
+    Notes
+    -----
+    The build fetches the logo once and embeds it under docs/images/stack.
+    """
     with urlopen(f"{BASE}/{slug}/{slug}-original.svg", timeout=30) as response:
         logo = ET.fromstring(response.read())
     if logo.tag != f"{{{SVG}}}svg" or not logo.get("viewBox"):

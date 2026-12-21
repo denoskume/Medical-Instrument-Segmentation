@@ -13,7 +13,26 @@ SYMBOLS = ["circle", "diamond", "square", "triangle-up"]
 
 
 def readable_chart(fig, colors=None, *, title, x_title, y_title):
-    """Apply shared chart typography and trace styles without changing data."""
+    """Apply shared chart typography and trace styles without changing data.
+
+    Parameters
+    ----------
+    fig : Figure
+        Plotly figure to style or display.
+    colors : sequence, optional
+        Trace colors in display order.
+    title : str
+        Heading shown above the content.
+    x_title : str
+        Horizontal axis label including units.
+    y_title : str
+        Vertical axis label including units.
+
+    Returns
+    -------
+    Figure
+        Styled Plotly figure with unchanged trace values.
+    """
     colors = colors or PALETTE
     for i, trace in enumerate(fig.data):
         color = colors[i % len(colors)]

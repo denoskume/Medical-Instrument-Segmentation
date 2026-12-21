@@ -35,6 +35,8 @@ def check_contract(node, path):
         arg.arg for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs)
         if arg.arg != "self"
     ]
+    if args.kwarg:
+        expected.append("**" + args.kwarg.arg)
     section = doc.partition("Parameters\n----------\n")[2].split("\n\n")[0]
     documented = []
     for line in section.splitlines():
@@ -55,3 +57,33 @@ def test_examples():
     for module in (opencv_backend, scipy_backend, preprocessing):
         failures, attempted = doctest.testmod(module, raise_on_error=True)
         assert not failures and attempted > 0
+
+
+def test_entry_points_and_helpers():
+    """Inspect scripts without importing models or starting the dashboard."""
+    paths = [ROOT / "streamlit_app.py"]
+    for folder in ("scripts", "app", "docs/tools", "experiments"):
+        paths.extend((ROOT / folder).rglob("*.py"))
+    for path in paths:
+        module = ast.parse(path.read_text(encoding="utf-8"))
+        description = ast.get_docstring(module)
+        assert description, path
+        if path.parent == ROOT / "scripts" and path.name != "__init__.py":
+            for section in ("Usage", "Inputs", "Workflow", "Outputs"):
+                assert section + "\n" + "-" * len(section) in description, path
+            assert "python scripts/" + path.name in description, path
+        for node in module.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                check_contract(node, path)
+
+
+def test_test_documentation():
+    """Keep the purpose of each test and fixture visible in the source."""
+    for path in (ROOT / "tests").rglob("*.py"):
+        if path.name == "__init__.py":
+            continue
+        module = ast.parse(path.read_text(encoding="utf-8"))
+        assert ast.get_docstring(module), path
+        for node in ast.walk(module):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                assert ast.get_docstring(node), (path, node.name)

@@ -7,7 +7,16 @@ from app.ui import cards, facts, frames_grid, frame_selector, panel_title, note,
 
 
 def render(arrays, tables):
-    """Display the selected acquisition frame, annotation and available audit records."""
+    """Display the selected acquisition frame, annotation and available audit
+    records.
+
+    Parameters
+    ----------
+    arrays : dict, optional
+        Review arrays indexed in acquisition order, if available.
+    tables : dict
+        Named result tables for the current acquisition.
+    """
     manifest = tables.get("dataset_manifest")
     audit = tables.get("data_audit")
     if arrays is None:

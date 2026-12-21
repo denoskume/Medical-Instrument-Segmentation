@@ -1,4 +1,26 @@
-"""Measure operator runtime and compare complete segmentation runs."""
+"""Compare SciPy and OpenCV on identical acquisition frames.
+
+Usage
+-----
+    python scripts/run_benchmark.py --full
+
+Inputs
+------
+Supply an acquisition ZIP with --data. Set --repeats to a positive integer
+and --output to change the benchmark directory.
+
+Workflow
+--------
+Warm up and time each operator on matching images and annotations. Compare
+outputs for equality before interpreting median runtimes. With --full, run
+both pipelines and compare arrays and metric tables.
+
+Outputs
+-------
+operator_benchmark.csv contains individual timings and operator_summary.csv
+the medians. A full run also writes full_regression.json. Timings depend on
+the machine.
+"""
 
 import argparse
 from fluoroscopy.reporting.console import render_table
@@ -7,23 +29,28 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-import numpy as np
 import pandas as pd
-
-from fluoroscopy.backends import opencv_backend, scipy_backend
-from fluoroscopy.config import disk_footprint
-
 
 from fluoroscopy.evaluation.benchmark import operator_benchmark, compare_runs
 
 
 def main():
-    """Measure backend runtimes and optionally compare complete pipeline runs."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE)
-    parser.add_argument("--output", type=Path, default=Path("outputs/benchmarks"))
+    """Record paired timings and report whether every requested comparison passed.
+
+    Returns
+    -------
+    int
+        Zero on agreement, one if an operator or requested full-run comparison
+        differs.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/run_benchmark.py --full",
+    )
+    parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE, help="Acquisition ZIP containing images and annotations.")
+    parser.add_argument("--output", type=Path, default=Path("outputs/benchmarks"), help="Destination for run artifacts.")
     parser.add_argument("--full", action="store_true", help="Compare complete acquisition runs.")
-    parser.add_argument("--repeats", type=int, default=EXPERIMENT_SETTINGS["benchmark_repeats"])
+    parser.add_argument("--repeats", type=int, default=EXPERIMENT_SETTINGS["benchmark_repeats"], help="Positive number of timed calls per operator.")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("repeats must be positive")

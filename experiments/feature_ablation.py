@@ -11,6 +11,19 @@ Train and trace each configured subset on the same acquisition.
 Workflow
 --------
 Extract once, evaluate subsets and compare the full set with the main run.
+
+Usage
+-----
+    python -m experiments.feature_ablation
+
+Inputs
+------
+Select the same acquisition ZIP as the main run with --data.
+
+Outputs
+-------
+The --output directory receives timing and score tables, the run log and
+all_44_predictions.npz for comparison with scripts/verify_experiments.py.
 """
 
 import argparse
@@ -97,9 +110,9 @@ def run_feature_study(archive_path, output_dir):
 
 def main():
     """Run the configured feature study and display its summary."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE)
-    parser.add_argument("--output", type=Path, default=Path("outputs/experiments/features"))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE, help="Paired acquisition ZIP.")
+    parser.add_argument("--output", type=Path, default=Path("outputs/experiments/features"), help="Feature study destination.")
     args = parser.parse_args()
     if not args.data.is_file():
         parser.error(f"Missing acquisition archive: {args.data}")

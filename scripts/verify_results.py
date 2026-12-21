@@ -1,4 +1,25 @@
-"""Compare numerical results and report source archive identity separately."""
+"""Check a numerical transcript against the recorded acquisition.
+
+Usage
+-----
+    python scripts/verify_results.py --strict-source
+
+Inputs
+------
+Read logs/run_log.txt below --output and reference/recorded_run.txt in the
+repository. Add --strict-source to require identical ZIP bytes.
+
+Workflow
+--------
+Separate the single archive fingerprint from each transcript and compare
+every remaining line, including rounding and order. A different ZIP can
+contain identical decoded images.
+
+Outputs
+-------
+Print a line diff on disagreement. Without strict mode a digest mismatch
+alone produces a warning.
+"""
 import argparse
 import difflib
 import re
@@ -9,7 +30,23 @@ SOURCE = re.compile(r"(Paired inputs verified for \d+ frames\. Source SHA-256: )
 
 
 def split_source(lines):
-    """Normalize only the archive digest; retain every other character."""
+    """Isolate the archive identity while preserving the numerical transcript.
+
+    Parameters
+    ----------
+    lines : iterable of str
+        Transcript split into lines without newline characters.
+
+    Returns
+    -------
+    tuple of list and str
+        Lines with the digest replaced by a marker and the original SHA-256 digest.
+
+    Raises
+    ------
+    ValueError
+        The transcript contains zero or multiple valid source records.
+    """
     normalized, hashes = [], []
     for line in lines:
         match = SOURCE.fullmatch(line)
@@ -23,9 +60,19 @@ def split_source(lines):
 
 
 def main():
-    """Compare the run transcript with the reference and optionally check the archive digest."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("outputs"))
+    """Compare the transcript and apply the requested source identity policy.
+
+    Returns
+    -------
+    int
+        Zero when the selected checks pass, one for malformed source records,
+        changed results or a strict digest mismatch.
+    """
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/verify_results.py --strict-source",
+    )
+    parser.add_argument("--output", type=Path, default=Path("outputs"), help="Run directory containing logs/run_log.txt.")
     parser.add_argument("--strict-source", action="store_true",
                         help="Also require an identical source archive SHA-256.")
     args = parser.parse_args()

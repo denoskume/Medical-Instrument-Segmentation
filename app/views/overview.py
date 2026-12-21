@@ -14,7 +14,15 @@ from fluoroscopy.learning.feature_catalog import FEATURE_NAMES
 
 
 def render(arrays, tables):
-    """Show the recorded study with comparable nine-frame KPIs."""
+    """Show the recorded study with comparable nine-frame KPIs.
+
+    Parameters
+    ----------
+    arrays : dict, optional
+        Review arrays indexed in acquisition order, if available.
+    tables : dict
+        Named result tables for the current acquisition.
+    """
     comparison = pd.read_csv(ROOT / "reference/recorded_comparison.csv")
     comparison = comparison.rename(columns={"baseline_dice": "Classical Approach", "new_dice": "ML-based Approach"})
     reference = comparison["frame"].min()

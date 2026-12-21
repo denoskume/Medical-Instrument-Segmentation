@@ -27,12 +27,36 @@ TABLE_TITLES = {
 
 
 def table_title(name):
-    """Resolve an exported table key to a readable dashboard heading."""
+    """Resolve an exported table key to a readable dashboard heading.
+
+    Parameters
+    ----------
+    name : str
+        Table identifier used for labels and downloads.
+
+    Returns
+    -------
+    str
+        Readable title for the specified table.
+    """
     return TABLE_TITLES.get(name, name.replace("_", " ").title())
 
 
 def table_note(table, name):
-    """Provide complementary interpretation only where the columns support it."""
+    """Provide complementary interpretation only where the columns support it.
+
+    Parameters
+    ----------
+    table : DataFrame
+        Scientific results to display.
+    name : str
+        Table identifier used for labels and downloads.
+
+    Returns
+    -------
+    str or None
+        Interpretation when supported by the available columns.
+    """
     if table.empty:
         return None
     if name == "operator_benchmark" and {"exact_match", "max_abs_error"} <= set(table.columns):
