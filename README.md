@@ -18,7 +18,7 @@ Segmentation and continuous tracing of **guidewires and microcatheters in fluoro
 
 The results use a combined guidewire and microcatheter reference mask with a two-pixel dilation tolerance. The evaluation covers one fluoroscopic acquisition; generalization to other acquisitions has not been established.
 
-The [Segmentation view](https://medical-instrument-segmentation-v2.streamlit.app/?view=segmentation) provides frame-by-frame comparisons of the images, annotations, and predicted masks. A [recorded application demonstration](outputs/video/demo.mp4) is also available.
+The [Segmentation view](https://medical-instrument-segmentation-v2.streamlit.app/?view=segmentation) provides frame-by-frame comparisons of the images, annotations, and predicted masks. A [recorded application demonstration](https://github.com/denoskume/Medical-Instrument-Segmentation/blob/main/outputs/video/demo.gif) is also available.
 
 ## Contents
 
