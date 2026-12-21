@@ -1,11 +1,19 @@
 """Statistical analysis and geometry reporting.
 
-Need: make individual image failures and aggregate performance equally
-visible, without conflating numerical precision with display rounding.
-Approach: use Pandas for rectangular tables, NumPy for statistics with an
-explicit population standard deviation, and OpenCV for projected geometry.
-Workflow: summarize metrics, construct comparison gains, analyze connected
-components, and persist the lossless arrays needed for visual inspection.
+Problem
+-------
+Make individual image failures and aggregate performance equally visible,
+without conflating numerical precision with display rounding.
+
+Approach
+--------
+Use Pandas for rectangular tables, NumPy for statistics with an explicit
+population standard deviation, and OpenCV for projected geometry.
+
+Workflow
+--------
+Summarize metrics, construct comparison gains, analyze connected components,
+and persist the lossless arrays needed for visual inspection.
 """
 
 import json
@@ -19,7 +27,19 @@ METRICS = ["SAD", "MAE", "SSE", "MSE", "PSNR (dB)", "SNR (dB)", "Dice", "IoU"]
 
 
 def summarize_metrics(table: pd.DataFrame) -> pd.DataFrame:
-    """Describe all frames; an infinite value makes the population SD undefined."""
+    """Describe all frames; an infinite value makes the population SD undefined.
+
+    Parameters
+    ----------
+    table : DataFrame
+        Per-frame measurements for the configured metrics.
+
+    Returns
+    -------
+    DataFrame
+        Descriptive statistics including population standard deviation and
+        finite counts.
+    """
     records = []
     for metric in METRICS:
         values = table[metric].dropna().to_numpy(dtype=float)
@@ -57,7 +77,22 @@ def summarize_metrics(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def dataset_inventory(frame_numbers, frames, instrument_masks):
-    """Return a typed frame inventory with dimensions, intensity range and annotation coverage."""
+    """Return a typed frame inventory with dimensions, intensity range and annotation coverage.
+
+    Parameters
+    ----------
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+    instrument_masks : ndarray
+        Boolean annotations aligned with the acquired images.
+
+    Returns
+    -------
+    DataFrame
+        Frame dimensions, intensity and instrument coverage by ID.
+    """
     records = []
     for number, frame, mask in zip(frame_numbers, frames, instrument_masks, strict=True):
         records.append({
@@ -75,7 +110,18 @@ def dataset_inventory(frame_numbers, frames, instrument_masks):
 
 
 def geometry(mask: np.ndarray) -> dict:
-    """Measure connected regions and projected bounding geometry using OpenCV. Perimeter and coordinates are in pixels, not millimeters."""
+    """Measure connected regions and projected bounding geometry using OpenCV. Perimeter and coordinates are in pixels, not millimeters.
+
+    Parameters
+    ----------
+    mask : ndarray
+        Two-dimensional binary array with 0 for instrument and 1 for background.
+
+    Returns
+    -------
+    dict
+        Geometry of the zero-valued foreground in image coordinates.
+    """
     foreground = (mask == 0).astype(np.uint8)
     label_count, _ = cv2.connectedComponents(foreground, connectivity=8)
     contours, _ = cv2.findContours(foreground, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -92,7 +138,22 @@ def geometry(mask: np.ndarray) -> dict:
 
 
 def error_overlay(image: np.ndarray, target: np.ndarray, prediction: np.ndarray) -> np.ndarray:
-    """Create an RGB diagnostic image: green agreement, orange false positives, blue missed foreground. The input image and masks remain unchanged."""
+    """Create an RGB diagnostic image: green agreement, orange false positives, blue missed foreground. The input image and masks remain unchanged.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional input plane in row, column order.
+    target : ndarray
+        Manual mask encoded with 0 for instrument and 1 for background.
+    prediction : ndarray
+        Prediction aligned with the target and using the same encoding.
+
+    Returns
+    -------
+    ndarray
+        RGB uint8 image highlighting agreement and segmentation errors.
+    """
     intensity = np.rint(np.clip(image, 0, 1) * 255).astype(np.uint8)
     overlay = cv2.cvtColor(intensity, cv2.COLOR_GRAY2RGB)
     annotated_pixels = target == 0
@@ -105,7 +166,26 @@ def error_overlay(image: np.ndarray, target: np.ndarray, prediction: np.ndarray)
 
 def write_extended_tables(output_dir, frame_numbers, frames, manual_masks,
                           predicted_masks, baseline_masks, backend_name):
-    """Produce descriptive statistics, per-frame gains, projected geometry and lossless review arrays from the completed numerical run."""
+    """Produce descriptive statistics, per-frame gains, projected geometry and lossless review arrays from the completed numerical run.
+
+    Parameters
+    ----------
+    output_dir : Path
+        Run directory for tables and generated artifacts.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+    manual_masks : ndarray
+        Reference masks in scoring format, 0 for instrument and 1 for
+        background.
+    predicted_masks : ndarray
+        Aligned predictions with 0 marking instrument pixels.
+    baseline_masks : ndarray
+        Classical predictions with 0 marking instrument pixels.
+    backend_name : str
+        Operator implementation for this run, reference or opencv.
+    """
     output_dir = Path(output_dir)
     frame_metrics = pd.read_csv(output_dir / "tables" / "frame_metrics.csv")
     summarize_metrics(frame_metrics).to_csv(output_dir / "tables" / "descriptive_statistics.csv", index=False)

@@ -1,11 +1,19 @@
 """Acquisition quality audit.
 
-Need: image errors or repeated frames can distort both supervised learning
-and the interpretation of segmentation scores.
-Approach: inspect decoded pixel hashes, annotation geometry, intensity
-quantiles and foreground coverage. Duplicate flags are evidence to review,
-not an automatic deletion rule for temporally correlated frames.
-Workflow: calculate per-frame diagnostics and return one Pandas row per ID.
+Problem
+-------
+Image errors or repeated frames can distort both supervised learning and the
+interpretation of segmentation scores.
+
+Approach
+--------
+Inspect decoded pixel hashes, annotation geometry, intensity quantiles and
+foreground coverage. Duplicate flags are evidence to review, not an automatic
+deletion rule for temporally correlated frames.
+
+Workflow
+--------
+Calculate per-frame diagnostics and return one Pandas row per ID.
 """
 import hashlib
 from zipfile import ZipFile
@@ -17,7 +25,24 @@ from fluoroscopy.data.loader import read_grayscale_image
 
 
 def inspect_acquisition(archive_path, frame_numbers, frames, reference_masks):
-    """Return one row per frame with source-tracing statistics, intensity quantiles and duplicate flags. Expanded masks are counted separately from the raw tracings."""
+    """Return one row per frame with source-tracing statistics, intensity quantiles and duplicate flags. Expanded masks are counted separately from the raw tracings.
+
+    Parameters
+    ----------
+    archive_path : Path
+        ZIP containing images and corresponding manual tracings.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+    reference_masks : ndarray
+        Manual annotations with True for instrument pixels.
+
+    Returns
+    -------
+    DataFrame
+        Annotation counts, hashes and duplicate flags per frame.
+    """
     records = []
     with ZipFile(archive_path) as archive:
         for number, image, target in zip(frame_numbers, frames, reference_masks, strict=True):

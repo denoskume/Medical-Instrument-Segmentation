@@ -1,12 +1,20 @@
 """Controlled acquisition experiments and paired evaluation.
 
-Need: compare methods on the same images and document every experimental
-choice with inspectable per-frame evidence.
-Approach: record classical stages, span candidates, fixed-threshold model
-predictions and traced masks using the same annotations. Exclude the
-reference frame from comparisons involving motion subtraction.
-Workflow: collect frame observations, aggregate by method/parameter,
-export validation roles and feature names. Undefined distances remain missing.
+Problem
+-------
+Compare methods on the same images and document every experimental choice with
+inspectable per-frame evidence.
+
+Approach
+--------
+Record classical stages, span candidates, fixed-threshold model predictions
+and traced masks using the same annotations. Exclude the reference frame from
+comparisons involving motion subtraction.
+
+Workflow
+--------
+Collect frame observations, aggregate by method/parameter, export validation
+roles and feature names. Undefined distances remain missing.
 """
 
 import numpy as np
@@ -29,7 +37,15 @@ class StudyReport:
         self.span_records = []
 
     def record_trial(self, method, predictions):
-        """Store a measurement for each supported motion-comparison frame under the given method label."""
+        """Store a measurement for each supported motion-comparison frame under the given method label.
+
+        Parameters
+        ----------
+        method : str
+            Trial label used to group measurements across frames.
+        predictions : sequence
+            Trial masks aligned with frame IDs, 0 for instrument.
+        """
         # The background image is not a valid motion-detection test frame.
         for number, predicted, target in zip(self.frame_numbers[1:], predictions[1:],
                                              self.manual_masks[1:], strict=True):
@@ -37,7 +53,15 @@ class StudyReport:
                                        **measure_mask_errors(predicted, target)})
 
     def record_span(self, span, predictions):
-        """Store frame-level overlap and error counts for one component extent; aggregate only after all settings have run."""
+        """Store frame-level overlap and error counts for one component extent; aggregate only after all settings have run.
+
+        Parameters
+        ----------
+        span : int
+            Minimum bounding extent under test in pixels.
+        predictions : sequence
+            Trial masks aligned with frame IDs, 0 for instrument.
+        """
         for number, predicted, target in zip(self.frame_numbers[1:], predictions[1:],
                                              self.manual_masks[1:], strict=True):
             foreground, reference = predicted == 0, target == 0
@@ -50,7 +74,21 @@ class StudyReport:
             })
 
     def export(self, output_dir, classical_masks, traced_masks, probabilities, folds):
-        """Write controlled trial, span, topology, paired-method, fold and feature tables. All methods use the same scoring annotations."""
+        """Write controlled trial, span, topology, paired-method, fold and feature tables. All methods use the same scoring annotations.
+
+        Parameters
+        ----------
+        output_dir : Path
+            Run directory for tables and generated artifacts.
+        classical_masks : ndarray
+            Motion-based predictions in scoring format and acquisition order.
+        traced_masks : ndarray
+            Encoded masks reconstructed from held-out probabilities.
+        probabilities : sequence
+            Per-frame instrument probabilities before tracing.
+        folds : list
+            Training and test frame IDs for each guarded split.
+        """
         (output_dir / "tables").mkdir(parents=True, exist_ok=True)
         trials = pd.DataFrame(self.trial_records)
         trials.to_csv(output_dir / "tables" / "trial_frame_metrics.csv", index=False)

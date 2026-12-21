@@ -1,13 +1,21 @@
 """Acquisition decoding and annotation construction.
 
-Need: every fluoroscopic frame must have its matching guidewire and
-microcatheter tracing before the sequence can be evaluated.
-Decision: read ZIP members directly, preserve sample values and normalize
-images to [0, 1]. Merge the two tracings into one instrument class and expand
-by a two-pixel disk to define the evaluation tolerance.
-Workflow: discover ordered frame IDs, decode pairs, check shape and archive
-integrity, construct instrument masks, return aligned arrays.
-The Boolean annotation uses True for instrument; exported masks use 0.
+Problem
+-------
+Every fluoroscopic frame must have its matching guidewire and microcatheter
+tracing before the sequence can be evaluated.
+
+Approach
+--------
+Read ZIP members directly, preserve sample values and normalize images to [0,
+1]. Merge the two tracings into one instrument class and expand by a two-pixel
+disk to define the evaluation tolerance.
+
+Workflow
+--------
+Discover ordered frame IDs, decode pairs, check shape and archive integrity,
+construct instrument masks, return aligned arrays. The Boolean annotation uses
+True for instrument; exported masks use 0.
 """
 from pathlib import Path
 from zipfile import ZipFile
@@ -20,7 +28,18 @@ from fluoroscopy.backends import backend
 
 
 def discover_frame_numbers(archive_path: Path) -> tuple[int, ...]:
-    """Return sorted numeric frame IDs from the acquisition PNG filenames. Ordering is temporal, not lexicographic."""
+    """Return sorted numeric frame IDs from the acquisition PNG filenames. Ordering is temporal, not lexicographic.
+
+    Parameters
+    ----------
+    archive_path : Path
+        ZIP containing images and corresponding manual tracings.
+
+    Returns
+    -------
+    tuple
+        Frame identifiers sorted by acquisition number.
+    """
     # Numeric order is required for background selection and temporal folds.
     with ZipFile(archive_path) as archive:
         return tuple(sorted(
@@ -30,7 +49,20 @@ def discover_frame_numbers(archive_path: Path) -> tuple[int, ...]:
 
 
 def read_grayscale_image(archive: ZipFile, filename: str) -> np.ndarray:
-    """Decode one named member using the active backend and the acquisition sample convention."""
+    """Decode one named member using the active backend and the acquisition sample convention.
+
+    Parameters
+    ----------
+    archive : ZipFile
+        Open archive containing the catheter directory.
+    filename : str
+        Image filename including its format extension.
+
+    Returns
+    -------
+    ndarray
+        Single-channel image at the original intensity scale.
+    """
     return backend().decode_image(archive.read(f"catheter/{filename}"), filename)
 
 
@@ -74,7 +106,27 @@ def load_fluoroscopy_sequence(archive_path: Path, frame_numbers: tuple[int, ...]
 
 
 def validate_acquisition(archive_path: Path, frame_numbers: tuple[int, ...], frames: np.ndarray) -> str:
-    """Reject duplicate archive members, missing pairs, nonfinite images and insufficient frame counts. Return the SHA-256 digest of the immutable ZIP."""
+    """Reject duplicate archive members, missing pairs, nonfinite images and insufficient frame counts. Return the SHA-256 digest of the immutable ZIP.
+
+    Parameters
+    ----------
+    archive_path : Path
+        ZIP containing images and corresponding manual tracings.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+
+    Returns
+    -------
+    str
+        SHA-256 digest of the checked source archive.
+
+    Raises
+    ------
+    ValueError
+        Members are duplicated or missing, or no usable frame pair exists.
+    """
     with ZipFile(archive_path) as archive:
         members = archive.namelist()
         if len(set(members)) != len(members):

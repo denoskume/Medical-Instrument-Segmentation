@@ -1,10 +1,18 @@
 """Readable terminal reporting for a scientific acquisition.
 
-Need: distinguish execution stages from measurements and decisions.
-Approach: render Pandas tables with Rich, preserving full-precision values in
-CSV files. The console is a presentation layer and never changes a metric.
-Workflow: announce a stage, display its evidence, record elapsed time and
-finish with the location of the persisted results.
+Problem
+-------
+Distinguish execution stages from measurements and decisions.
+
+Approach
+--------
+Render Pandas tables with Rich, preserving full-precision values in CSV files.
+The console is a presentation layer and never changes a metric.
+
+Workflow
+--------
+Announce a stage, display its evidence, record elapsed time and finish with
+the location of the persisted results.
 """
 from time import perf_counter
 from pathlib import Path
@@ -27,7 +35,13 @@ class RunReporter:
         self.stage_name = None
 
     def stage(self, title: str) -> None:
-        """Close the preceding stage before opening a new one."""
+        """Close the preceding stage before opening a new one.
+
+        Parameters
+        ----------
+        title : str
+            Heading shown in the run transcript or console.
+        """
         if self.stage_name is not None:
             elapsed = perf_counter() - self.stage_started
             self.logger.info("Completed %s in %.2f s", self.stage_name, elapsed)
@@ -38,11 +52,27 @@ class RunReporter:
         self.console.rule(title, style="cyan")
 
     def table(self, data: pd.DataFrame, title: str, precision: int = 4) -> None:
-        """Round display only; CSV files retain the computed precision."""
+        """Round display only; CSV files retain the computed precision.
+
+        Parameters
+        ----------
+        data : DataFrame
+            Measurements to display without modifying the source table.
+        title : str
+            Heading shown in the run transcript or console.
+        precision : int, optional
+            Decimal places for displayed floating-point values.
+        """
         render_table(data, title, console=self.console, precision=precision)
 
     def finish(self, output_directory: Path) -> None:
-        """Report successful completion only after every artifact is written."""
+        """Report successful completion only after every artifact is written.
+
+        Parameters
+        ----------
+        output_directory : Path
+            Run location to report at completion.
+        """
         self.stage("06 / DELIVERY")
         elapsed = perf_counter() - self.started
         self.console.print(Panel(f"Results: {output_directory.resolve()}\nTotal elapsed time: {elapsed:.2f} s",
@@ -52,7 +82,19 @@ class RunReporter:
 
 def render_table(data: pd.DataFrame, title: str, *, console: Console | None = None,
                  precision: int = 4) -> None:
-    """Display a rectangular DataFrame with alignment appropriate to each type."""
+    """Display a rectangular DataFrame with alignment appropriate to each type.
+
+    Parameters
+    ----------
+    data : DataFrame
+        Measurements to display without modifying the source table.
+    title : str
+        Heading shown in the run transcript or console.
+    console : Console, optional
+        Rich output destination for the rendered table.
+    precision : int, optional
+        Decimal places for displayed floating-point values.
+    """
     console = console or Console()
     table = Table(title=title, header_style="bold cyan", show_lines=False,
                   row_styles=["", "dim"], expand=False)

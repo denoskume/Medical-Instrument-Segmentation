@@ -1,11 +1,19 @@
 """Feature channel contract and controlled ablation families.
 
-Need: the meaning of each model column must remain traceable across
-training, validation and feature-family comparisons.
-Approach: mirror the exact extraction order, then define fixed channel
-subsets that isolate appearance, coordinates and temporal information.
-Workflow: name all 44 channels, group their indices, use the same groups
-in experimental training and tabular reports.
+Problem
+-------
+The meaning of each model column must remain traceable across training,
+validation and feature-family comparisons.
+
+Approach
+--------
+Mirror the exact extraction order, then define fixed channel subsets that
+isolate appearance, coordinates and temporal information.
+
+Workflow
+--------
+Name all 44 channels, group their indices, use the same groups in experimental
+training and tabular reports.
 """
 
 from fluoroscopy.config import FEATURES

@@ -1,12 +1,20 @@
 """Offline frame review and acquisition provenance.
 
-Need: support inspection of every predicted instrument and document the
-inputs, parameters and output hashes for reproducible review.
-Approach: render image, annotation, prediction and error overlay together;
-provide a reader worksheet and bind saved review state to the run manifest.
-Workflow: produce frame galleries, collect quantitative descriptors, hash
-masks, write metadata and generate the self-contained HTML reader interface.
-Review findings are human-entered observations, not clinical validation.
+Problem
+-------
+Support inspection of every predicted instrument and document the inputs,
+parameters and output hashes for reproducible review.
+
+Approach
+--------
+Render image, annotation, prediction and error overlay together; provide a
+reader worksheet and bind saved review state to the run manifest.
+
+Workflow
+--------
+Produce frame galleries, collect quantitative descriptors, hash masks, write
+metadata and generate the self-contained HTML reader interface. Review
+findings are human-entered observations, not clinical validation.
 """
 import csv
 import hashlib
@@ -25,7 +33,34 @@ from fluoroscopy.config import (FIXED_THRESHOLD, GAUSSIAN_SIGMA, RADIUS_PIXELS,
 
 
 def export_review(output_dir, frame_numbers, frames, display_frames, manual_masks, output_masks, frame_results, mask_directory, validation_folds, display_window, archive_digest):
-    """Produce local frame review panels, a human-review worksheet and a manifest containing acquisition identity, model settings and output hashes."""
+    """Produce local frame review panels, a human-review worksheet and a manifest containing acquisition identity, model settings and output hashes.
+
+    Parameters
+    ----------
+    output_dir : Path
+        Run directory for tables and generated artifacts.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+    display_frames : ndarray
+        Contrast-enhanced images for inspection only.
+    manual_masks : ndarray
+        Reference masks in scoring format, 0 for instrument and 1 for
+        background.
+    output_masks : ndarray
+        Predictions in acquisition order, 0 for instrument and 1 for background.
+    frame_results : list
+        Unrounded per-frame measurements in acquisition order.
+    mask_directory : Path
+        Directory containing the verified binary PNG files.
+    validation_folds : list
+        Training and test frame IDs for each held-out split.
+    display_window : array_like
+        Common intensity bounds used to prepare the review images.
+    archive_digest : str
+        SHA-256 identifying the source archive.
+    """
     review_directory = output_dir / "review"
     review_directory.mkdir(exist_ok=True)
     review_rows = []

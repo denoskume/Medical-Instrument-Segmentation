@@ -1,12 +1,20 @@
 """Geometry and continuity metrics for narrow instruments.
 
-Need: a high overlap score can hide a discontinuous or spatially shifted
-centerline. Evaluate foreground recall, topology and boundary distances.
-Approach: skeletonize both masks, measure symmetric centerline agreement,
-compute nearest-boundary distances and count eight-connected components.
-Workflow: validate encoding, identify foreground and boundaries, derive
-clDice, coverage, HD95, ASSD and error counts. Empty-mask distances are
-undefined and remain NaN. No physical calibration is assumed.
+Problem
+-------
+A high overlap score can hide a discontinuous or spatially shifted centerline.
+Evaluate foreground recall, topology and boundary distances.
+
+Approach
+--------
+Skeletonize both masks, measure symmetric centerline agreement, compute
+nearest-boundary distances and count eight-connected components.
+
+Workflow
+--------
+Validate encoding, identify foreground and boundaries, derive clDice,
+coverage, HD95, ASSD and error counts. Empty-mask distances are undefined and
+remain NaN. No physical calibration is assumed.
 """
 
 import cv2
@@ -29,6 +37,12 @@ def measure_structure(prediction: np.ndarray, annotation: np.ndarray) -> dict:
         Precision, recall, clDice, centerline coverage, boundary distances in
         pixels, component counts and foreground error counts. When a foreground
         is absent, HD95 and ASSD are undefined rather than zero.
+
+    Raises
+    ------
+    ValueError
+        The masks differ in shape, are not two-dimensional or contain nonbinary
+        values.
     """
     if prediction.shape != annotation.shape or prediction.ndim != 2:
         raise ValueError("Masks must have matching two-dimensional shapes.")

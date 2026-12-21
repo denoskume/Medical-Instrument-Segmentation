@@ -1,9 +1,17 @@
 """Scientific settings and spatial conventions.
 
-Need: use one parameter contract for experiments and deployment.
-Decision: keep fixed acquisition settings in YAML and derive the circular
-footprint once. A radius has equal meaning along both pixel axes.
-Workflow: load settings, expose named constants, construct the footprint.
+Problem
+-------
+Use one parameter contract for experiments and deployment.
+
+Approach
+--------
+Keep fixed acquisition settings in YAML and derive the circular footprint
+once. A radius has equal meaning along both pixel axes.
+
+Workflow
+--------
+Load settings, expose named constants, construct the footprint.
 """
 from pathlib import Path
 import numpy as np
@@ -13,7 +21,18 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def read_settings(filename: str) -> dict:
-    """Read a workspace configuration; missing files are configuration errors."""
+    """Read a workspace configuration; missing files are configuration errors.
+
+    Parameters
+    ----------
+    filename : str
+        YAML filename relative to the project configs directory.
+
+    Returns
+    -------
+    dict
+        Settings parsed from the YAML mapping.
+    """
     with (PROJECT_ROOT / "configs" / filename).open(encoding="utf-8") as source:
         return yaml.safe_load(source)
 

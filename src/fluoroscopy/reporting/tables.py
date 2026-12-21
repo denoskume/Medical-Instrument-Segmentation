@@ -1,10 +1,18 @@
 """Result table access for the review workspace.
 
-Need: the application must use the same computed evidence as the terminal.
-Approach: load persisted CSV tables without recomputing metrics. Associate
-feature studies only with the acquisition digest recorded in the manifest.
-Workflow: locate available tables, verify source identity, return named
-DataFrames for visualization and download.
+Problem
+-------
+The application must use the same computed evidence as the terminal.
+
+Approach
+--------
+Load persisted CSV tables without recomputing metrics. Associate feature
+studies only with the acquisition digest recorded in the manifest.
+
+Workflow
+--------
+Locate available tables, verify source identity, return named DataFrames for
+visualization and download.
 """
 
 import json
@@ -22,7 +30,18 @@ TABLE_NAMES = (
 
 
 def load_tables(root: Path) -> dict[str, pd.DataFrame]:
-    """Load completed-run tables and include feature experiments only if their archive identity matches the run manifest."""
+    """Load completed-run tables and include feature experiments only if their archive identity matches the run manifest.
+
+    Parameters
+    ----------
+    root : Path
+        Run directory containing tables and the review manifest.
+
+    Returns
+    -------
+    dict
+        Tables keyed by stem, with acquisition-matched feature results.
+    """
     root = Path(root)
     tables = {name: pd.read_csv(root / "tables" / f"{name}.csv")
               for name in TABLE_NAMES if (root / "tables" / f"{name}.csv").is_file()}
@@ -39,5 +58,18 @@ def load_tables(root: Path) -> dict[str, pd.DataFrame]:
 
 
 def format_table(table: pd.DataFrame, precision: int = 4) -> str:
-    """Format a DataFrame for plain-text reporting, with display-only rounding."""
+    """Format a DataFrame for plain-text reporting, with display-only rounding.
+
+    Parameters
+    ----------
+    table : DataFrame
+        Rows to render without the DataFrame index.
+    precision : int, optional
+        Decimal places for displayed floating-point values.
+
+    Returns
+    -------
+    str
+        Text representation using the requested display precision.
+    """
     return table.to_string(index=False, float_format=lambda value: f"{value:.{precision}f}")

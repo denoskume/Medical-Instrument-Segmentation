@@ -1,12 +1,20 @@
 """OpenCV implementation of compatible image operators.
 
-Need: accelerate image processing while preserving the intensity, border,
+Problem
+-------
+Accelerate image processing while preserving the intensity, border,
 connectivity and mask conventions used by the scientific pipeline.
-Approach: use OpenCV for decoding, morphology and component statistics;
-keep NumPy for direct thresholding and a numerical reference for cases
-where decoder or kernel conventions differ.
-Workflow: convert input arrays only when required, execute the operator,
-return the expected Boolean or numerical representation.
+
+Approach
+--------
+Use OpenCV for decoding, morphology and component statistics; keep NumPy for
+direct thresholding and a numerical reference for cases where decoder or
+kernel conventions differ.
+
+Workflow
+--------
+Convert input arrays only when required, execute the operator, return the
+expected Boolean or numerical representation.
 """
 
 import cv2
@@ -16,7 +24,20 @@ from . import scipy_backend as reference
 
 
 def decode_image(payload, filename):
-    """Decode an image while preserving the intensity and annotation conventions."""
+    """Decode an image while preserving the intensity and annotation conventions.
+
+    Parameters
+    ----------
+    payload : bytes
+        Encoded image from the acquisition ZIP.
+    filename : str
+        Image filename including its format extension.
+
+    Returns
+    -------
+    ndarray
+        Decoded grayscale plane at the acquisition intensity scale.
+    """
     decoded_image = cv2.imdecode(np.frombuffer(payload, np.uint8), cv2.IMREAD_UNCHANGED)
     # The red channel represents the first RGB channel in the annotation format.
     if decoded_image is not None and decoded_image.ndim == 3:
@@ -38,7 +59,20 @@ def _binary_array(array: np.ndarray) -> np.ndarray:
 
 
 def binary_dilation(image, structure):
-    """Expand Boolean foreground with the specified footprint and constant background border."""
+    """Expand Boolean foreground with the specified footprint and constant background border.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional logical mask with True for foreground.
+    structure : ndarray
+        Boolean footprint defining the active neighbors.
+
+    Returns
+    -------
+    ndarray
+        Boolean foreground expanded by the supplied footprint.
+    """
     # Outside the acquired field, the binary mask has no instrument evidence.
     dilated = cv2.dilate(_binary_array(image), _binary_array(structure),
                          borderType=cv2.BORDER_CONSTANT, borderValue=0)
@@ -46,7 +80,22 @@ def binary_dilation(image, structure):
 
 
 def binary_opening(image, structure, border_value=0):
-    """Remove small regions with the exact erosion/dilation footprint and explicit border polarity."""
+    """Remove small regions with the exact erosion/dilation footprint and explicit border polarity.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional logical mask with True for foreground.
+    structure : ndarray
+        Boolean footprint defining the active neighbors.
+    border_value : int
+        Value assigned to pixels beyond the boundary, zero by default.
+
+    Returns
+    -------
+    ndarray
+        Boolean result after erosion followed by dilation.
+    """
     # Set the border explicitly so foreground and background openings use the
     # intended polarity, including pixels on the edge of the acquisition.
     opened = cv2.morphologyEx(
@@ -57,13 +106,39 @@ def binary_opening(image, structure, border_value=0):
 
 
 def grey_dilation(image, footprint):
-    """Compute local intensity maxima under the supplied footprint using reflected boundaries."""
+    """Compute local intensity maxima under the supplied footprint using reflected boundaries.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional input plane in row, column order.
+    footprint : ndarray
+        Support over which to propagate local maxima.
+
+    Returns
+    -------
+    ndarray
+        Local maximum intensity at each pixel.
+    """
     return cv2.dilate(np.ascontiguousarray(image), _binary_array(footprint),
                       borderType=cv2.BORDER_REFLECT)
 
 
 def maximum_filter(image, size):
-    """Compute local maxima with the scientific anchor convention. Even windows use the reference operator."""
+    """Compute local maxima with the scientific anchor convention. Even windows use the reference operator.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional input plane in row, column order.
+    size : int
+        Window width in pixels along each axis.
+
+    Returns
+    -------
+    ndarray
+        Window maxima with the input shape.
+    """
     # Even-sized windows have asymmetric anchors; keep their scientific definition.
     if size % 2 == 0:
         return reference.maximum_filter(image, size)
@@ -75,13 +150,45 @@ def maximum_filter(image, size):
 
 
 def threshold(image: np.ndarray, value: float) -> np.ndarray:
-    """Return True for intensities strictly above the supplied threshold."""
+    """Select foreground with a strict intensity comparison.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional input plane in row, column order.
+    value : float
+        Strict lower bound for foreground intensity.
+
+    Returns
+    -------
+    ndarray
+        Boolean mask with True only where the response exceeds value.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> threshold(np.array([[0.1, 0.2]]), 0.1).tolist()
+    [[False, True]]
+    """
     # A direct comparison avoids converting the entire image to float64 and back.
     return image > value
 
 
 def retain_components(image: np.ndarray, minimum_span: int) -> np.ndarray:
-    """Keep eight-connected components whose bounding extent is at least the minimum span in pixels."""
+    """Keep eight-connected components whose bounding extent is at least the minimum span in pixels.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional logical mask with True for foreground.
+    minimum_span : int
+        Minimum bounding width or height in pixels, inclusive.
+
+    Returns
+    -------
+    ndarray
+        Boolean union of eight-connected regions meeting the span criterion.
+    """
     # Eight-connectivity preserves diagonal segments of a slender curved structure.
     label_count, labels, statistics, _ = cv2.connectedComponentsWithStats(
         _binary_array(image), connectivity=8,
@@ -95,6 +202,17 @@ def retain_components(image: np.ndarray, minimum_span: int) -> np.ndarray:
 
 
 def count_components(image: np.ndarray) -> int:
-    """Return the number of eight-connected foreground components, excluding background label zero."""
+    """Return the number of eight-connected foreground components, excluding background label zero.
+
+    Parameters
+    ----------
+    image : ndarray
+        Two-dimensional logical mask with True for foreground.
+
+    Returns
+    -------
+    int
+        Number of eight-connected foreground components.
+    """
     label_count, _ = cv2.connectedComponents(_binary_array(image), connectivity=8)
     return label_count - 1

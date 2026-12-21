@@ -1,12 +1,20 @@
 """Operator-level timing and full-pipeline numerical regression.
 
-Need: justify OpenCV integration by evidence instead of library preference.
-Approach: run paired operators on identical matrices, warm up, record the
-median of repeated timings and compare their outputs exactly. Full-run
-comparison also checks probability maps, masks and metric tables.
-Workflow: benchmark operations, compare persisted acquisition artifacts,
-report every failed control. Timing is host-specific and does not establish
-an independent scientific result.
+Problem
+-------
+Justify OpenCV integration by evidence instead of library preference.
+
+Approach
+--------
+Run paired operators on identical matrices, warm up, record the median of
+repeated timings and compare their outputs exactly. Full-run comparison also
+checks probability maps, masks and metric tables.
+
+Workflow
+--------
+Benchmark operations, compare persisted acquisition artifacts, report every
+failed control. Timing is host-specific and does not establish an independent
+scientific result.
 """
 from pathlib import Path
 from time import perf_counter
@@ -17,7 +25,37 @@ from fluoroscopy.config import disk_footprint
 
 
 def operator_benchmark(repeats=5, *, image=None, mask=None):
-    """Measure paired operators using identical inputs and warm-up. Return median milliseconds, speedup and exact numeric equality for each operation. Default random arrays are for software tests only."""
+    """Compare paired SciPy and OpenCV operators.
+
+    Purpose
+    -------
+    Check numerical agreement before interpreting backend speed.
+
+    Experimental Design
+    -------------------
+    Warm up both implementations on the same inputs and compare their outputs.
+    Report median timings for this machine only.
+
+    Parameters
+    ----------
+    repeats : int, optional
+        Number of timed calls per implementation after warm-up.
+    image : ndarray, optional
+        Shared grayscale input. The default is a seeded 512 by 512 array.
+    mask : ndarray, optional
+        Shared Boolean mask. By default select intensities above 0.65.
+
+    Returns
+    -------
+    DataFrame
+        Paired median times in milliseconds, relative speed and equality by
+        operation.
+
+    Raises
+    ------
+    ValueError
+        Fewer than one timing repeat is requested.
+    """
     if repeats < 1:
         raise ValueError("At least one timing repeat is required.")
     if image is None:
@@ -57,7 +95,20 @@ def operator_benchmark(repeats=5, *, image=None, mask=None):
 
 
 def compare_runs(reference, candidate):
-    """Compare persisted arrays exactly and numeric tables with the stated 1e-12 tolerance. Return one Boolean per validation control; never replace failing values."""
+    """Compare persisted arrays exactly and numeric tables with the stated 1e-12 tolerance. Return one Boolean per validation control; never replace failing values.
+
+    Parameters
+    ----------
+    reference : Path
+        Directory containing the reference run.
+    candidate : Path
+        Directory containing the candidate run.
+
+    Returns
+    -------
+    dict
+        Equality flags keyed by array or table.
+    """
     reference, candidate = Path(reference), Path(candidate)
     array_names = ("numbers", "frames", "manual", "baseline", "predicted")
     with (np.load(reference / "arrays" / "review_arrays.npz", allow_pickle=False) as expected_arrays,

@@ -1,12 +1,21 @@
 """Persist a traceable acquisition at the raw/interim/processed boundaries.
 
-Need: keep original source bytes immutable and distinguish decoded samples from
-normalized model inputs. The archive digest names each derived acquisition;
-a combined acquisition key identifies the processed arrays without nesting full
-digests. The source and processing digests remain available in provenance.
-Workflow: decode the paired source samples, save lossless interim arrays,
-then persist the exact normalized arrays already passed to the pipeline.
-These artifacts are for inspection, not an implicit cache of model inputs.
+Problem
+-------
+Keep original source bytes immutable and distinguish decoded samples from
+normalized model inputs.
+
+Approach
+--------
+The archive digest names each derived acquisition; a combined acquisition key
+identifies the processed arrays without nesting full digests. The source and
+processing digests remain available in provenance.
+
+Workflow
+--------
+Decode the paired source samples, save lossless interim arrays, then persist
+the exact normalized arrays already passed to the pipeline. These artifacts
+are for inspection, not an implicit cache of model inputs.
 """
 from pathlib import Path
 from zipfile import ZipFile
@@ -21,7 +30,25 @@ from fluoroscopy.config import PROCESSING
 def save_prepared_acquisition(data_root: Path, archive_path: Path, archive_digest: str,
                               frame_numbers: tuple, frames: np.ndarray,
                               annotations: np.ndarray, backend_name: str) -> None:
-    """Store source-channel samples and prepared arrays without changing inputs."""
+    """Store source-channel samples and prepared arrays without changing inputs.
+
+    Parameters
+    ----------
+    data_root : Path
+        Destination for intermediate and processed acquisition data.
+    archive_path : Path
+        ZIP containing images and corresponding manual tracings.
+    archive_digest : str
+        SHA-256 identifying the source archive.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+    annotations : ndarray
+        Boolean foreground annotations in frame order.
+    backend_name : str
+        Operator implementation for this run, reference or opencv.
+    """
     interim_directory = Path(data_root) / "interim" / archive_digest / backend_name
     processing_digest = hashlib.sha256(json.dumps(PROCESSING, sort_keys=True).encode()).hexdigest()
     # Combine the complete source and processing digests with the backend.

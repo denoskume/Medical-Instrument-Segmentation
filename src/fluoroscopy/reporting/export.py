@@ -1,10 +1,18 @@
 """Lossless binary-mask delivery and verification.
 
-Need: downstream consumers require exact class values, not rescaled display
-images. Save one grayscale byte per pixel with labels 0 and 1.
-Approach: use OpenCV PNG encoding, or the numerical backend's PNG writer,
-then decode the file and verify every pixel before accepting the export.
-Workflow: encode each mask, read back, compare with the computed array.
+Problem
+-------
+Downstream consumers require exact class values, not rescaled display images.
+Save one grayscale byte per pixel with labels 0 and 1.
+
+Approach
+--------
+Use OpenCV PNG encoding, or the numerical backend's PNG writer, then decode
+the file and verify every pixel before accepting the export.
+
+Workflow
+--------
+Encode each mask, read back, compare with the computed array.
 """
 import struct
 import zlib
@@ -15,7 +23,15 @@ from fluoroscopy.backends import backend, opencv_backend
 
 
 def write_binary_png(path, mask):
-    """Write a grayscale PNG preserving the literal binary samples, without palette scaling."""
+    """Write a grayscale PNG preserving the literal binary samples, without palette scaling.
+
+    Parameters
+    ----------
+    path : Path
+        Destination filename for the encoded output.
+    mask : ndarray
+        Two-dimensional binary array with 0 for instrument and 1 for background.
+    """
     # Store one 8-bit grayscale sample per pixel; no palette or intensity rescaling.
     height, width = mask.shape
     def chunk(kind, payload):
@@ -30,7 +46,22 @@ def write_binary_png(path, mask):
 
 
 def export_masks(output_dir, frame_numbers, output_masks):
-    """Export every binary mask with the active backend, read it back and verify pixel equality before returning the mask directory."""
+    """Export every binary mask with the active backend, read it back and verify pixel equality before returning the mask directory.
+
+    Parameters
+    ----------
+    output_dir : Path
+        Run directory for tables and generated artifacts.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    output_masks : ndarray
+        Predictions in acquisition order, 0 for instrument and 1 for background.
+
+    Returns
+    -------
+    Path
+        Directory of binary PNGs verified by decoding and comparing every pixel.
+    """
     mask_directory = output_dir / "masks"
     mask_directory.mkdir(exist_ok=True)
     for number, mask in zip(frame_numbers, output_masks, strict=True):

@@ -1,14 +1,22 @@
 """Multi-scale pixel descriptors for slender instrument detection.
 
-Need: tissue and instrument intensities overlap, so a single gray value is
-not a reliable discriminator. Combine local line shape, intensity derivatives,
+Problem
+-------
+Tissue and instrument intensities overlap, so a single gray value is not a
+reliable discriminator. Combine local line shape, intensity derivatives,
 position and change relative to a retrospective temporal background.
-Approach: build 44 ordered channels using directional convolutions, Gaussian
-responses and local maxima. SciPy supplies the derivative definitions;
-OpenCV accelerates compatible local maximum operations.
-Workflow: estimate the image-only background, compute directional responses,
-assemble appearance and temporal channels, return float32 feature maps.
-The temporal estimate uses the full acquisition and is not prospective.
+
+Approach
+--------
+Build 44 ordered channels using directional convolutions, Gaussian responses
+and local maxima. SciPy supplies the derivative definitions; OpenCV
+accelerates compatible local maximum operations.
+
+Workflow
+--------
+Estimate the image-only background, compute directional responses, assemble
+appearance and temporal channels, return float32 feature maps. The temporal
+estimate uses the full acquisition and is not prospective.
 """
 import numpy as np
 from fluoroscopy.config import FEATURES
@@ -97,7 +105,19 @@ def extract_pixel_features(image: np.ndarray, temporal_background: np.ndarray) -
 
 
 def build_feature_maps(frames: np.ndarray) -> tuple[list[np.ndarray], list[np.ndarray]]:
-    """Estimate the 80th-percentile image-only temporal background and build aligned descriptors and ridge maps for each frame. Retrospective use of all image intensities is intentional and must be disclosed."""
+    """Estimate the 80th-percentile image-only temporal background and build aligned descriptors and ridge maps for each frame. Retrospective use of all image intensities is intentional and must be disclosed.
+
+    Parameters
+    ----------
+    frames : ndarray
+        Normalized grayscale stack (frames, height, width) in time order.
+
+    Returns
+    -------
+    tuple
+        Per-frame float32 arrays of shape (height, width, 44) and ridge maps for
+        sampling.
+    """
     # Estimate a retrospective tissue background from all frames; no annotations enter this estimate.
     # Ridge sampling thresholds are calibrated to the 8-bit intensity scale.
     images_8bit = np.rint(frames * 255)

@@ -1,10 +1,17 @@
 """End-to-end fluoroscopic instrument segmentation.
 
-Need: orchestrate a repeatable acquisition study with clear boundaries
-between data preparation, algorithms, evaluation and delivery.
-Approach: establish a classical baseline, compute 44 pixel descriptors,
-train guarded temporal folds and reconstruct continuous instrument masks.
-Workflow:
+Problem
+-------
+Orchestrate a repeatable acquisition study with clear boundaries between data
+preparation, algorithms, evaluation and delivery.
+
+Approach
+--------
+Establish a classical baseline, compute 44 pixel descriptors, train guarded
+temporal folds and reconstruct continuous instrument masks.
+
+Workflow
+--------
 1. Discover, validate and audit the paired acquisition.
 2. Evaluate classical processing and component-span alternatives.
 3. Extract appearance, position and temporal features.
@@ -41,7 +48,29 @@ from fluoroscopy.reporting.review import export_review
 def run_pipeline(archive_path: Path, output_dir: Path, show: bool = False,
                  backend_name: str = PIPELINE_SETTINGS["backend"], *, reporter: RunReporter | None = None,
                  data_root: Path | None = None) -> list[dict]:
-    """Run the selected backend; optional reporting and storage do not alter predictions."""
+    """Process one acquisition and write the run status, scores and review artifacts.
+
+    Parameters
+    ----------
+    archive_path : Path
+        ZIP containing images and corresponding manual tracings.
+    output_dir : Path
+        Run directory for tables and generated artifacts.
+    show : bool, optional
+        Display figures in addition to saving them when True.
+    backend_name : str
+        Operator implementation for this run, reference or opencv.
+    reporter : RunReporter, optional
+        Progress and timing sink independent of numerical outputs.
+    data_root : Path, optional
+        Set to persist a snapshot of the input and normalized arrays.
+
+    Returns
+    -------
+    list
+        Unrounded traced-mask metrics, one record per frame including the
+        reference.
+    """
     status_directory = Path(output_dir) / "reports"
     status_directory.mkdir(parents=True, exist_ok=True)
     status_path = status_directory / "run_status.json"

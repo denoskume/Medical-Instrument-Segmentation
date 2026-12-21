@@ -1,13 +1,21 @@
 """Continuous instrument reconstruction from held-out probabilities.
 
-Need: independent pixel decisions can form fragmented lines and isolated
-false positives, even when the instrument follows a continuous trajectory.
-Approach: search from the lower image edge using a bounded beam of paths.
-Reward instrument evidence and penalize weak responses, sharp turns and
-repeated traversal. This imposes a geometry prior specific to the acquisition.
-Workflow: smooth probability evidence, select an entry column, expand and
-prune hypotheses, rasterize the strongest path and apply a circular dilation.
-A path with no positive accumulated evidence yields an empty instrument mask.
+Problem
+-------
+Independent pixel decisions can form fragmented lines and isolated false
+positives, even when the instrument follows a continuous trajectory.
+
+Approach
+--------
+Search from the lower image edge using a bounded beam of paths. Reward
+instrument evidence and penalize weak responses, sharp turns and repeated
+traversal. This imposes a geometry prior specific to the acquisition.
+
+Workflow
+--------
+Smooth probability evidence, select an entry column, expand and prune
+hypotheses, rasterize the strongest path and apply a circular dilation. A path
+with no positive accumulated evidence yields an empty instrument mask.
 """
 import numpy as np
 from scipy import ndimage
@@ -111,7 +119,21 @@ def trace_instrument(score_map: np.ndarray) -> np.ndarray:
 
 
 def decode_masks(tool_scores: list[np.ndarray], frame_numbers: tuple[int, ...]) -> np.ndarray:
-    """Apply the same decoder to every held-out probability map. Export labels as uint8 (0 instrument, 1 background) and record connected component counts."""
+    """Apply the same decoder to every held-out probability map. Export labels as uint8 (0 instrument, 1 background) and record connected component counts.
+
+    Parameters
+    ----------
+    tool_scores : list
+        Held-out probability maps with high values indicating instrument pixels.
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+
+    Returns
+    -------
+    ndarray
+        Stack of traced uint8 masks in input order, 0 for instrument and 1 for
+        background.
+    """
     output_masks = np.stack([(~trace_instrument(scores)).astype(np.uint8) for scores in tool_scores])
     for number, encoded_mask in zip(frame_numbers, output_masks):
         components = backend().count_components(encoded_mask == 0)

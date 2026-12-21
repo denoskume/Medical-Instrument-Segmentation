@@ -1,13 +1,21 @@
 """Supervised pixel classification with guarded temporal validation.
 
-Need: learn instrument evidence while avoiding direct label leakage from
-adjacent frames. Positive pixels are rare relative to background pixels.
-Approach: use Extra Trees for nonlinear combinations of handcrafted features;
-retain all instrument pixels and sample nearby, dark and general background.
-Hold out consecutive pairs and exclude their immediate temporal neighbors.
-Workflow: construct each fold, sample deterministically, fit the trees,
-predict the held-out images in fixed tree order, record exact frame roles.
-The acquisition is retrospective; this is not independent patient validation.
+Problem
+-------
+Learn instrument evidence while avoiding direct label leakage from adjacent
+frames. Positive pixels are rare relative to background pixels.
+
+Approach
+--------
+Use Extra Trees for nonlinear combinations of handcrafted features; retain all
+instrument pixels and sample nearby, dark and general background. Hold out
+consecutive pairs and exclude their immediate temporal neighbors.
+
+Workflow
+--------
+Construct each fold, sample deterministically, fit the trees, predict the
+held-out images in fixed tree order, record exact frame roles. The acquisition
+is retrospective; this is not independent patient validation.
 """
 from collections.abc import Sequence
 

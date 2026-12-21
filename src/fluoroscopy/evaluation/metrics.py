@@ -1,12 +1,20 @@
 """Binary-mask performance evaluation.
 
-Need: quantify detection rather than relying on visually appealing overlays.
-Approach: prioritize Dice and IoU because instrument pixels are sparse;
-retain SAD, MAE, SSE, MSE and signal-to-error ratios as complementary measures.
-Workflow: compute per-frame errors, compare baseline and learned predictions,
-then aggregate the complete evaluated sequence using population statistics.
-Masks use 0 for instrument and 1 for background. Empty/empty agreement is 1;
-perfect binary masks have infinite PSNR and SNR under the adopted convention.
+Problem
+-------
+Quantify detection rather than relying on visually appealing overlays.
+
+Approach
+--------
+Prioritize Dice and IoU because instrument pixels are sparse; retain SAD, MAE,
+SSE, MSE and signal-to-error ratios as complementary measures.
+
+Workflow
+--------
+Compute per-frame errors, compare baseline and learned predictions, then
+aggregate the complete evaluated sequence using population statistics. Masks
+use 0 for instrument and 1 for background. Empty/empty agreement is 1; perfect
+binary masks have infinite PSNR and SNR under the adopted convention.
 """
 import pandas as pd
 from fluoroscopy.evaluation.analysis import summarize_metrics
@@ -51,7 +59,28 @@ def measure_mask_errors(output_mask: np.ndarray, manual_mask: np.ndarray) -> dic
 
 
 def compare_predictions(frame_numbers, classical_masks, output_masks, manual_masks, output_dir):
-    """Create paired per-frame Dice and error counts using the same manual mask for both predictions; persist the full comparison table."""
+    """Create paired per-frame Dice and error counts using the same manual mask for both predictions; persist the full comparison table.
+
+    Parameters
+    ----------
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    classical_masks : ndarray
+        Motion-based predictions in scoring format and acquisition order.
+    output_masks : ndarray
+        Predictions in acquisition order, 0 for instrument and 1 for background.
+    manual_masks : ndarray
+        Reference masks in scoring format, 0 for instrument and 1 for
+        background.
+    output_dir : Path
+        Run directory for tables and generated artifacts.
+
+    Returns
+    -------
+    list
+        Paired Dice scores and false positive and negative pixel counts per
+        frame.
+    """
     comparison_rows = []
     for number, baseline, prediction, manual in zip(frame_numbers, classical_masks, output_masks, manual_masks):
         baseline_metrics = measure_mask_errors(baseline, manual)
@@ -70,7 +99,25 @@ def compare_predictions(frame_numbers, classical_masks, output_masks, manual_mas
 
 
 def evaluate_sequence(frame_numbers, output_masks, manual_masks, output_dir):
-    """Measure each predicted mask, compute the population summary and export frame and sequence tables. Return the unrounded metric dictionaries."""
+    """Measure each predicted mask, compute the population summary and export frame and sequence tables. Return the unrounded metric dictionaries.
+
+    Parameters
+    ----------
+    frame_numbers : sequence
+        Acquisition IDs in the same order as the images.
+    output_masks : ndarray
+        Predictions in acquisition order, 0 for instrument and 1 for background.
+    manual_masks : ndarray
+        Reference masks in scoring format, 0 for instrument and 1 for
+        background.
+    output_dir : Path
+        Run directory for tables and generated artifacts.
+
+    Returns
+    -------
+    list
+        Unrounded mask metrics in input order.
+    """
     frame_results = [measure_mask_errors(mask, target)
                      for mask, target in zip(output_masks, manual_masks, strict=True)]
     metric_names = list(frame_results[0])

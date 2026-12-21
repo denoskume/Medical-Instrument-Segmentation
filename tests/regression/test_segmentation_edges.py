@@ -6,7 +6,11 @@ import pytest
 from fluoroscopy.config import FIXED_THRESHOLD
 from fluoroscopy.learning.model import predict_held_out_pairs
 from fluoroscopy.processing.preprocessing import filter_in_frequency_domain
-from fluoroscopy.segmentation.classical import compute_otsu_threshold, threshold_masks
+from fluoroscopy.segmentation.classical import (
+    compute_otsu_threshold,
+    segment_with_gaussian_mixture,
+    threshold_masks,
+)
 
 
 @pytest.mark.parametrize("cutoff", [0, -0.1, np.inf, np.nan])
@@ -17,10 +21,14 @@ def test_invalid_cutoff(cutoff):
 
 
 @pytest.mark.parametrize("values", [[], [np.nan], [0, np.inf]])
-def test_invalid_otsu_input(values):
-    """Detect missing and nonfinite intensities before histogram construction."""
-    with pytest.raises(ValueError, match="Otsu"):
-        compute_otsu_threshold(np.array(values))
+@pytest.mark.parametrize("method, label", [
+    (compute_otsu_threshold, "Otsu"),
+    (segment_with_gaussian_mixture, "Gaussian mixture"),
+])
+def test_invalid_motion_input(values, method, label):
+    """Detect missing and nonfinite intensities before threshold estimation."""
+    with pytest.raises(ValueError, match=label):
+        method(np.array(values))
 
 
 def test_threshold_conventions():

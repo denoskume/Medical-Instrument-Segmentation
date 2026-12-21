@@ -1,4 +1,17 @@
-"""Measure feature-family contributions with fixed temporal folds and model settings."""
+"""Measure feature-family contributions with fixed temporal folds and model settings.
+
+Problem
+-------
+Distinguish the effect of feature selection from changes in sampling.
+
+Approach
+--------
+Train and trace each configured subset on the same acquisition.
+
+Workflow
+--------
+Extract once, evaluate subsets and compare the full set with the main run.
+"""
 
 import argparse
 from fluoroscopy.reporting.console import render_table
@@ -21,6 +34,16 @@ from fluoroscopy.segmentation.tracing import decode_masks
 
 def run_feature_study(archive_path, output_dir):
     """Evaluate each feature family on the same guarded folds.
+
+    Purpose
+    -------
+    Estimate how each feature family contributes to overlap.
+
+    Experimental Design
+    -------------------
+    Reuse the acquisition, guarded folds, sampling seed and tracing settings
+    across channel subsets. Measure classification and tracing after shared
+    feature extraction. Save the full-feature predictions for exact comparison.
 
     Parameters
     ----------
