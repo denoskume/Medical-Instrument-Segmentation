@@ -10,6 +10,7 @@ from fluoroscopy.evaluation.study import StudyReport
 
 
 def test_exact_and_displaced_centerlines():
+    """Check overlap and distances for identical lines and a two-pixel shift."""
     target = np.ones((16, 16), dtype=np.uint8)
     target[3:12, 6] = 0
     identical = measure_structure(target, target)
@@ -25,6 +26,7 @@ def test_exact_and_displaced_centerlines():
 
 
 def test_empty_mask_policy():
+    """Distinguish a missed instrument from agreement on two empty masks."""
     empty = np.ones((16, 16), dtype=np.uint8)
     target = empty.copy()
     target[5:10, 4] = 0
@@ -36,6 +38,7 @@ def test_empty_mask_policy():
 
 
 def test_feature_catalog():
+    """Keep all 44 feature names unique and the ablation indices aligned."""
     assert len(FEATURE_NAMES) == len(set(FEATURE_NAMES)) == 44
     assert FEATURE_GROUPS["all_44"] == list(range(44))
     assert FEATURE_GROUPS["without_coordinates"] == list(range(2, 44))
@@ -43,6 +46,7 @@ def test_feature_catalog():
 
 
 def test_paired_study_uses_common_frames(tmp_path):
+    """Exclude the reference frame from paired scores and record its fold role."""
     target = np.ones((3, 12, 12), dtype=np.uint8)
     target[:, 2:10, 4] = 0
     baseline = target.copy()

@@ -79,11 +79,15 @@ def test_entry_points_and_helpers():
 
 def test_test_documentation():
     """Keep the purpose of each test and fixture visible in the source."""
-    for path in (ROOT / "tests").rglob("*.py"):
+    missing = []
+    for path in sorted((ROOT / "tests").rglob("*.py")):
         if path.name == "__init__.py":
             continue
         module = ast.parse(path.read_text(encoding="utf-8"))
-        assert ast.get_docstring(module), path
+        if not ast.get_docstring(module):
+            missing.append(str(path.relative_to(ROOT)))
         for node in ast.walk(module):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                assert ast.get_docstring(node), (path, node.name)
+                if not ast.get_docstring(node):
+                    missing.append(f"{path.relative_to(ROOT)} {node.name}")
+    assert not missing, "Missing docstrings\n" + "\n".join(missing)
