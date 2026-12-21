@@ -14,10 +14,12 @@ from fluoroscopy.learning.features import extract_pixel_features
 
 
 def test_operators_exact():
+    """Require pixelwise agreement for every benchmarked operator."""
     assert operator_benchmark(2).exact_match.all()
 
 
 def test_border_and_polarity():
+    """Compare border values, connected spans and strict threshold ties."""
     generator = np.random.default_rng(3)
     masks = [np.zeros((16, 21), bool), np.ones((16, 21), bool), generator.random((16, 21)) > 0.4]
     for mask in masks:
@@ -39,6 +41,7 @@ def test_border_and_polarity():
 
 
 def test_decode_rgb_and_gray():
+    """Match grayscale, RGB and RGBA decoding for both PNG and TIFF."""
     generator = np.random.default_rng(1)
     for shape in [(12, 13), (12, 13, 3), (12, 13, 4)]:
         image = generator.integers(0, 256, shape, dtype=np.uint8)
@@ -53,6 +56,7 @@ def test_decode_rgb_and_gray():
 
 
 def test_features_exact():
+    """Check all 44 feature channels against the reference implementation."""
     image = np.random.default_rng(5).integers(0, 256, (32, 32)).astype(float)
     temporal_background = image + 2
     with use_backend("reference"):
@@ -64,5 +68,6 @@ def test_features_exact():
 
 
 def test_population_standard_deviation():
+    """Distinguish population from sample deviation on two known values."""
     metrics = pd.DataFrame({name: [1.0, 3.0] for name in METRICS})
     assert (summarize_metrics(metrics).population_sd == 1).all()
