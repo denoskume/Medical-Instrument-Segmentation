@@ -1,4 +1,4 @@
-# Scientific methodology
+# Technical  methodology
 
 ## 1. Data and target definition
 
