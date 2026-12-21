@@ -14,4 +14,5 @@ from app.components import kpi_value_class
     ("ML IoU", "78.14%", ""),
 ])
 def test_gain_color(label, value, expected):
+    """Check the visual treatment of changes in Dice."""
     assert kpi_value_class(label, value) == expected

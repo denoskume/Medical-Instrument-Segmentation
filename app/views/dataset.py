@@ -7,6 +7,7 @@ from app.ui import cards, facts, frames_grid, frame_selector, panel_title, note,
 
 
 def render(arrays, tables):
+    """Display the selected acquisition frame, annotation and available audit records."""
     manifest = tables.get("dataset_manifest")
     audit = tables.get("data_audit")
     if arrays is None:
@@ -37,6 +38,7 @@ def render(arrays, tables):
         with st.container(border=True, key="mis2_dataset_quality"):
             panel_title("Dataset quality")
             def count(column):
+                """Count true audit flags, preserving the distinction between zero and missing data."""
                 return int(audit[column].astype(str).str.lower().eq("true").sum()) if audit is not None and column in audit else "N/A"
             facts([("Duplicate images", count("duplicate_image")), ("Duplicate annotations", count("duplicate_annotation")), ("Empty annotations", count("empty_annotation"))])
             note(f"Recorded audit across {len(numbers)} frames.")

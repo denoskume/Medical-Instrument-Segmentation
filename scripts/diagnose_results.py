@@ -33,6 +33,7 @@ def compare_tables(reference, candidate, keys):
 
 
 def main():
+    """Inspect run artifacts for discrepancies with the recorded results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--outputs", type=Path, default=Path("outputs"))
     args = parser.parse_args()

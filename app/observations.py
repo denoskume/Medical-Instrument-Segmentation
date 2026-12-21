@@ -9,6 +9,7 @@ def observation(text):
 
 
 def approach_observation(paired):
+    """Compare mean Dice and count learned wins on the same frames."""
     classical = paired["Classical Approach"]
     learned = paired["Dice"]
     gain = (learned.mean() - classical.mean()) * 100
@@ -22,6 +23,7 @@ def approach_observation(paired):
 
 
 def trial_observation(trials, method_column):
+    """Summarize valid trial Dice scores using the supplied method column."""
     valid = trials.dropna(subset=["Dice"])
     if valid.empty:
         return "No valid Dice scores are available for this comparison."
@@ -35,6 +37,7 @@ def trial_observation(trials, method_column):
 
 
 def span_observation(spans, selected_span):
+    """Explain the selected span using measured overlap and false positive counts."""
     valid = spans.dropna(subset=["mean_dice", "minimum_dice"])
     if valid.empty:
         return "No valid Dice scores are available for this comparison."
@@ -52,6 +55,7 @@ def span_observation(spans, selected_span):
 
 
 def metric_observation(data, metric):
+    """Describe finite per-frame measurements in the units of the selected metric."""
     valid = data[["frame", metric]].replace([np.inf, -np.inf], np.nan).dropna()
     if valid.empty:
         return "No finite values are available."
@@ -80,6 +84,7 @@ def metric_observation(data, metric):
 
 
 def paired_observation(paired):
+    """Interpret overlap and centerline scores for methods evaluated on shared frames."""
     valid = paired.dropna(subset=["mean_dice", "mean_cldice"])
     if valid.empty:
         return "No valid overlap and centerline scores are available."
@@ -101,6 +106,7 @@ def paired_observation(paired):
 
 
 def benchmark_observation(results):
+    """Compare positive paired runtimes without assuming which backend is faster."""
     valid = results.loc[(results["reference_ms"] > 0) & (results["opencv_ms"] > 0)].copy()
     if valid.empty:
         return "No positive paired execution times are available."
@@ -122,6 +128,7 @@ def benchmark_observation(results):
 
 
 def segmentation_observation(tables, frame, reference):
+    """Explain the selected frame comparison or its role as the background reference."""
     if reference:
         return "This image is the background used by the Classical Approach. It is not included in the comparison between the two methods."
     comparison = tables.get("frame_comparison")
@@ -139,6 +146,7 @@ def segmentation_observation(tables, frame, reference):
 
 
 def dataset_observation(mask):
+    """Describe the instrument region visible in the selected annotation."""
     count = int(np.count_nonzero(mask == 0))
     fraction = count / mask.size
     text = f"The white reference mask marks {count:,} instrument pixels out of {mask.size:,} ({fraction:.2%})."

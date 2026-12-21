@@ -20,6 +20,21 @@ from fluoroscopy.segmentation.tracing import decode_masks
 
 
 def run_feature_study(archive_path, output_dir):
+    """Evaluate each feature family on the same guarded folds.
+
+    Parameters
+    ----------
+    archive_path : pathlib.Path
+        Acquisition archive with paired images and manual annotations.
+    output_dir : pathlib.Path
+        Destination for measurements, timings and full-feature predictions.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Per-family summary for the acquisition. The saved full-feature maps
+        allow pixelwise comparison with the main run.
+    """
     frame_records, timing_records = [], []
     with use_backend("opencv"):
         frame_numbers = discover_frame_numbers(archive_path)
@@ -58,6 +73,7 @@ def run_feature_study(archive_path, output_dir):
 
 
 def main():
+    """Run the configured feature study and display its summary."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE)
     parser.add_argument("--output", type=Path, default=Path("outputs/experiments/features"))

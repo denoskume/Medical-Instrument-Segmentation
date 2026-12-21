@@ -111,6 +111,7 @@ def render(arrays, tables):
 
             def compare_frames():
                 # Keep any currently selected frame and navigate in the same session.
+                """Open the segmentation view while preserving a selected frame in the URL."""
                 params = {"view": "segmentation"}
                 frame = st.query_params.get("frame", "")
                 if frame.isdigit():

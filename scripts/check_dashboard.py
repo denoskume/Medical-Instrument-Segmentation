@@ -18,6 +18,7 @@ ROUTES = {
 
 
 def wait_for_server():
+    """Wait for Streamlit to respond before running browser checks."""
     for _ in range(60):
         try:
             urllib.request.urlopen(URL + "/_stcore/health", timeout=2).close()
@@ -28,6 +29,7 @@ def wait_for_server():
 
 
 def verify_overview(page):
+    """Check the overview cards and plotted series against recorded frame results."""
     cards = page.locator(".mis-kpi-4 .mis-kpi")
     expect(cards).to_have_count(4)
     assert cards.locator(".mis-kpi-value").all_text_contents() == [
@@ -61,6 +63,7 @@ def verify_overview(page):
 
 
 def verify_segmentation(page, width):
+    """Check the segmentation view at the requested viewport width."""
     images = page.locator(".mis2-seg-grid img")
     expect(images).to_have_count(4)
     for img in images.all():
@@ -80,6 +83,7 @@ def verify_segmentation(page, width):
 
 
 def verify_pair(page, route, width):
+    """Verify that paired plots align on the selected dashboard route."""
     key = "mis2_analytics_pair" if route == "analytics" else "mis2_processing_pair"
     plots = page.locator(f".st-key-{key} .js-plotly-plot")
     expect(plots).to_have_count(2)
@@ -104,6 +108,7 @@ def verify_pair(page, route, width):
 
 
 def main():
+    """Check the running dashboard at desktop, tablet and phone widths."""
     wait_for_server()
     OUTPUT.mkdir(exist_ok=True)
     with sync_playwright() as p:

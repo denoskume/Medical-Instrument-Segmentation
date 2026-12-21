@@ -41,6 +41,7 @@ def benchmark_chart(results):
 
 
 def render(arrays, tables):
+    """Compare backend timings alongside numerical agreement checks."""
     root = ROOT / "outputs" / "benchmarks"
     summary_file, regression_file = root / "operator_summary.csv", root / "full_regression.json"
     recorded = pd.read_csv(summary_file) if summary_file.is_file() else None

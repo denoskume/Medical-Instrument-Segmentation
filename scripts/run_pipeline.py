@@ -18,6 +18,7 @@ from fluoroscopy.reporting.console import RunReporter
 
 
 def main() -> None:
+    """Resolve acquisition and output paths, then run segmentation with a saved log."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE)
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "outputs")

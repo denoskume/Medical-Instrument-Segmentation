@@ -23,6 +23,7 @@ STYLE_BYTES = (DOCS / 'site.css').read_bytes()
 STYLE_FILE = f'site-{hashlib.sha256(STYLE_BYTES).hexdigest()[:12]}.css'
 
 def url_for(url, attribute):
+    """Resolve a documentation link relative to the generated site or source repository."""
     part = urlsplit(html.unescape(url))
     if part.scheme or part.netloc or not part.path:
         return url
@@ -42,10 +43,12 @@ def url_for(url, attribute):
     return url
 
 def navigation(current):
+    """Build site links with the current page marked active."""
     active = 'approach' if current=='methodology' else 'developer-guide' if current in {'architecture','validation'} else current
     return ''.join(f'<a href="{key}.html"'+(' aria-current="page"' if key==active else '')+f'>{E(label)}</a>' for key,label in NAV)
 
 def render(name):
+    """Convert a Markdown page to HTML and apply the shared navigation and styles."""
     source=(DOCS/f'{name}.md').read_text(encoding='utf-8')
     title=source.splitlines()[0].removeprefix('# ')
     if name=='index':
@@ -111,6 +114,7 @@ def render(name):
     # Leave documentation navigation and in-page anchors in the current tab.
     # Open outbound links (including the live application and GitHub) separately.
     def open_external(match):
+        """Apply external link attributes to HTTP and HTTPS anchors."""
         tag = match.group(0)
         href = re.search(r'\bhref="([^"]+)"', tag)
         if href and urlsplit(html.unescape(href.group(1))).scheme in {'http', 'https'}:

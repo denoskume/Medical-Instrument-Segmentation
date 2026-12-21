@@ -19,6 +19,7 @@ class RunReporter:
     """Present progress independently of the numerical transcript."""
 
     def __init__(self, console: Console, logger: logging.Logger):
+        """Use the supplied console for live progress and logger for the saved transcript."""
         self.console = console
         self.logger = logger
         self.started = perf_counter()

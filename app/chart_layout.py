@@ -35,5 +35,6 @@ def paired_chart(fig, *, label_width=13, frame_ticks=None):
 
 
 def show_paired_chart(fig, **kwargs):
+    """Apply the shared comparison layout before displaying the Plotly figure."""
     st.plotly_chart(paired_chart(fig, **kwargs), width="stretch", theme=None,
                     config={"responsive": True, "displayModeBar": False})

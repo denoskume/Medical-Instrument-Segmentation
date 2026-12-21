@@ -10,6 +10,7 @@ from app.observations import (
 
 
 def test_observations_use_displayed_data():
+    """Tie dashboard interpretations to the values used in the charts."""
     paired = pd.DataFrame({"Classical Approach": [.2, .5], "Dice": [.8, .7]})
     assert "2 of the 2" in approach_observation(paired)
     assert "35.00%" in approach_observation(paired)
@@ -30,6 +31,7 @@ def test_observations_use_displayed_data():
 
 
 def test_runtime_observation_does_not_assume_opencv_wins():
+    """Avoid claiming a speedup when the reference is faster."""
     data = pd.DataFrame({"operation": ["A", "B"], "reference_ms": [2., 1.],
                          "opencv_ms": [1., 2.]})
     assert "1 of the 2" in benchmark_observation(data)
@@ -41,6 +43,7 @@ def test_runtime_observation_does_not_assume_opencv_wins():
 
 
 def test_image_observations():
+    """Check annotation and prediction descriptions against example inputs."""
     mask = np.ones((10, 10), dtype=np.uint8)
     mask[0, 0] = 0
     assert "1 instrument pixels out of 100 (1.00%" in dataset_observation(mask)
@@ -51,6 +54,7 @@ def test_image_observations():
 
 
 def test_runtime_observation_explains_actual_reduction():
+    """Check the reported runtime reduction against paired timings."""
     data = pd.DataFrame({"operation": ["Binary dilation"], "reference_ms": [4.36],
                          "opencv_ms": [0.0856]})
     note = benchmark_observation(data)

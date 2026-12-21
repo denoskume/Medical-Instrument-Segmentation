@@ -19,6 +19,7 @@ def write_binary_png(path, mask):
     # Store one 8-bit grayscale sample per pixel; no palette or intensity rescaling.
     height, width = mask.shape
     def chunk(kind, payload):
+        """Pack a PNG chunk with its length and a CRC over the type and payload."""
         checksum = zlib.crc32(kind + payload)
         return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", checksum)
 

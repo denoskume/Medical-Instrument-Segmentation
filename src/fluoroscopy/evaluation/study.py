@@ -22,6 +22,7 @@ class StudyReport:
     """Use the same reference masks and frame IDs for every comparison."""
 
     def __init__(self, frame_numbers, manual_masks):
+        """Bind ordered frame IDs to reference masks and start empty trial and span records."""
         self.frame_numbers = tuple(frame_numbers)
         self.manual_masks = manual_masks
         self.trial_records = []

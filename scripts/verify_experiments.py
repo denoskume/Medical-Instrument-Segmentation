@@ -11,6 +11,7 @@ import pandas as pd
 
 
 def compare_complete_features(run_directory, experiment_directory):
+    """Return per-frame probability, threshold and tracing differences for matching archives."""
     manifest = json.loads((run_directory / 'review/run_manifest.json').read_text(encoding='utf-8'))
     summary = pd.read_csv(experiment_directory / 'feature_summary.csv')
     if not summary['archive_sha256'].eq(manifest['input_sha256']).all():
@@ -36,6 +37,7 @@ def compare_complete_features(run_directory, experiment_directory):
 
 
 def main():
+    """Save per-frame differences and return a nonzero status on mismatch."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, default=Path('outputs'))
     parser.add_argument('--experiment', type=Path, default=Path('outputs/experiments/features'))

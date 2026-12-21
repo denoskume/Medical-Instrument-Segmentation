@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize("route", ["overview", "dataset", "processing", "segmentation", "analytics", "benchmark"])
 def test_workspace_page(route):
+    """Ensure each route loads directly without a second navigation widget."""
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.query_params["view"] = route
     app.run()
@@ -33,6 +34,7 @@ def test_workspace_page(route):
 
 @pytest.mark.parametrize("route", [None, "unknown"])
 def test_default_overview(route):
+    """Check that the landing view presents the overview and its KPI context."""
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     if route is not None:
         app.query_params["view"] = route
@@ -44,6 +46,7 @@ def test_default_overview(route):
 
 
 def test_segmentation_exact_metrics():
+    """Verify rounded frame scores and the unavailable reference comparison."""
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.query_params["view"] = "segmentation"
     app.run()
@@ -55,6 +58,7 @@ def test_segmentation_exact_metrics():
 
 
 def test_legacy_recorded_source_cannot_disable_images():
+    """Keep images available when an old session retains the source setting."""
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.session_state["mis_workstation_source_v3"] = "Recorded acquisition results"
     app.query_params["view"] = "dataset"
@@ -65,6 +69,7 @@ def test_legacy_recorded_source_cannot_disable_images():
     assert not app.info
 
 def make_app(view):
+    """Start the requested Streamlit view and fail on an application exception."""
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60)
     app.query_params["view"] = view
     app.run()
@@ -72,6 +77,7 @@ def make_app(view):
     return app
 
 def test_frame_controls():
+    """Check the last-frame boundary and previous-frame navigation."""
     app = make_app("segmentation")
     selector = "mis2_segmentation_frame"
     app.selectbox(key=selector).set_value(291).run()
@@ -83,6 +89,7 @@ def test_frame_controls():
 
 
 def test_compare_link():
+    """Open the segmentation view from the overview and verify its selected frame."""
     app = make_app("overview")
     app.button(key="mis2_compare_frames").click().run()
     assert not app.exception
@@ -90,6 +97,7 @@ def test_compare_link():
 
 
 def test_single_dashboard_architecture():
+    """Prevent reintroduction of obsolete dashboard entry points and styles."""
     assert not (ROOT / "app_v2").exists()
     assert not (ROOT / "streamlit_app_v2.py").exists()
     assert not (ROOT / "app/workstation.css").exists()

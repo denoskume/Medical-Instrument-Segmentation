@@ -5,6 +5,7 @@ import cv2
 import numpy as np
 
 def make_demo(path):
+    """Write six deterministic frames with a moving guidewire and empty catheter masks."""
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
     rng=np.random.default_rng(42)
     with ZipFile(path,'w') as archive:

@@ -10,6 +10,7 @@ from app.ui import cards, facts, frames_grid, frame_selector, panel_title, note,
 
 
 def render(arrays, tables):
+    """Show aligned masks, per-frame scores and the prediction download."""
     if arrays is None:
         st.info("Processed acquisition unavailable. Recorded metrics are available below.")
         if "frame_comparison" in tables:
@@ -53,6 +54,7 @@ def render(arrays, tables):
         with st.container(border=True, key="mis2_seg_controls"):
             panel_title("Frame controls")
             def move(index):
+                """Keep the selected frame ID synchronized between session state and the URL."""
                 st.session_state[key] = numbers[index]
                 st.query_params["frame"] = str(numbers[index])
             prev, nxt = st.columns(2)

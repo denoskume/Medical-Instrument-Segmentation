@@ -18,6 +18,7 @@ from fluoroscopy.evaluation.benchmark import operator_benchmark, compare_runs
 
 
 def main():
+    """Measure backend runtimes and optionally compare complete pipeline runs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_ARCHIVE)
     parser.add_argument("--output", type=Path, default=Path("outputs/benchmarks"))

@@ -23,6 +23,7 @@ def split_source(lines):
 
 
 def main():
+    """Compare the run transcript with the reference and optionally check the archive digest."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("outputs"))
     parser.add_argument("--strict-source", action="store_true",

@@ -18,15 +18,18 @@ def cards(items):
 
 
 def panel_title(title, detail=""):
+    """Render a section heading and optional supporting text."""
     st.html(f'<div class="mis2-panel-head"><h3>{escape(title)}</h3><small>{escape(str(detail))}</small></div>')
 
 
 def facts(items):
+    """Display label and value pairs in the dashboard facts panel."""
     rows = "".join(f'<tr><th scope="row">{escape(str(label))}</th><td>{escape(str(value))}</td></tr>' for label, value in items)
     st.html('<table class="mis2-study-summary"><tbody>' + rows + '</tbody></table>')
 
 
 def note(text):
+    """Display a short interpretation below the corresponding result."""
     st.html(f'<p class="mis2-scientific-note">{escape(str(text))}</p>')
 
 
@@ -41,6 +44,7 @@ def frames_grid(items, number, *, compact=False):
 
 
 def frame_selector(arrays, key, default):
+    """Return the selected array index, acquisition ID and ordered IDs for this widget."""
     numbers = [int(x) for x in arrays["numbers"]]
     if key not in st.session_state or st.session_state[key] not in numbers:
         st.session_state[key] = default if default in numbers else numbers[0]

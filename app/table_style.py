@@ -27,6 +27,7 @@ TABLE_TITLES = {
 
 
 def table_title(name):
+    """Resolve an exported table key to a readable dashboard heading."""
     return TABLE_TITLES.get(name, name.replace("_", " ").title())
 
 

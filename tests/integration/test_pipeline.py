@@ -18,7 +18,9 @@ from fluoroscopy.reporting.export import write_binary_png
 
 
 class RegressionTests(unittest.TestCase):
+    """Exercise mask conventions and acquisition processing without patient data."""
     def test_metrics_and_binary_export(self):
+        """Check foreground overlap and verify that PNG export preserves binary values."""
         prediction = np.array([[0, 0], [1, 1]], dtype=np.uint8)
         manual = np.array([[0, 1], [0, 1]], dtype=np.uint8)
         scores = measure_mask_errors(prediction, manual)
@@ -31,11 +33,13 @@ class RegressionTests(unittest.TestCase):
             np.testing.assert_array_equal(np.rint(255*plt.imread(path)).astype(np.uint8), prediction)
 
     def test_full_pipeline_synthetic(self):
+        """Process a temporary acquisition and check the resulting artifacts."""
         rng = np.random.default_rng(42)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             archive_path = root / 'catheter.zip'
             def encoded(array, fmt):
+                """Encode one synthetic array in memory for the acquisition archive."""
                 buffer = BytesIO()
                 Image.fromarray(array).save(buffer, format=fmt)
                 return buffer.getvalue()

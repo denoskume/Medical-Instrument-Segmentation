@@ -17,6 +17,7 @@ def image_uri(view):
 
 
 def frame_metrics(tables, frame, reference):
+    """Format classical Dice, learned Dice and point gain, marking reference comparisons unavailable."""
     comparison = tables.get("frame_comparison")
     rows = comparison.loc[comparison["frame"] == frame] if comparison is not None else []
     if len(rows) == 0:
