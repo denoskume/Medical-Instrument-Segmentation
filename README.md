@@ -379,7 +379,9 @@ $$
 
 Targeted sampling addresses foreground sparsity and exposes the classifier to difficult background structures.
 
-Negative samples are drawn with replacement and may overlap across categories.
+Negative samples are drawn with replacement and may overlap across categories. If a training frame lacks instrument pixels or a required background category, training stops and identifies the frame and missing category. Substituting other pixels would change the experiment.
+
+Guarded validation requires at least four ordered frames. With just three, holding out the first pair and excluding its immediate neighbor leaves no training frame.
 
 ### 7.5 Post-processing
 

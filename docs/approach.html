@@ -64,7 +64,7 @@
 </div>
 
 <h3 id="image-processing">Image Processing</h3>
-<p>Classical segmentation uses motion contrast relative to the background frame, followed by percentile stretching, Gaussian and Butterworth filtering, fixed thresholding and connected-component filtering. The selected minimum component span is 22 pixels.</p>
+<p>Gaussian smoothing and Butterworth filtering reduce noise before contrast stretching. Subtracting each prepared image from the prepared reference (frame 201) highlights newly visible dark structures. Grayscale dilation and rescaling precede thresholding. Binary opening removes isolated responses, then a 22-pixel minimum span preserves elongated components.</p>
 <h3 id="feature-extraction">Feature Extraction</h3>
 <p>The 44 pixel-level features comprise 2 normalized coordinates, 23 appearance features and 19 temporal features.</p>
 <h3 id="machine-learning">Machine Learning</h3>
