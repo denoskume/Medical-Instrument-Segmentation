@@ -44,6 +44,8 @@ def compute_normalized_differences(prepared_frames: list[np.ndarray]) -> list[np
 
 def filter_in_frequency_domain(image: np.ndarray, cutoff: float = PROCESSING["butterworth_cutoff"]) -> np.ndarray:
     """Apply a second-order Butterworth low-pass filter to an image. Cutoff is in cycles per pixel; return the real part of the inverse FFT without intensity rescaling."""
+    if not np.isfinite(cutoff) or cutoff <= 0:
+        raise ValueError("Butterworth cutoff must be finite and positive in cycles per pixel.")
     vertical = np.fft.fftfreq(image.shape[0])[:, None]
     horizontal = np.fft.fftfreq(image.shape[1])[None, :]
     squared_frequency = vertical**2 + horizontal**2

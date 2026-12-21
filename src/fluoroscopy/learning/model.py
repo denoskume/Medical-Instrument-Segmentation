@@ -47,11 +47,30 @@ def predict_held_out_pairs(
     fold_manifest : list of dict
         Explicit training and test frame identifiers for every fold.
 
+    Raises
+    ------
+    ValueError
+        If inputs are misaligned, a guarded fold has no training frames,
+        or a training frame lacks an instrument or required negative pool.
+        Substituting another pool would change the sampling protocol.
+
     Notes
     -----
     Neighboring frames are excluded from supervised fitting. Parallel tree
     training is seeded; probability reduction is sequential for determinism.
     """
+    count = len(feature_maps)
+    if any(len(values) != count for values in (training_targets, training_ridges, frame_numbers)):
+        raise ValueError("Provide one target, ridge map and frame number per feature map.")
+    if count < 4:
+        raise ValueError("Guarded pair validation requires at least four frames.")
+    for number, features, target, ridge in zip(
+        frame_numbers, feature_maps, training_targets, training_ridges, strict=True
+    ):
+        if features.ndim != 3 or features.shape[:2] != target.shape or ridge.shape != target.shape:
+            raise ValueError(f"Frame {number} requires aligned features, target and ridge map.")
+        if target.dtype != np.bool_:
+            raise ValueError(f"Frame {number} requires a Boolean target with True for instrument.")
     # The complete feature set follows the same memory layout in every experiment.
     if feature_indices is not None and list(feature_indices) == list(range(feature_maps[0].shape[-1])):
         feature_indices = None
@@ -80,12 +99,21 @@ def predict_held_out_pairs(
             dark_tissue = (training_ridges[index] > SAMPLING["ridge_threshold"]) & ~instrument_pixels
             # Keep every positive; replacement sampling retains the configured counts even
             # when a difficult-negative pool contains fewer distinct pixels.
-            sampled_pixel_indices = np.concatenate([
-                np.flatnonzero(instrument_pixels),
-                random_generator.choice(np.flatnonzero(nearby_tissue), SAMPLING["nearby_tissue"]),
-                random_generator.choice(np.flatnonzero(dark_tissue), SAMPLING["dark_tissue"]),
-                random_generator.choice(np.flatnonzero(~instrument_pixels), SAMPLING["background"]),
-            ])
+            positives = np.flatnonzero(instrument_pixels)
+            if not positives.size:
+                raise ValueError(f"Frame {frame_numbers[index]} has no instrument pixels.")
+            samples = [positives]
+            # Pool order determines the seeded draw sequence across feature studies.
+            for name, mask in (
+                ("nearby_tissue", nearby_tissue),
+                ("dark_tissue", dark_tissue),
+                ("background", ~instrument_pixels),
+            ):
+                candidates = np.flatnonzero(mask)
+                if SAMPLING[name] and not candidates.size:
+                    raise ValueError(f"Frame {frame_numbers[index]} has no {name} candidates.")
+                samples.append(random_generator.choice(candidates, SAMPLING[name]))
+            sampled_pixel_indices = np.concatenate(samples)
             sampled_features = frame_features.reshape(-1, frame_features.shape[-1])[sampled_pixel_indices]
             if feature_indices is not None:
                 sampled_features = sampled_features[:, feature_indices]

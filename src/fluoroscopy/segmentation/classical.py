@@ -7,6 +7,12 @@ improve its spatial coherence.
 Approach: evaluate successive preprocessing stages, fixed/Otsu/mixture
 thresholds and component extents on the nine subsequent frames. A 22-pixel
 span retains nonzero Dice on all nine while reducing spurious pixels.
+Mask conventions
+----------------
+Boolean True marks instrument pixels. Exported uint8 masks encode the
+instrument as 0 and background as 1. A fixed threshold selects responses
+strictly above the cutoff, so a tie remains background.
+
 Workflow: prepare motion maps, segment, sweep the component span, then
 reconstruct the selected baseline. Frame 201 is not a motion test frame.
 """
@@ -27,6 +33,8 @@ def threshold_masks(motion_maps: list[np.ndarray]) -> list[np.ndarray]:
 
 def compute_otsu_threshold(motion_map: np.ndarray) -> float:
     """Return the threshold maximizing between-class variance over 256 bins of the floating-point motion response. Constant inputs return their sole intensity."""
+    if not motion_map.size or not np.isfinite(motion_map).all():
+        raise ValueError("Otsu requires a nonempty, finite motion map.")
     if motion_map.min() == motion_map.max():
         return motion_map.min()
     counts, edges = np.histogram(motion_map, bins=256)
@@ -44,6 +52,8 @@ def compute_otsu_threshold(motion_map: np.ndarray) -> float:
 
 def segment_with_gaussian_mixture(motion_map: np.ndarray) -> np.ndarray:
     """Fit two intensity components and return the Boolean mask belonging to the brighter motion-response component."""
+    if not motion_map.size or not np.isfinite(motion_map).all():
+        raise ValueError("Otsu requires a nonempty, finite motion map.")
     if motion_map.min() == motion_map.max():
         return np.zeros_like(motion_map, dtype=bool)
     # Scikit-learn expects one row per pixel and one column for its motion intensity.
@@ -133,7 +143,7 @@ def run_classical_experiments(frames, manual_masks, report_trial, report_span=No
     spatial_contrast = [stretch_contrast(frame, *PROCESSING["intensity_percentiles"]) for frame in spatial_frames]
     report_trial("Spatial Gaussian", threshold_masks(compute_normalized_differences(spatial_contrast)))
 
-    filtered_frames = [stretch_contrast(filter_in_frequency_domain(frame), *PROCESSING["intensity_percentiles"])
+    filtered_frames = [stretch_contrast(filter_in_frequency_domain(frame, cutoff=PROCESSING["butterworth_cutoff"]), *PROCESSING["intensity_percentiles"])
                        for frame in spatial_frames]
     report_trial("FFT low-pass", threshold_masks(compute_normalized_differences(filtered_frames)))
 
