@@ -6,7 +6,7 @@
 
 Segmentation and continuous tracing of **guidewires and microcatheters in fluoroscopic images** using classical image processing, Extra Trees classification, and beam search.
 
-**[Interactive Application](https://medical-instrument-segmentation-v2.streamlit.app/)** · **[Technical Methodology](docs/methodology.md)** · **[Code Organization](docs/architecture.md)**
+**[Interactive Application](https://medical-instrument-segmentation-v2.streamlit.app/)** · **[Technical Methodology](docs/methodology.md)** · **[Code Organization](docs/architecture.md)** · **[Results](docs/results.md)** · **[Figures](docs/figures.md)**
 
 ---
 
@@ -195,6 +195,8 @@ $$\mathrm{clDice}=\frac{2T_{\mathrm{prec}}T_{\mathrm{sens}}}{T_{\mathrm{prec}}+T
 Here $T_{\mathrm{prec}}$ measures predicted-skeleton inclusion in the reference mask, and $T_{\mathrm{sens}}$ measures reference-skeleton inclusion in the prediction. HD95 and ASSD measure boundary distances in pixels, while PSNR and SAD provide supplementary pixel-error measures. Metrics are computed per frame and then averaged.
 
 ## Results
+
+[Frame reviews](docs/figures.md#frame-comparisons) · [Error overlays](docs/figures.md#error-overlays) · [Result tables](outputs/tables/)
 
 ### Overall learning-based results: 10 frames
 

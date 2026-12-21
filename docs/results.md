@@ -1,5 +1,7 @@
 # Results
 
+[Project overview](../README.md) · [Figures](figures.md) · [All result tables](../outputs/tables/)
+
 ## Overall Segmentation Performance
 
 Results of the complete ML-based approach across all ten frames, including frame 201.
@@ -23,7 +25,7 @@ Frame 201 serves as the background reference, and the method comparison covers t
 
 Adding beam search to pixel classification improves mask overlap and centerline agreement. Compared with classical segmentation, the complete approach increases mean Dice by 37.57 percentage points.
 
-Explore the performance curves and individual frames in Streamlit: [Overview](https://medical-instrument-segmentation.streamlit.app/?view=overview), [Segmentation](https://medical-instrument-segmentation.streamlit.app/?view=segmentation) and [Analytics](https://medical-instrument-segmentation.streamlit.app/?view=analytics).
+Explore the performance curves and individual frames in Streamlit: [Overview](https://medical-instrument-segmentation-v2.streamlit.app/?view=overview), [Segmentation](https://medical-instrument-segmentation-v2.streamlit.app/?view=segmentation) and [Analytics](https://medical-instrument-segmentation-v2.streamlit.app/?view=analytics).
 
 [Detailed paired-method results](../outputs/tables/paired_method_analysis.csv)
 
@@ -50,7 +52,7 @@ The complete feature configuration achieves the highest Dice score within the ev
 
 OpenCV improves the execution time of several individual image processing operations. However, the complete pipeline has comparable execution times with both backends.
 
-Execution times were measured on Windows and depend on the hardware and execution environment. Use [Streamlit — Benchmark](https://medical-instrument-segmentation.streamlit.app/?view=benchmark) to measure operator execution times interactively.
+Execution times were measured on Windows and depend on the hardware and execution environment. Use [Streamlit — Benchmark](https://medical-instrument-segmentation-v2.streamlit.app/?view=benchmark) to measure operator execution times interactively.
 
 [Recorded operator timings](../outputs/benchmarks/operator_summary.csv) · [Full backend comparison](../outputs/benchmarks/full_regression.json).
 

@@ -14,7 +14,7 @@ README = (ROOT / "README.md").read_text(encoding="utf-8").replace("**", "")
 def test_classifier_settings():
     """Keep the published Extra Trees parameters aligned with the active config."""
     for label, key in [
-        ("Number of estimators", "n_estimators"),
+        ("Estimators", "n_estimators"),
         ("Minimum samples per leaf", "min_samples_leaf"),
         ("Random seed", "random_state"),
     ]:
@@ -36,8 +36,8 @@ def test_paired_results():
     paired = pd.read_csv(TABLES / "paired_method_analysis.csv").set_index("method")
     ordered = paired.loc[["Classical", "Extra Trees threshold 0.5", "Extra Trees + tracing"]]
     assert ordered.frames.eq(9).all()
-    for label in ["Dice", "IoU", "Precision", "Recall", "clDice", "HD95 (px)", "ASSD (px)"]:
-        column = "mean_" + label.lower().replace(" (px)", "_px")
+    for label in ["Dice", "IoU", "Precision", "Recall", "clDice", "HD95 (pixels)", "ASSD (pixels)"]:
+        column = "mean_" + label.lower().replace(" (pixels)", "_px")
         digits = 2 if column.endswith("_px") else 4
         values = " | ".join(f"{value:.{digits}f}" for value in ordered[column])
         assert f"| {label} | {values} |" in README
