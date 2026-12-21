@@ -4,7 +4,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![OpenCV](https://img.shields.io/badge/OpenCV-Image%20Processing-green)](https://opencv.org/) [![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-orange)](https://scikit-learn.org/) [![Regression tests](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Medical-Instrument-Segmentation/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/denoskume/Medical-Instrument-Segmentation)](https://github.com/denoskume/Medical-Instrument-Segmentation/releases/latest) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](https://medical-instrument-segmentation.streamlit.app/)
 
-[Project portfolio](https://denoskume.github.io/portfolio/#/mis) · [Interactive application](https://medical-instrument-segmentation.streamlit.app/) · [Scientific methodology](docs/methodology.md)
+[Interactive application](https://medical-instrument-segmentation.streamlit.app/) · [Scientific methodology](docs/methodology.md)
 
 ---
 
@@ -786,6 +786,4 @@ Data Science, Signal and Image Processing
 **Project collaborator** · [Oluwole Shokunbi](https://ng.linkedin.com/in/oluwole-shokunbi-mieee-reng-mnse-pmi-nifengm-7419aa71)  
 **Academic supervisor** · [Prof. Diana Mateus](https://research.ec-nantes.fr/fr/annuaire/diana-mateus-lamus), Centrale Nantes / LS2N
 
-[Portfolio](https://denoskume.github.io/portfolio/#/mis) · [GitHub](https://github.com/denoskume) · [LinkedIn](https://www.linkedin.com/in/denoskume)
-
-[Overview](https://denoskume.github.io/portfolio/#/mis/overview) · [Data](https://denoskume.github.io/portfolio/#/mis/data) · [Methodology](https://denoskume.github.io/portfolio/#/mis/methodology) · [Results](https://denoskume.github.io/portfolio/#/mis/results) · [Discussion](https://denoskume.github.io/portfolio/#/mis/discussion)
+[GitHub](https://github.com/denoskume) · [LinkedIn](https://www.linkedin.com/in/denoskume)
