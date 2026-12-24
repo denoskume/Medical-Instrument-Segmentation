@@ -1,3 +1,4 @@
+
 # Dataset and Storage
 
 The source acquisition is available in this public repository at `data/raw/catheter.zip`. Expected acquisition: ten grayscale fluoroscopic frames (201, 211, …, 291), 512 × 512, and two TIFF tracings per frame.
