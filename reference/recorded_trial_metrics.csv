@@ -1,3 +1,4 @@
+
 method,frames,SAD,MSE,PSNR (dB),SNR (dB),Dice,IoU
 Difference only,9,2645.889,0.01,20.35,20.306,0.001,0.0
 Contrast stretching,9,16541.333,0.063,12.793,12.749,0.199,0.119
