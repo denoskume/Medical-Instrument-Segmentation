@@ -1,3 +1,4 @@
+
 Loaded 10 frames of 512 × 512 pixels.
 Background reference: 201 | Subsequent frames: 9
 Paired inputs verified for 10 frames. Source SHA-256: d6d2f0de2ea9c57702ab6f2d194d403d2775e1ddc241e38b60feb45874a59551
